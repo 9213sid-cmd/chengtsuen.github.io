@@ -5,7 +5,7 @@
   // 每列依 ORDER 排，0＝維持原文
   const TEXT={
     // 提示文字，鍵就是原文
-    '選單':['Menu',0,'菜单','メニュー','메뉴','Menú'],'語言':['Language',0,'语言','言語','언어','Idioma'],'關閉':['Close',0,'关闭','閉じる','닫기','Cerrar'],
+    '選單':['Menu',0,'菜单','メニュー','메뉴','Menú'],'語言':['Language',0,'语言','言語','언어','Idioma'],'關閉':['Close',0,'关闭','閉じる','닫기','Cerrar'],'上一張':['Previous image',0,'上一张','前の画像','이전 이미지','Imagen anterior'],'下一張':['Next image',0,'下一张','次の画像','다음 이미지','Imagen siguiente'],
     '時間與天氣':['Time and weather',0,'时间与天气','時刻と天気','시간과 날씨','Hora y tiempo'],'時間':['Time',0,'时间','時刻','시간','Hora'],'天氣':['Weather',0,'天气','天気','날씨','Tiempo'],
     '晴':['Clear',0,0,'晴れ','맑음','Despejado'],'陰':['Cloudy',0,'阴','曇り','흐림','Nublado'],'雨':['Rain',0,0,0,'비','Lluvia'],'霧':['Fog',0,'雾',0,'안개','Niebla'],
     '播放':['Play',0,0,'再生','재생','Reproducir'],'暫停':['Pause',0,'暂停','一時停止','일시정지','Pausar'],'播放音樂':['Play music',0,'播放音乐','音楽を再生','음악 켜기','Poner música'],'關掉音樂':['Turn off music',0,'关掉音乐','音楽を止める','음악 끄기','Quitar la música'],
