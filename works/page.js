@@ -13,3 +13,17 @@ for(const box of document.querySelectorAll('.cmp')){
     for(const i of box.querySelectorAll('img'))i.hidden=i.dataset.v!==t.dataset.v;
   };
 }
+// 點圖片就在原頁放大，底色跟著章節；點任何地方、按 Esc 或叉叉關掉
+const view=document.createElement('dialog');
+view.innerHTML='<button class="tune"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><img>';
+say(view.firstChild,'關閉');
+view.onclick=()=>view.close();
+document.body.append(view);
+document.querySelector('main').addEventListener('click',e=>{
+  const a=e.target.closest('figure a');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;   // 想另開分頁的照樣可以
+  e.preventDefault();
+  view.className=a.closest('.paper')?'paper':'dark';
+  view.lastChild.replaceWith(a.firstChild.cloneNode());
+  view.showModal();
+});
