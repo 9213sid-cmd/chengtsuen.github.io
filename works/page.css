@@ -70,7 +70,7 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
 .toc{min-height:72svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:80px var(--gut)}
 .toc>div{text-align:center;text-wrap:balance;justify-self:center;max-width:34ch;font-style:italic}
 .toc>div:lang(zh-Hant),.toc span:lang(zh-Hant){font-style:normal}
-.toc .mark{width:min(230px,56vw);margin:0 auto 26px}
+.toc .mark{display:block;width:min(230px,56vw);margin:0 auto 26px}.mark [stroke]{vector-effect:non-scaling-stroke}
 .toc .ink{filter:invert(1);mix-blend-mode:screen}
 .toc ol{list-style:none;justify-self:center}
 .toc ol a{display:flex;align-items:center;min-height:44px;text-decoration:none;letter-spacing:.08em}
