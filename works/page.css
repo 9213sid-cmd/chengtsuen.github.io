@@ -1,0 +1,131 @@
+:root{--dark:#2b2829;--gut:max(4vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--dark);font:400 15px/2 "Noto Serif TC","Songti TC",PMingLiU,serif;letter-spacing:.03em;overflow-x:clip}
+.dark{background:var(--dark);color:#dedbd8}.paper{background:#fff;color:var(--dark)}
+a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul{margin:0;padding:0}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.home{position:absolute;z-index:3;top:calc(var(--gut)/2);left:var(--gut);min-height:44px;display:flex;align-items:center;color:#fff;text-decoration:none}
+.tune,.langs{position:absolute;z-index:3;top:calc(var(--gut)/2);right:calc(var(--gut) - 10px);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;cursor:pointer}.tune svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#lang{right:calc(var(--gut) + 34px)}.langs{justify-items:end;width:auto;height:auto;top:calc(var(--gut)/2 + 54px);right:var(--gut);list-style:none;text-align:right;cursor:auto}.langs button{min-height:36px;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.langs button:is(:hover,[aria-pressed=true]){text-decoration:underline;text-underline-offset:6px}
+:is(.home,.tune):hover{opacity:.75}.home{margin-left:-12px;padding:0 12px}.logo{display:block;height:13.5px;overflow:visible}.logo path{stroke-width:26}.logo path+path{transform:scaleY(1.7);transform-origin:0 171px}   /* 和街區頁左上角的 logo 一樣 */
+
+.cover{min-height:100svh;display:grid;place-content:center;text-align:center;padding:80px var(--gut);position:relative}
+.cover h1{font-size:clamp(32px,5vw,62px);line-height:1.3;letter-spacing:.42em;margin-right:-.42em}
+.cover p{margin-top:14px;letter-spacing:.1em}
+.cover small{position:absolute;left:0;right:0;bottom:calc(var(--gut)/2 + 10px);font-size:13px;letter-spacing:.14em}
+
+/* 開頭的光：--p 是捲動進度 0–1，每盞燈過了自己的 --t 才亮；.002 是讓圖先解碼，第一盞亮時不會頓 */
+.sky{--p:0;--night:#080403;height:340vh;background:var(--night)}
+.sky>div{position:sticky;top:0;height:100vh;overflow:hidden;color:#fff}
+.scene{--w:max(100vw,177.78vh);--f:.39;--l:clamp(100vw - var(--w),50vw - var(--f)*var(--w),0px);position:absolute;left:var(--l);top:calc((100vh - .5625*var(--w))*.7);width:var(--w);aspect-ratio:16/9}
+.scene img+img{position:absolute;inset:0;height:100%;opacity:max(.002,(var(--p) - var(--t))*2.6);transition:opacity .5s}
+.scene i{position:absolute;background:url(img/agkon/sky-lit.webp) no-repeat;opacity:max(.002,(var(--p) - var(--t))*30);transition:opacity .5s}
+.name{position:absolute;left:54%;right:max(7%,var(--w) + var(--l) - 100vw + var(--gut));top:max(25%,(.5625*var(--w) - 100vh)*.7 + 14vh);text-wrap:balance;opacity:calc((var(--p) - .33)*30);filter:blur(clamp(0px,(.36 - var(--p))*300px,9px));transition:opacity 1.2s ease-out,filter 1.2s ease-out}
+.name h1{font-size:clamp(34px,5vw,84px);line-height:1.3;letter-spacing:.3em;margin-right:-.3em}
+.name p{margin-top:10px;letter-spacing:.08em;line-height:1.8}
+.name small{display:block;margin-top:10px;font-size:13px;letter-spacing:.14em}
+.lamps+main>.toc{background:linear-gradient(#080403,var(--dark) 50%)}
+.dawn,.dusk,.clearing,.rain,.rumble{height:280vh;background:var(--dark)}
+.dawn :is(.home,.tune){color:var(--dark)}.dawn :is(.logo,.tune){filter:drop-shadow(0 0 5px #fffa)}
+/* 壁上觀的天空太亮，選語言時整張圖暗下來，字才看得清楚 */
+.dawn>div:has(.langs:not([hidden])){&::after{content:"";position:absolute;inset:0;z-index:2;background:#000a}& :is(.home,.logo,.tune){color:#fff;filter:none}}
+.dawn .scene{--f:.43}
+.dawn .name{left:25%;right:51%;top:60.5%}
+.dusk .scene{--f:.52}
+.dusk .name{left:10%;right:62%;top:38%}
+.clearing .scene{--f:.45}
+.clearing .scene img+img{opacity:1;--r:calc(90% - 122%*var(--p));mask-image:radial-gradient(111% 132% at 50% 72%,#0000 calc(var(--r) - 17%),#000 calc(var(--r) + 17%))}
+:is(:is(.clearing,.rain) :is(.logo,.tune),.sky .langs){filter:drop-shadow(0 0 5px #000c)}:is(.clearing,.rain) .name{text-shadow:0 0 12px #000c,0 0 3px #0008}
+.clearing :is(.home,.name)::before{content:"";position:absolute;z-index:-1;inset:-24px -48px;background:radial-gradient(closest-side,#000a,#0000)}.clearing .home::before{inset:-16px -20px;background:radial-gradient(closest-side,#000c 20%,#0000)}
+:is(.clearing,.rain) .name{top:auto;bottom:calc((.5625*var(--w) - 100vh)*.3 + 4vh)}
+.clearing .name{left:17%;right:62%}
+.clearing .name::before{inset:-40% -45%}
+.rain .scene{--f:.53}
+.rain .scene i{background-image:url(img/crowd/sky-lit.webp);opacity:max(.002,(var(--p) - var(--t))*8)}
+.rain .name{left:61%;right:14%}
+/* 三次重擊：--q 是每一擊的進度，先沉下去再慢慢回穩；每擊頭尾都是 0，捲到底就是原圖 */
+.rumble{--q:mod(var(--p)*3,1)}
+.rumble .scene{--f:.87;min-height:0;top:calc((100vh - .5625*var(--w))*.5)}
+.rumble .scene img+img{inset:auto;height:auto;opacity:1;transition:none}
+.rumble .scene .titan{transform:translate(calc(sin(var(--p)*540deg)*.8%),calc(sin(var(--q)*540deg)*exp(var(--q)*-3)*4.5%)) rotate(calc(sin(var(--p)*540deg)*.5deg));transition:transform .35s ease-out}
+.rumble .scene .scout{transform:rotate(calc((1 - var(--p))*(4deg + 14deg*sin(var(--p)*13rad - 1.2rad))));transition:transform .4s ease-out}
+.rumble .scene .scout+.scout{transform:rotate(calc((1 - var(--p))*(9deg + 11deg*sin(var(--p)*13rad - 1.8rad))))}
+.rumble .name{left:26%;right:42%;top:calc((.5625*var(--w) - 100vh)*.5 + 4vh)}
+@media(max-aspect-ratio:4/3){
+ .dawn .name{left:calc(var(--gut) - var(--l));right:calc(var(--w) + var(--l) - 100vw + var(--gut));text-align:center}
+ :is(.dusk,.clearing,.rain,.rumble) .name{left:calc(var(--gut) - var(--l));right:calc(var(--w) + var(--l) - 100vw + var(--gut));text-align:center}
+ .dusk .name{top:14%}
+ .clearing .scene{--f:.42}
+ .rumble .scene{--w:max(100vw,154vh);top:0}
+ .rumble .name{top:12vh}
+ .lamps .scene{--w:max(100vw,124vh);--f:.32;top:auto;bottom:0}
+ .lamps .scene::before{content:"";position:absolute;inset:-1px 0 66%;background:linear-gradient(var(--night),transparent)}
+ .lamps .name{left:calc(var(--gut) - var(--l));right:calc(var(--w) + var(--l) - 100vw + var(--gut));top:calc(14vh - 100vh + .5625*var(--w));text-align:center}
+}
+@media(max-height:500px){.rumble .name{left:35%}}
+@media(scripting:none){.sky{--p:1;height:100vh}}
+@media(prefers-reduced-motion:reduce){.scene i,.scene img,.name{transition:none!important}.rumble .scene img{transform:none!important}}
+.toc{min-height:72svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:80px var(--gut)}
+.toc>div{text-align:center;text-wrap:balance;justify-self:center;max-width:34ch;font-style:italic}
+.toc>div:lang(zh-Hant),.toc span:lang(zh-Hant){font-style:normal}
+.toc .mark{width:min(230px,56vw);margin:0 auto 26px}
+.toc .ink{filter:invert(1);mix-blend-mode:screen}
+.toc ol{list-style:none;justify-self:center}
+.toc ol a{display:flex;align-items:center;min-height:44px;text-decoration:none;letter-spacing:.08em}
+.toc ol a::before{content:"|";margin-right:.7em;opacity:.6}
+.toc ol a:hover{text-decoration:underline;text-underline-offset:6px}
+
+.ch{min-height:62svh;display:grid;place-content:center;text-align:center;padding:60px var(--gut)}
+.ch b{position:relative;display:block;font-size:clamp(24px,3vw,40px);line-height:1.5;letter-spacing:.56em;margin-right:-.56em}
+.ch b::before{content:attr(data-n);position:absolute;inset:-.28em 0 auto;font-size:1.75em;line-height:1;letter-spacing:.32em;opacity:.3}
+.ch i{display:block;margin-top:8px;font-weight:400;font-size:15px;letter-spacing:.08em}
+
+.in{display:grid;gap:clamp(52px,7vw,116px);padding:clamp(64px,8vw,130px) var(--gut)}
+.row{display:grid;grid-template-columns:var(--c,1fr 1fr);gap:clamp(24px,4vw,72px);align-items:center}
+.row.top{align-items:start}
+.tx{max-width:62ch}.tx p+p{margin-top:1em}
+.in>.tx{margin-inline:auto}
+h3{font-size:18px;line-height:1.5;margin-bottom:12px;letter-spacing:.05em}
+.full{margin-inline:calc(var(--gut)*-1)}
+.set{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:clamp(6px,.8vw,14px);align-items:start}
+.set.air{gap:clamp(24px,4vw,64px)}
+.stack{display:grid;gap:clamp(6px,.8vw,14px)}
+figcaption{margin-top:8px;font-size:13px;line-height:1.6}
+figure a{display:block;cursor:zoom-in}
+dl{display:grid;grid-template-columns:auto auto;gap:4px 24px;margin:0;max-width:440px;border-top:1px solid;border-bottom:1px solid;padding:14px 0}dd{margin:0;text-align:right}
+.verse p{line-height:2.1}
+
+/* 推桿：左邊模型、右邊完成圖 */
+.tx+div>.cmp:first-child{margin-top:32px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:14px}
+.tabs button{min-height:44px;padding:0;background:none;border:0;border-bottom:1px solid transparent;font:inherit;letter-spacing:inherit;color:inherit;opacity:.7;cursor:pointer}
+.tabs button[aria-pressed=true]{opacity:1;border-color:currentColor}
+.cmp{position:relative;aspect-ratio:16/9;max-height:94svh;overflow:hidden}
+.cmp img{position:absolute;inset:0;height:100%;object-fit:cover}
+.cmp .m{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.cmp i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%232b2829' stroke-width='1.8'%3E%3Cpath d='M17 15l-7 7 7 7M27 15l7 7-7 7'/%3E%3C/svg%3E")}
+.cmp:has(:focus-visible) i{width:4px;margin-left:-2px}
+.cmp b{position:absolute;left:0;bottom:0;padding:2px 14px;background:var(--dark);color:#fff;font-weight:400;font-size:13px;pointer-events:none}
+.cmp b:last-of-type{left:auto;right:0}
+
+footer{padding:clamp(56px,7vw,110px) var(--gut) 60px}
+footer nav{display:flex;justify-content:space-between;gap:24px}
+footer nav a{text-decoration:none;font-weight:700;font-size:clamp(18px,2.2vw,28px);line-height:1.5}
+footer nav a:last-child{text-align:right}
+footer nav a:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1px}
+
+footer>p{max-width:80ch;font-size:13px;margin-bottom:56px}
+[hidden]{display:none!important}
+
+@media(max-width:760px){
+ .row,.toc,.set.air{grid-template-columns:minmax(0,1fr)}
+ .toc{padding-block:110px 70px}
+ .set.wide{grid-template-columns:minmax(0,1fr)}
+ .set.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row>.tx{order:-1}
+ .cmp{aspect-ratio:4/5}.cmp img{object-position:var(--p,50%) 50%}
+}
