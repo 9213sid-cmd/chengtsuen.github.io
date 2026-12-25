@@ -113,11 +113,11 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 24px;margin:0;max-width:
 .cmp b:last-of-type{left:auto;right:0}
 
 /* 點開的圖片 */
-dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:12px 56px;cursor:zoom-out}
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:12px 56px;overflow:hidden;cursor:zoom-out}
 dialog img{height:100%;object-fit:scale-down}dialog .tune{top:6px;right:6px;color:inherit}
 dialog :is(.prev,.next){top:56px;bottom:56px;right:0;width:56px;height:auto}dialog .prev{right:auto;left:0}
 @media(orientation:portrait){dialog{padding:56px 12px}dialog :is(.prev,.next){top:auto;bottom:0;height:56px}}
-html:has(dialog[open]){overflow:hidden}
+html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 
 footer{padding:clamp(56px,7vw,110px) var(--gut) 60px}
 footer nav{display:flex;justify-content:space-between;gap:24px}
