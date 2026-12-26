@@ -3,7 +3,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   const V=THREE.Vector3, PI=Math.PI, {clamp,lerp:mix,smoothstep:ease}=THREE.MathUtils, L0=layout(0), calm=matchMedia('(prefers-reduced-motion: reduce)'), G=9.8;
 
   // ---- 地形：30 公分一格，每格用 96 個位元記 -3.2 到 6.4 公尺哪些高度有東西（擋不擋路用這個）；朝上的三角形另外記著，腳要踩在準確的高度 ----
-  const CELL=.3, LOW=-3.2, X0=coast.ox-166, Z0=coast.oz-70, NX=Math.ceil(514/CELL), NZ=Math.ceil(545/CELL), TILE=2; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
+  const CELL=.3, LOW=-3.2, X0=coast.ox-200, Z0=coast.oz-70, NX=Math.ceil(548/CELL), NZ=Math.ceil(545/CELL), TILE=2; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
   const mark=(x,y,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0, l=Math.round((y-LOW)*10); if(l>=0&&l<96&&i>=0&&j>=0&&i<NX&&j<NZ) bits[(j*NX+i)*3+(l>>5)]|=1<<(l&31)};
   function* scan(g){                                           // 三角形順著最長邊一排排取點；一次只做一點，畫面才不會卡
     const p=[0,1,2].map(()=>new V()), list=[]; g.updateMatrixWorld(true); g.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.userData.wade&&!o.material.isShaderMaterial) list.push(o)});

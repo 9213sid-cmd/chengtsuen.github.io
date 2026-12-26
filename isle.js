@@ -1,6 +1,6 @@
-// 離島：設計課以外的作品。港口外的礁岩小漁村，有碼頭、舊漁具倉庫改的木工坊（沒有屋頂，隨時看得到裡面），右邊的草地留給下一件作品。座標同 coast.js 的平面圖
+// 離島：設計課以外的作品。港口外的礁岩小漁村，有碼頭、舊漁具倉庫改的木工坊（沒有屋頂，隨時看得到裡面），右邊的草地留給下一件作品。座標用離島自己的，coast.js 的 AWAY 決定整座島放在哪；只有港口和航線用本島的平面圖（port）
 // 工坊桌上是真實大小的四盞 JELLY BOB（形狀在 jelly.js，由 tools/jelly.py 從 Rhino 模型取出）。機器手臂和 CNC 白天在銑木底座，3D 列印機晚上也繼續印
-window.ISLE=({THREE,env,life,part,parts,slab,ribbon,rail,palm,ship,SEA,ox,oz})=>{
+window.ISLE=({THREE,env,life,part,parts,slab,ribbon,rail,palm,ship,SEA,ox,oz,port})=>{
   const {G,C,LEAF,bush,rock,blob,person,lamp,crate,barrel,tri,R,pick,pots,make}=env.kit, V=THREE.Vector3, PI=Math.PI, {clamp,lerp:mix,smoothstep:ease}=THREE.MathUtils;
   const REEF=['#8b8378','#7d766c','#968c7f'], TIN=['#8fa79b','#86a093'], TIN2=['#9db0b8','#93a6ae'], PLANK=['#8a7a66','#94836d','#7d6c59','#9c8c77','#87795f'], TIMBER='#8d6f52', OAK='#c08d58', PALE='#d8b583', DARK='#3a3734', STEEL='#a9adaf', STONE=['#c9c2b4','#b9b1a3','#d6cfc0','#aaa294'];
 
@@ -106,10 +106,10 @@ window.ISLE=({THREE,env,life,part,parts,slab,ribbon,rail,palm,ship,SEA,ox,oz})=>
   const jam2=new THREE.Mesh(jg,jam); jam2.frustumCulled=false; jam2.renderOrder=-400; jam2.position.set(0,0,0); const sea=new THREE.Group(); sea.add(jam2);
 
   // ---- 渡船：繞一圈，船頭永遠朝前。gates[0] 是港口、[1] 是離島；走到碼頭盡頭就上船 ----
-  const LOOP=[[-149.7,268.5],[-150.4,256],[-155,247.6],[-162,249],[-165,260],[-164,286],[-141,332],[-101,370],[-60,392],[-34,399.4],[-25.6,405],[-24.1,413.5],[-25.2,426],[-32,434.6],[-44,436],[-84,414],[-126,372],[-152,326],[-155.6,296],[-151.4,281]], loop=new THREE.CatmullRomCurve3(LOOP.map(([x,z])=>new V(ox+x,0,oz+z)),true,'centripetal'); loop.arcLengthDivisions=600;
+  const LOOP=[[-149.7,268.5],[-150.4,256],[-155,247.6],[-162,249],[-166,260],[-169,286],[-179,330],[-188,372],[-190.4,392],[-188.6,404],[-185.1,413.5],[-186,425],[-192,433],[-201,432],[-207,420],[-206,394],[-195,350],[-177,312],[-160,294],[-151.4,281]], loop=new THREE.CatmullRomCurve3(LOOP.map(([x,z])=>new V(port+x,0,oz+z)),true,'centripetal'); loop.arcLengthDivisions=600;
   const S=loop.getLength(), stop=(()=>{const q=ox-24.1, r=oz+413.5; let best=0, m=1e9; for(let i=0;i<=1200;i++){const p=loop.getPointAt(i/1200), d=Math.hypot(p.x-q,p.z-r); if(d<m){m=d; best=i/1200}} return best*S})(), boat=ship('#c79a3a'); boat.material=life.dress(boat.material,life.tile(boat,new THREE.Box3(new V(-6,-1,-6),new V(6,8,6)))); boat.rotation.order='YXZ'; sea.add(boat);
   const wake=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:'#ffffff',vertexColors:true,transparent:true,depthWrite:false,opacity:0})); {const p=[], c=[]; for(const q of [-1,1]) for(let i=0;i<8;i++){const x=i=>2.6-i*1.9, f=[0,1].map(d=>[x(i+d),q*(.9+(i+d)*.42),.5*(1-(i+d)/8)]), w=[0,1].map(d=>.12+(i+d)*.1); for(const [d,e] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){p.push(f[d][0],0,f[d][1]+(e?q*w[d]:0)); c.push(1,1,1,e?0:f[d][2])}} wake.geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); wake.geometry.setAttribute('color',new THREE.Float32BufferAttribute(c,4))} wake.renderOrder=-450; sea.add(wake);
-  const TOP=19, SEAT=new V(2.55,.62,0), gates=[{x:ox-146.3,z:oz+266,land:[ox-144.6,oz+266]},{x:ox+HEAD+.7,z:oz+HOME[1],land:[ox+HEAD+2.4,oz+HOME[1]]}]; let clock=0, s=0, v=0, goal=0;
+  const TOP=14, SEAT=new V(2.55,.62,0), gates=[{x:port-146.3,z:oz+266,land:[port-144.6,oz+266]},{x:ox+HEAD+.7,z:oz+HOME[1],land:[ox+HEAD+2.4,oz+HOME[1]]}]; let clock=0, s=0, v=0, goal=0;
   const ferry={gates,side:0,busy:false,yaw:0,moor(i){ferry.side=i; ferry.busy=false; s=goal=i?stop:0; v=0; pose()},near:(x,z)=>+(Math.hypot(x-gates[1].x,z-gates[1].z)<Math.hypot(x-gates[0].x,z-gates[0].z)),go(){if(ferry.busy) return; ferry.busy=true; goal=ferry.side?S:stop},seat:p=>p.copy(SEAT).applyMatrix4(boat.matrix)};
   function pose(){const u=(s/S)%1, p=loop.getPointAt(u), d=loop.getTangentAt(u); ferry.yaw=Math.atan2(-d.z,d.x); boat.position.set(p.x,SEA+Math.sin(clock*1.1)*.07,p.z); boat.rotation.set(Math.sin(clock*.9)*.03,ferry.yaw,v/TOP*.045+Math.sin(clock*.7)*.014); boat.updateMatrix(); wake.position.set(p.x,SEA+.03,p.z); wake.rotation.y=ferry.yaw; wake.material.opacity=v/TOP*.85}
   function sail(dt){if(ferry.busy){const left=goal-s; v=Math.min(v+5*dt,TOP,Math.sqrt(2*3.2*Math.max(0,left))+.15); s+=v*dt; if(goal-s<.05){s=goal; v=0; ferry.busy=false; ferry.side^=1; if(!ferry.side) s=goal=0}} pose()}

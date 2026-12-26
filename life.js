@@ -411,8 +411,8 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   const orb={sun:disc([34,7],13,`uniform vec3 uC; void main(){float r=length(v), d=smoothstep(1.,1.-fwidth(r)*1.6,r), y=v.y-uClip, up=smoothstep(-.03,.05,y); vec3 k=mix(vec3(1.,.95,.8),mix(vec3(1.,.8,.5),vec3(1.,.47,.24),smoothstep(.9,-1.,v.y)),uLow);
         float g=pow(max(0.,1.-max(0.,r-1.)/5.),3.)*.36, band=exp(-max(y,0.)/1.7)*exp(-v.x*v.x/260.)*.4*uLow; gl_FragColor=vec4((k*d+uC*(g+band)*(1.-d))*uO,d*uO)*up;}`,{uC:{value:C()}}),moon:moonOf(10),s:{alt:0,up:0,sun:false},m:{f:0,up:0}};
   const PHASE=clamp((((Date.now()/864e5-10962.76)/29.530588)%1+1)%1,.05,.95)*2*PI, LUNE=(1-Math.cos(PHASE))/2; orb.moon.material.uniforms.uLit.value.set(Math.sin(PHASE)*.94,Math.sin(PHASE)*.34,-Math.cos(PHASE)); if(env.FEST==='moon') orb.moon.material.uniforms.uLit.value.set(0,0,1);   // 當天真正的月相（2000/1/6 是新月）。shortcut: 每晚都升起來，不照月相算月出月落；要天文準確時再改
-  let isle=null;   // 島的外接圓 [x,z,半徑]：海平線切著這個圓，轉的時候才不會跟島忽近忽遠
-  const skyline=(bx,bz,t)=>isle?isle[0]*bx+isle[1]*bz+isle[2]+110*clamp(t,0,9)**5:0;   // 海平線在鏡頭前方多遠；越往下俯視退得越遠，最後整個畫面都是海
+  let isle=null, islets=[];   // 本島的外接圓 [x,z,半徑]：海平線切著這個圓，轉的時候才不會跟島忽近忽遠
+  const skyline=(bx,bz,t)=>isle?Math.max(isle[0]*bx+isle[1]*bz+isle[2],...islets.map(p=>p[0]*bx+p[1]*bz+15))+110*clamp(t,0,9)**5:0;   // 海平線在鏡頭前方多遠；越往下俯視退得越遠，最後整個畫面都是海
   function heaven(cam,eye){                                    // 依鏡頭把日月擺好，順便告訴海面：海平線在哪、倒影往哪邊
     cam.updateMatrixWorld(); const e=cam.matrixWorld.elements, l=Math.hypot(e[8],e[10])||1, bx=-e[8]/l, bz=-e[10]/l, rx=-bz, rz=bx, {s,m}=orb, on=eye?1:life.rise, D=1200;
     const [cx,cz,wide]=isle??[0,0,1], mid=cx*rx+cz*rz, show=eye?0:on*(s.sun?s.low:1), horizon=skyline(bx,bz,e[9]/l)+5000*(1-ease(show,0,.6))**2;   // 白天海平線退到畫面外，整片都是海；黃昏才降下來。不能用淡入淡出，天上會留一塊海的顏色
@@ -474,7 +474,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     set(o){Object.assign(life,o); sky(0,o.snap)},
     step(dt){if(life.live){U.uTime.value+=dt; const h=life.hour; life.hour=(h+dt*(EVE&&(h>23.15||h<1.65)?SLOW:h>6&&h<18.8?.105:h>18.8&&h<23?.07:.16))%24; walk(dt)} sky(dt); party?.(life.live?dt:0)},   // 一天約 4 分鐘：白天 2 分鐘、入夜 1 分鐘，深夜快轉
     refresh:()=>walk(0), settled:()=>{const w=WEATHER[life.weather]; return Object.keys(now).every(k=>Math.abs(now[k]-(w[k]??0))<.01)},
-    shore(rim){const m=[0,1].map(i=>{const v=rim.map(p=>p[i]); return (Math.min(...v)+Math.max(...v))/2}); isle=[...m,Math.max(...rim.map(p=>Math.hypot(p[0]-m[0],p[1]-m[1])))]}, skyline,
+    shore(rim,far){islets=far; const m=[0,1].map(i=>{const v=rim.map(p=>p[i]); return (Math.min(...v)+Math.max(...v))/2}); isle=[...m,Math.max(...rim.map(p=>Math.hypot(p[0]-m[0],p[1]-m[1])))]}, skyline,
     frame(zoom,target,r,dpr,eye,cam){heaven(cam,eye); view.value=zoom*dpr; life.wings=eye?1:clamp(13/zoom,1.2,3.2);   // 鳥太小，拉遠時放大才看得到
       rainM.uniforms.uC.value.copy(target).setY(0); rainM.uniforms.uB.value=r; if(flakes) flakes.material.uniforms.uPx.value=dpr}
   };
