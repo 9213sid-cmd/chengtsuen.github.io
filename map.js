@@ -1,6 +1,6 @@
-// 小地圖：走路時在右下角，只有島的輪廓、每件作品的菱形標記（參考 bruno-simon.com 的地圖）和自己的位置；上方就是全景時畫面的上方。點標記就到那件作品門口
-window.MAP=function({W,isles,coast,layout,dir,visit,peek}){
-  const box=document.querySelector('#map'), H=250, L=layout(0), a=Math.atan2(-dir.x,-dir.z), c=Math.cos(a), s=Math.sin(a), turn=(x,z)=>[-x*c+z*s,-x*s-z*c];   // 轉到鏡頭朝的方向
+// 小地圖：走路時在右下角，只有島的輪廓、每件作品的菱形標記（參考 bruno-simon.com 的地圖）、兩座碼頭的圓點和自己的位置；上方就是全景時畫面的上方。點標記就到那件作品門口或碼頭上
+window.MAP=function({W,isles,coast,layout,dir,visit,land,peek}){
+  const box=document.querySelector('#map'), H=Math.min(330,Math.max(260,innerHeight*.4)), L=layout(0), a=Math.atan2(-dir.x,-dir.z), c=Math.cos(a), s=Math.sin(a), turn=(x,z)=>[-x*c+z*s,-x*s-z*c];   // 轉到鏡頭朝的方向
   // ---- 島的輪廓：從「離岸多遠」的格子描出 0 的等高線，孤城那塊補上去 ----
   const {N,S,d}=coast.rim, C=L[0], at=(i,j)=>{const x=((i+.5)/N*2-1)*S, z=((j+.5)/N*2-1)*S, p=Math.abs(x-C.x)-W/2, q=Math.abs(z-C.z)-W/2; return Math.min(d[j*N+i],Math.hypot(Math.max(p,0),Math.max(q,0))+Math.min(Math.max(p,q),0)-3)};
   const E=new Map(), P=new Map(), K=3, key=(i,j,v)=>(j*N+i)*2+v, put=(k,i,j,u,v,f,g)=>{if(!P.has(k)){const t=f/(f-g); P.set(k,turn(((i+u*t*K+.5)/N*2-1)*S,((j+v*t*K+.5)/N*2-1)*S))} return k};
@@ -12,7 +12,9 @@ window.MAP=function({W,isles,coast,layout,dir,visit,peek}){
   const line=rings.map(r=>{const q=r.map(p=>p.map((v,i)=>(v-lo[i])*k)), m=(a,b)=>a.map((v,i)=>((v+b[i])/2).toFixed(1)).join(' '); return 'M'+m(q.at(-1),q[0])+q.map((p,i)=>'Q'+p.map(v=>v.toFixed(1)).join(' ')+' '+m(p,q[(i+1)%q.length])).join('')+'Z'}).join('');
   Object.assign(box.style,{width:w+'px',height:H+'px'}); box.innerHTML=`<svg viewBox="0 0 ${w} ${H}" aria-hidden="true"><path d="${line}"/></svg>`;
   const spots=[...L.map(o=>{const e=W*(1-o.w.d)/2; return [o,o.x-Math.sin(o.h)*e,o.z+Math.cos(o.h)*e]}),...isles.map(w=>{const c=w.room.getCenter(w.room.min.clone()); return [{w},c.x,c.z]})];
-  for(const [o,X,Z] of spots){const b=document.createElement('button'), [x,y]=xy(X,Z); b.className=o.w.id; b.setAttribute('aria-label',o.w.zh); b.style.translate=`calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`; b.onclick=()=>visit(o); b.onpointerenter=b.onfocus=()=>peek(o.w); b.onpointerleave=b.onblur=()=>peek(null); box.append(b)}
+  const dot=(name,X,Z)=>{const b=document.createElement('button'), [x,y]=xy(X,Z); b.className=name; b.style.translate=`calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`; box.append(b); return b};
+  for(const g of coast.ferry.gates){const b=dot('pier',g.x,g.z); say(b,g.name); b.onclick=()=>land(g)}
+  for(const [o,X,Z] of spots){const b=dot(o.w.id,X,Z); b.setAttribute('aria-label',o.w.zh); b.onclick=()=>visit(o); b.onpointerenter=b.onfocus=()=>peek(o.w); b.onpointerleave=b.onblur=()=>peek(null)}
   box.insertAdjacentHTML('beforeend','<svg id="here" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0-6L4.5 5L0 2.5L-4.5 5Z"/></svg>'); const me=box.lastChild; let was='';
   return {step(x,z,yaw){const [u,v]=xy(x,z), [p,q]=turn(Math.cos(yaw),-Math.sin(yaw)), t=`translate(${u.toFixed(1)}px,${v.toFixed(1)}px) rotate(${Math.round(Math.atan2(p,-q)*180/Math.PI)}deg)`; if(t!==was) me.style.transform=was=t}};
 };
