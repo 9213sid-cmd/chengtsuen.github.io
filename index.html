@@ -3,8 +3,8 @@
 <title>Aaron Portfolio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Architecture portfolio of CHENG, TSU-EN. Seven projects across two islands.">
-<meta property="og:title" content="Aaron Portfolio"><meta property="og:description" content="Architecture portfolio of CHENG, TSU-EN. Seven projects across two islands."><meta property="og:type" content="website"><meta property="og:url" content="https://9213sid-cmd.github.io/chengtsuen.github.io/"><meta property="og:image" content="https://9213sid-cmd.github.io/chengtsuen.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Architecture portfolio of CHENG, TSU-EN. Eight projects across three islands.">
+<meta property="og:title" content="Aaron Portfolio"><meta property="og:description" content="Architecture portfolio of CHENG, TSU-EN. Eight projects across three islands."><meta property="og:type" content="website"><meta property="og:url" content="https://9213sid-cmd.github.io/chengtsuen.github.io/"><meta property="og:image" content="https://9213sid-cmd.github.io/chengtsuen.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -41,9 +41,11 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 #map{position:fixed;z-index:1;right:calc(var(--gut) + 48px);bottom:max(var(--gut),env(safe-area-inset-bottom))}#map>*{position:absolute;top:0;left:0}#map>svg:first-child{width:100%;height:100%;stroke-width:1.25;overflow:visible}#here{width:18px;height:18px;margin:-9px}#here path{fill:#1d1c1b;stroke:#fff;paint-order:stroke;stroke-width:2.5}#map,#here{pointer-events:none}
 #map button{width:24px;height:24px;min-height:0;display:grid;place-items:center;pointer-events:auto}#map button::before{content:'';width:12px;height:12px;rotate:45deg;background:#fff;border:2px solid #1d1c1b;transition:scale .2s}#map .pier::before{width:9px;height:9px;border-radius:50%}#map button:hover::before{scale:1.3}#map button:active::before{background:#1d1c1b;border-color:#fff}
 @media(max-width:760px),(max-height:560px){#map{display:none}}   /* 手機不放小地圖 */
-:is(header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#map,#tools button){color:var(--ink);transition:color .25s}
+:is(header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#map,#tools button,#stops button){color:var(--ink);transition:color .25s}
+#stops{--ink:var(--ink2)}#stops button{position:fixed;left:-13px;top:-13px;z-index:1;width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1.5px solid;border-radius:50%;font-weight:700;font-size:13px;line-height:1}#stops button[hidden]{display:none}#stops button::before{content:'';position:absolute;inset:-10px}#stops button:not(.edge)::after{content:'';position:absolute;top:100%;height:15px;border-left:1.5px solid}#stops button:active{color:var(--flip);transition:none}#stops.near:not([hidden]){display:flex;align-items:center;gap:20px;height:44px}#stops.near button{position:relative;left:0;top:0;translate:none!important}#stops.near button::after{display:none}   /* 一件作品有好幾個點位：看整座島時號碼浮在各點上方，拉近後其他號碼收到作品名旁邊 */
 :is(header,#sky,#list,#tools) button:is(:active,[aria-pressed=true],[aria-expanded=true]:not(#list>button)),#back:active{color:var(--flip);transition:none}   /* 點下去黑白對調，開著和選中的保持對調；選單的分類是標題，開著時不變，才看得清楚 */
 .dark,#scale.dark{--ink:#fff;--soft:#fff;--flip:#74777f;color-scheme:dark}.pale,#scale.pale{--ink:#141312;--soft:#2b2927;--flip:#fff;color-scheme:light}
+#sheet{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;overflow:auto;background:#070a1c;color:#fff;--ink:#fff;color-scheme:dark}#sheet .i{position:fixed;z-index:1;top:var(--gut);right:calc(var(--gut) - 10px);color:#fff}#sheet .fit{display:block;padding:0;cursor:zoom-in}#sheet img{display:block;width:100vw;height:100dvh;object-fit:contain}#sheet.big .fit{cursor:zoom-out}#sheet.big img{width:max(2400px,150vw);height:auto;max-width:none}   /* 只有一張設計圖的作品：先看整張，點一下放大到看得清楚小字 */
 #me{width:min(900px,100vw - 32px);max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;overflow:hidden;background:#f7f5f1;color:#1d1c1b;color-scheme:light;box-shadow:0 18px 50px #0004}
 #me[open]{display:flex;animation:deal .35s cubic-bezier(.2,.8,.3,1)}#me::backdrop{background:#0004}
 @keyframes deal{from{opacity:0;translate:-24px -24px;rotate:-2deg}}@media(prefers-reduced-motion:reduce){#me[open]{animation:none}}
@@ -72,6 +74,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 <header><button id="menu" class="i" data-i="menu" aria-label="選單" aria-expanded="false" aria-controls="list"></button><h1><button id="home" aria-haspopup="dialog" aria-label="鄭祖恩"><svg class="logo" viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/><path fill="currentColor" stroke="none" d="M-205 171C-150 170.6-95 169.2-60 167.6C-38 166.6-22 162.5 0 162.5S38 166.6 60 167.6C95 169.2 150 170.6 205 171C150 171.4 95 172.8 60 174.4C38 175.4 22 179.5 0 179.5S-38 175.4-60 174.4C-95 172.8-150 171.4-205 171Z"/></svg></button></h1></header>
 <nav id="list" aria-label="選單" hidden><button lang="en" aria-expanded="true" aria-controls="works">Works</button><ol id="works"></ol><button lang="en" aria-expanded="false" aria-controls="fest">Festival</button><ul id="fest" lang="en" hidden></ul></nav>
 <!-- 名片：內容取自 CV -->
+<dialog id="sheet" aria-label="嶼見前山 A1"><button class="i" data-i="close" aria-label="關閉"></button><button class="fit"><img alt="" width="4200" height="2966"></button></dialog>
 <dialog id="me" aria-labelledby="who"><button class="i" aria-label="關閉"><svg class="logo" viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/><path fill="currentColor" stroke="none" d="M-205 171C-150 170.6-95 169.2-60 167.6C-38 166.6-22 162.5 0 162.5S38 166.6 60 167.6C95 169.2 150 170.6 205 171C150 171.4 95 172.8 60 174.4C38 175.4 22 179.5 0 179.5S-38 175.4-60 174.4C-95 172.8-150 171.4-205 171Z"/></svg></button><div><img src="works/img/me.webp" width="1000" height="1600" alt="鄭祖恩走在湖邊的草地上" loading="lazy"><section>
  <h2 id="who">鄭祖恩</h2><p lang="en">CHENG, TSU-EN (Aaron)</p>
  <p lang="en" data-k="cv">To me, the value of design lies not just in creativity, but in grounding concepts, step by step, into tangible spaces that the world can embrace and use. I am an adaptable self-starter, and with every attempt I look for the balance between design and engineering.</p>
@@ -86,13 +89,13 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
  <p lang="en">Music: Water Lily by Kevin MacLeod (<a href="https://incompetech.com/">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </section></div></dialog>
 <div id="msg" role="status" aria-label="載入中…"><div class="spark"><svg viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/></svg><svg viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/></svg><i class="halo"></i><i class="ray"></i><i class="ray up"></i><i class="core"></i></div></div>
-<section id="card" aria-live="polite" hidden><a id="more"><h2></h2><p id="en" lang="en"></p></a><button id="back" class="i" data-i="close" aria-label="回到街區"></button></section>
+<section id="card" aria-live="polite" hidden><a id="more"><h2></h2><p id="en" lang="en"></p></a><button id="back" class="i" data-i="close" aria-label="回到街區"></button><div id="stops" hidden></div></section>
 <section id="sky" aria-label="時間與天氣"><button id="now" class="i" aria-label="時間與天氣" aria-expanded="false" aria-controls="set"></button><button id="tune" class="i"></button><button id="lang" class="i" aria-label="語言" aria-expanded="false" aria-controls="langs"></button><ul id="langs" hidden></ul><div id="set" hidden><div><span id="clock" aria-hidden="true"></span><input id="hour" type="range" min="0" max="24" step="0.05" aria-label="時間"><button id="play" class="i"></button></div><div id="wx" role="group" aria-label="天氣"></div></div></section>
 <svg id="scale" role="img"></svg>
 <nav id="map" aria-label="小地圖" hidden></nav>
 <div id="tools"><button id="fit" class="i" data-i="fit" aria-label="看全部" hidden></button><button id="in" class="i" data-i="plus" aria-label="放大"></button><button id="out" class="i" data-i="minus" aria-label="縮小"></button><button id="join" class="i" data-i="split" aria-label="拆開方塊"></button></div>
 
-<script src="lang.js?v=b9b66ce3"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=e295b647"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=56ce9540"></script><script src="lanes.js?v=44d8d130"></script><script src="shore.js?v=df2488b3"></script><script src="jelly.js?v=400e981d"></script><script src="isle.js?v=95d036eb"></script><script src="coast.js?v=1dad9c1d"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=fffe112e"></script><script src="map.js?v=41d3516b"></script>
+<script src="lang.js?v=a219ef5e"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=e295b647"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=56ce9540"></script><script src="lanes.js?v=44d8d130"></script><script src="shore.js?v=df2488b3"></script><script src="jelly.js?v=400e981d"></script><script src="isle.js?v=d66c48b0"></script><script src="yu-land.js?v=78638e56"></script><script src="yu.js?v=ed724da4"></script><script src="ferry.js?v=44911b0a"></script><script src="coast.js?v=b4c2e7aa"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=55a65973"></script><script src="map.js?v=1f4881e3"></script>
 <script type="module">
 // 方塊規格：全部作品同一比例，1 單位＝1 公尺，一塊方塊 34 公尺見方。街道固定在前緣，建築靠後，模型不裁切
 const W=34, T=6, ROAD=6, WALK=2, KERB=.25, GAP=0, GAP_OPEN=14;
@@ -105,8 +108,8 @@ const START=0, WORKS=[
  {id:'bench', turn:1,  n:5, d:4, az:0,zh:'壁上觀',    en:'Using the Edges as a Bench',when:'二下'},
  {id:'agkon', turn:-1, n:4, d:3, a:3, az:126.9, zh:'ΑΓΚΩΝ',     en:'Housing in Steel',          when:'三上'},
 ].map(w=>({n:1,d:1,a:1,t:T,...w}));
-// 離島上的作品（isle.js），不在街道上：位置、鏡頭和門口由 coast.work 帶進來
-const ISLES=[{id:'jelly',t:T,zh:'JELLY BOB',en:'Computer Aided Manufacturing',when:'一下'}], ALL=[...WORKS,...ISLES];
+// 離島上的作品（isle.js、yu.js），不在街道上：位置、鏡頭和門口由 coast.works 帶進來
+const ISLES=[{id:'jelly',t:T,zh:'JELLY BOB',en:'Computer Aided Manufacturing',when:'一下'},{id:'dongyu',t:T,zh:'嶼見前山',en:'Dongyupingyu Eco-Craft Trail',when:'四上',sheet:'works/img/dongyu/a1.webp',alt:'東嶼坪嶼手作休憩步道再設計，A1 設計圖',names:['Trail Guide Board','Rest Pavilion','Viewing Platform']}], ALL=[...WORKS,...ISLES];
 const $=s=>document.querySelector(s), msg=$('#msg'), card=$('#card');
 const ICON={menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5L5 19',plus:'M12 4v16M4 12h16',minus:'M4 12h16',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',split:'M2 8h8v8H2zM14 8h8v8h-8z',joined:'M4 8h8v8H4zM12 8h8v8h-8z',go:'M3 12h18M14 5l7 7-7 7',
   play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',clear:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',night:'M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z',
@@ -119,6 +122,10 @@ $('#works').append(...ALL.map(w=>{
 }));
 const open=(b,on)=>{$('#'+b.getAttribute('aria-controls')).hidden=!on; b.setAttribute('aria-expanded',on)}, isOpen=b=>b.getAttribute('aria-expanded')==='true', menu=$('#menu'), sky2=$('#now');
 const me=$('#me'), deal=()=>{open(menu,false); open(sky2,false); me.showModal()}; $('#home').onclick=deal; me.onclick=e=>{if(e.target===me&&(e.offsetX<0||e.offsetY<0||e.offsetX>me.offsetWidth||e.offsetY>me.offsetHeight)||e.target.closest('.i')) me.close()};
+// 作品的設計圖：點一下在整張和放大之間切換，放大時拖曳看各處
+const sheet=$('#sheet'), show=w=>{const i=sheet.querySelector('img'); i.src=w.sheet; i.alt=w.alt; sheet.classList.remove('big'); sheet.showModal(); sheet.querySelector('.fit').focus()}; {let from=null, drag=0; const im=sheet.querySelector('img'); sheet.querySelector('.i').onclick=()=>sheet.close(); im.draggable=false;
+  im.onpointerdown=e=>{drag=0; from=e.pointerType==='mouse'?[e.clientX,e.clientY]:null}; addEventListener('pointerup',()=>from=null); addEventListener('pointermove',e=>{if(!from||!sheet.open) return; const [x,y]=from; drag+=Math.hypot(e.clientX-x,e.clientY-y); sheet.scrollBy(x-e.clientX,y-e.clientY); from=[e.clientX,e.clientY]});
+  sheet.querySelector('.fit').onclick=e=>{if(drag>6&&e.detail) return; const r=im.getBoundingClientRect(), k=Math.min(r.width/4200,r.height/2966), u=e.detail?(e.clientX-r.x-(r.width-4200*k)/2)/4200/k:.5, v=e.detail?(e.clientY-r.y-(r.height-2966*k)/2)/2966/k:.5; if(sheet.classList.toggle('big')){const q=im.getBoundingClientRect(); sheet.scrollTo(u*q.width-innerWidth/2,v*q.height-innerHeight/2)}}}
 for(const b of [menu,sky2]) b.onclick=()=>{const on=!isOpen(b); open(menu,false); open(sky2,false); open(b,on)};
 const cats=[...document.querySelectorAll('#list>button')]; for(const b of cats) b.onclick=()=>{const on=!isOpen(b); for(const c of cats) open(c,on&&c===b)};   // 選單的分類一次只開一個
 
@@ -269,7 +276,7 @@ try{
 
   const coast=window.COAST(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN});
 
-  Object.assign(ISLES[0],coast.work); for(const w of ISLES){const s=w.room.getSize(new THREE.Vector3()), hit=new THREE.Mesh(new THREE.BoxGeometry(...s)); w.room.getCenter(hit.position).sub(w.g.position); hit.visible=false; hit.userData.w=w; w.g.add(hit); hits.push(hit)}
+  ISLES.forEach((w,i)=>Object.assign(w,coast.works[i])); for(const w of ISLES){const s=w.room.getSize(new THREE.Vector3()), hit=new THREE.Mesh(w.hit??new THREE.BoxGeometry(...s)); if(!w.hit) w.room.getCenter(hit.position).sub(w.g.position); hit.visible=false; hit.userData.w=w; w.g.add(hit); hits.push(hit)}
 
   const cam=new THREE.OrthographicCamera(-1,1,1,-1,-7000,7000), ctl=new OrbitControls(cam,canvas), DIR=(innerWidth<innerHeight?new THREE.Vector3(-1,1.1,.2):new THREE.Vector3(-1,.74,.7)).normalize()   /* 直式螢幕順著街道看；近平面放到鏡頭後面，鏡頭放很低時前方的海才不會被切掉 */;
   cam.position.copy(DIR).multiplyScalar(800);
@@ -279,7 +286,7 @@ try{
 
   // 目前值 → 目標值，只在有變化時重畫
   const now={gap:GAP,zoom:1,t:new THREE.Vector3()}, to={gap:GAP,zoom:1,t:new THREE.Vector3()};
-  const mask=window.MASK(THREE); let sel=null, hover=null, spot=null, roam=null, map=null, raf=0, last=0, moving=true, own=false, fit=1; const bounds=new THREE.Box3();
+  const mask=window.MASK(THREE); let sel=null, stop=-1, hover=null, spot=null, roam=null, map=null, raf=0, last=0, moving=true, own=false, fit=1; const bounds=new THREE.Box3();
   for(const w of ALL){w.y=0; w.k=1}
   // 沿著街道外緣往前走，算出每塊方塊和轉角的位置與方向
   function layout(gap){
@@ -316,7 +323,7 @@ try{
         const [bx,bz]=at(x,z,h,(i&1?W:-W)*w.n/2,i&4?W/2:W/2-W*w.d); p.set(bx,i&2?w.top:-w.t,bz); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)));
       }
     }
-    if(sel?.box) for(let i=0;i<8;i++){const b=sel.box; p.set(b[i&1?'max':'min'].x,b[i&2?'max':'min'].y,b[i&4?'max':'min'].z); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)))}
+    if(sel?.box) for(let i=0;i<8;i++){const b=stop<0?sel.box:sel.stops[stop].box; p.set(b[i&1?'max':'min'].x,b[i&2?'max':'min'].y,b[i&4?'max':'min'].z); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)))}
     if(!sel&&to.gap===GAP) for(const [x,z] of coast.corners){p.set(x,0,z); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)))}
     if(!sel&&to.gap===GAP){const l=Math.hypot(f.x,f.z), bx=-f.x/l, bz=-f.z/l; flat.max.y=Math.max(flat.max.y,p.set(bx,0,bz).multiplyScalar(life.skyline(bx,bz,Math.min(1,f.y/l))).dot(u))}   // 上面留一點天空，看得到日月
     const c=flat.getCenter(new THREE.Vector2()), hw=(flat.max.x-flat.min.x)/2, hh=(flat.max.y-flat.min.y)/2;
@@ -351,7 +358,7 @@ try{
       place(); moving=far>0; own=true; ctl.update(); own=false;
     }
     ruler(); north(); WORKS[0].fuzz.visible=cam.zoom>7;   // 看整條街時絲比一個像素還細，不畫
-    life.step(dt); roam.ride(); ground.material.opacity=.17*Math.min(1,Math.max(.3,sun.intensity/1.6))*(1-coast.sea.visible); coast.step(life.live?dt:0,cam.zoom); shade(); clock(); renderer.render(scene,roam.first?roam.eye:cam); if(roam.first){mask.step(dt,roam.bob,innerWidth/innerHeight,life.dark(),still.matches); if(roam.zoomBy) {mask.blink(); roam.zoomBy=0} renderer.autoClear=false; renderer.clearDepth(); renderer.render(mask.scene,mask.cam); renderer.autoClear=true} const more=going||moving&&!roam.on||now.t.distanceTo(to.t)>.01||Math.abs(now.zoom-to.zoom)>.01||life.live||baking||!life.settled(); if(!more||ms-inked>250){inked=ms; ink()} if(more) draw();
+    life.step(dt); roam.ride(); ground.material.opacity=.17*Math.min(1,Math.max(.3,sun.intensity/1.6))*(1-coast.sea.visible); coast.step(life.live?dt:0,cam.zoom,dt); shade(); clock(); mark(); renderer.render(scene,roam.first?roam.eye:cam); if(roam.first){mask.step(dt,roam.bob,innerWidth/innerHeight,life.dark(),still.matches); if(roam.zoomBy) {mask.blink(); roam.zoomBy=0} renderer.autoClear=false; renderer.clearDepth(); renderer.render(mask.scene,mask.cam); renderer.autoClear=true} const more=going||moving&&!roam.on||now.t.distanceTo(to.t)>.01||Math.abs(now.zoom-to.zoom)>.01||life.live||baking||!life.settled(); if(!more||ms-inked>250){inked=ms; ink()} if(more) draw();
   }
   // 比例尺：正投影，畫面上水平方向 1 公尺就是 cam.zoom 個像素；挑 180 像素內最長的整數
   let ruled=0;
@@ -368,7 +375,7 @@ try{
   let inked=0;
   function ink(){
     const gl=renderer.getContext(), r=renderer.getPixelRatio();
-    for(const e of document.querySelectorAll('header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#map,#tools button')){
+    for(const e of document.querySelectorAll('header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#map,#tools button,#stops button')){
       const b=e.getBoundingClientRect(), x=Math.round(b.x*r), w=Math.round(b.width*r), h=Math.round(b.height*r); if(!w||!h) continue;
       const px=new Uint8Array(w*h*4); gl.readPixels(x,Math.round((innerHeight-b.bottom)*r),w,h,gl.RGBA,gl.UNSIGNED_BYTE,px); let l=0,n=0; for(let i=0;i<px.length;i+=28){const v=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255; l+=e.id==='map'?.48+3*Math.max(0,v-.6)-3*Math.max(0,.35-v):v; n++} l/=n;   // 小地圖面積大，後面常常深淺都有：中間調兩種字都看得清楚，只比哪一種會被吃掉得多
       const dark=l<(e.classList.contains('dark')?.52:.44); e.classList.toggle('dark',dark); e.classList.toggle('pale',!dark);
@@ -393,7 +400,7 @@ try{
   speak(); if(/[?&]fest=/.test(location.search)) cats[1].click();   // 選過節日的話，再打開選單就停在節日
   const weather=k=>{life.weather=k; for(const b of $('#wx').children) b.setAttribute('aria-pressed',b.dataset.k===k); face(); draw()};
   $('#wx').append(...Object.entries(WX).map(([k,v])=>{const b=document.createElement('button'); b.className='i'; icon(b,k,v); b.dataset.k=k; b.onclick=()=>weather(k); return b}));
-  function title(){const at=spot?null:roam?.at, w=sel??spot??at??hover; card.hidden=!w; card.classList.toggle('peek',!sel&&!at); card.classList.toggle('roam',!!at); if(!w) return; card.querySelector('h2').innerHTML=w.zh+(w.az==null?'':'<svg class="north" viewBox="-18 -18 36 36" aria-hidden="true"><ellipse rx="16"/><path/></svg>')+svg('go'); north(); const name=tr(w.zh,''), own=document.createElement('span'); own.textContent=name; own.lang=tr.lang; $('#en').replaceChildren(w.en,...name?[own]:[]); $('#more').href=w.id?`works/${w.id}.html`:'#'}   // 滑過先看到作品名，點下去才有內頁的連結
+  function title(){const at=spot?null:roam?.at, w=sel??spot??at??hover; card.hidden=!w; card.classList.toggle('peek',!sel&&!at); card.classList.toggle('roam',!!at); if(!w) return; card.querySelector('h2').innerHTML=w.zh+(w.az==null?'':'<svg class="north" viewBox="-18 -18 36 36" aria-hidden="true"><ellipse rx="16"/><path/></svg>')+svg('go'); north(); const name=tr(w.zh,''), own=document.createElement('span'); own.textContent=name; own.lang=tr.lang; const one=w===sel&&stop>=0; $('#en').replaceChildren(one?`ACT ${stop+1}. ${w.names[stop]}`:w.en,...name&&!one?[own]:[]); $('#more').href=w.sheet??(w.id?`works/${w.id}.html`:'#')}   // 滑過先看到作品名，點下去才有內頁的連結
   // 帶路的動物：點了鏡頭就下去跟著牠；「看全部」或 Esc 回到全景
   function follow(q,...at){wide=null; open(menu,false); if(sel) select(null); hover=null; roam.start(q,...at); mask.shut(); document.activeElement?.blur(); ctl.maxZoom=700; to.zoom=Math.max(roam.zoom*(innerWidth<760?.8:1),fit); $('#scale').style.display=roam.first?'none':''; $('#map').hidden=false; moved(true); title(); wake()}
   function leave(){roam.stop(); spot=null; $('#map').hidden=true; $('#scale').style.display=''; title(); aim(); to.dir=DIR.clone()}
@@ -403,7 +410,7 @@ try{
   function visit(o){                                          // 點小地圖的標記：第三人稱站在作品門口的人行道上，第一人稱退到看得完整的地方；有東西擋著就往旁邊挪
     const w=o.w, c=w.room?0:Math.cos(o.h), s=w.room?1:Math.sin(o.h), e=W/2-ROAD-WALK/2, l=LOOK[w.id]??[], first=roam.first, [x,z,y]=w.room?first?w.look:w.door:first?[coast.ox+l[0],coast.oz+l[1],l[2]]:[o.x-s*e,o.z+c*e,KERB]; roam.me.p.set(x,y,z); roam.survey();   // 先掃過那一帶，才知道哪裡站得住
     let p=[x,z,y]; for(let i=0;i<60;i++){const a=(i%2?.3:-.3)*i, q=[x+c*a,z+s*a], h=roam.stand(...q,y); if(h!==null){p=[...q,h]; break}}
-    const b=new THREE.Box3(), V=THREE.Vector3; if(w.room) b.copy(w.room); else for(const m of w.g.children) if(m.isMesh&&m.geometry.type==='BufferGeometry'&&!m.isInstancedMesh&&!m.geometry.attributes.glow) b.expandByObject(m);   // 只算作品，不算地塊和路人
+    const b=new THREE.Box3(), V=THREE.Vector3; if(w.room) b.copy(first&&w.sight||w.room); else for(const m of w.g.children) if(m.isMesh&&m.geometry.type==='BufferGeometry'&&!m.isInstancedMesh&&!m.geometry.attributes.glow) b.expandByObject(m);   // 只算作品，不算地塊和路人
     const at=new V(p[0],p[2],p[1]), pts=Array.from({length:8},(_,i)=>new V(b[i&1?'max':'min'].x,b[i&2?'max':'min'].y,b[i&4?'max':'min'].z)); spot=null;
     if(first){
       at.y+=1.5; const m=b.getCenter(new V()).sub(at), mid=Math.atan2(-m.z,m.x), f=new THREE.Box2(); for(const q of pts){q.y=Math.max(q.y,0); q.sub(at); const a=Math.atan2(-q.z,q.x)-mid; f.expandByPoint(new THREE.Vector2(Math.atan2(Math.sin(a),Math.cos(a)),Math.atan2(q.y,Math.hypot(q.x,q.z))))}
@@ -415,18 +422,22 @@ try{
     roam.hold(w); title();
   }
   function land(g){                                           // 點小地圖的碼頭：站在碼頭上面向海，往前走就上船
-    const x=g.x+8; roam.me.p.set(x,0,g.z); roam.survey(); spot=null; follow(roam.me,x,g.z,roam.stand(x,g.z,0)??0,Math.PI); to.dir=new THREE.Vector3(-1,1.1,.7).normalize(); high=roam.high=false;
-    if(!roam.first){roam.gaze(new THREE.Vector3(g.x+2,0,g.z)); to.zoom=Math.min(innerWidth,innerHeight)/19; wide=roam.me.p.clone()}   // 看得到整艘船，開始走才拉近
+    const l=Math.hypot(g.land[0]-g.x,g.land[1]-g.z), u=(g.land[0]-g.x)/l, v=(g.land[1]-g.z)/l, x=g.x+u*8, z=g.z+v*8, y=g.y??0; roam.me.p.set(x,y,z); roam.survey(); spot=null; follow(roam.me,x,z,roam.stand(x,z,y)??y,Math.atan2(v,-u)); to.dir=new THREE.Vector3(-1,1.1,.7).normalize(); high=roam.high=false;
+    if(!roam.first){roam.gaze(new THREE.Vector3(g.x+u*2,y,g.z+v*2)); to.zoom=Math.min(innerWidth,innerHeight)/19; wide=roam.me.p.clone()}   // 看得到整艘船，開始走才拉近
   }
-  $('#more').onclick=e=>{if(!roam.on) return; if(roam.at===ME){e.preventDefault(); deal()} else try{sessionStorage.roam=JSON.stringify(roam.pos)}catch{}};   // 從內頁回來時，動物還在原地
+  $('#more').onclick=e=>{const w=sel??(roam.on?roam.at:null); if(w?.sheet){e.preventDefault(); return show(w)} if(!roam.on) return; if(roam.at===ME){e.preventDefault(); deal()} else try{sessionStorage.roam=JSON.stringify(roam.pos)}catch{}};   // 從內頁回來時，動物還在原地
   function select(w){
     if(roam.on){roam.stop(); $('#map').hidden=true; $('#scale').style.display=''; to.dir??=DIR.clone()}
     if(w?.view) to.dir=new THREE.Vector3(...w.view).normalize(); else if(sel?.view) to.dir=DIR.clone();   // 有地下的作品要放低視角才看得到
-    sel=w; hover=null; open(menu,false); title();
+    sel=w; stop=-1; hover=null; open(menu,false); title();
     for(const o of ALL) o.btn.setAttribute('aria-pressed',o===w);
     history.replaceState(null,'',w?'#'+w.id:location.pathname+location.search);   // 從內頁按上一頁，會回到同一件
     aim();
   }
+  // 一件作品有好幾個點位時（嶼見前山）：先看整座島，點號碼拉近，按叉叉或 Esc 回到整座島
+  function halt(i){stop=i; const f=i<0?0:sel.stops[i].from; to.dir=i<0?new THREE.Vector3(...sel.view).normalize():new THREE.Vector3(Math.sin(f),.36,Math.cos(f)).normalize(); title(); aim()}
+  const pins=[1,2,3].map(n=>{const b=document.createElement('button'); b.textContent=n; b.setAttribute('aria-label',`ACT ${n}`); b.onclick=()=>halt(n-1); $('#stops').append(b); return b}), pin=new THREE.Vector3();
+  function mark(){const L=sel?.stops, at=[]; $('#stops').hidden=!L; $('#stops').classList.toggle('near',stop>=0); if(L) pins.forEach((b,i)=>{const e=L[i].box; b.hidden=i===stop; if(stop>=0) return; e.getCenter(pin).setY(e.max.y).project(cam); const x=(pin.x+1)/2*innerWidth, y=(1-pin.y)/2*innerHeight-30; let X=THREE.MathUtils.clamp(x,46,innerWidth-46), Y=THREE.MathUtils.clamp(y,136,innerHeight-240); while(at.some(([u,v])=>Math.hypot(X-u,Y-v)<34)) Y-=36; at.push([X,Y]); b.classList.toggle('edge',X!==x||Y!==y); b.style.translate=`${X.toFixed(1)}px ${Y.toFixed(1)}px`})}
   function resize(){
     renderer.setSize(innerWidth,innerHeight);
     Object.assign(cam,{left:-innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:-innerHeight/2}); aim();
@@ -454,9 +465,9 @@ try{
   const zoom=f=>{if(roam.first){roam.eye.fov=THREE.MathUtils.clamp(roam.eye.fov/f**.4,40,84); roam.eye.updateProjectionMatrix(); draw(); return} to.zoom=THREE.MathUtils.clamp(to.zoom*f,ctl.minZoom,ctl.maxZoom); moved(true); wake()};
   $('#in').onclick=()=>zoom(1.6); $('#out').onclick=()=>zoom(1/1.6); $('#fit').onclick=()=>{roam.on?leave():aim(); $('#in').focus({preventScroll:true})};
   for(const w of ALL) w.btn.onclick=()=>{select(w); $('#more').focus({preventScroll:true})};
-  $('#back').onclick=()=>{select(null); menu.focus({preventScroll:true})};
+  $('#back').onclick=()=>{if(stop>=0) return halt(-1); select(null); menu.focus({preventScroll:true})};
   $('#join').onclick=()=>{if(roam.on) leave(); const b=$('#join'), apart=to.gap===GAP; to.gap=apart?GAP_OPEN:GAP; icon(b,apart?'joined':'split',apart?'拼成一條街':'拆開方塊'); aim()};
-  addEventListener('keydown',e=>{if(me.open) return; if(e.key==='Escape'){const b=[menu,sky2].find(isOpen); if(b){open(b,false); b.focus()} else if(sel) $('#back').click(); else if(roam.on) leave()} if(e.key==='Enter'&&roam.at&&!e.target.closest('a,button,input')) $('#more').click(); if(!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='=') zoom(1.6); if(e.key==='-') zoom(1/1.6)}});
+  addEventListener('keydown',e=>{if(me.open||sheet.open) return; if(e.key==='Escape'){const b=[menu,sky2].find(isOpen); if(b){open(b,false); b.focus()} else if(sel) $('#back').click(); else if(roam.on) leave()} if(e.key==='Enter'&&roam.at&&!e.target.closest('a,button,input')) $('#more').click(); if(!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='=') zoom(1.6); if(e.key==='-') zoom(1/1.6)}});
   $('#lang').addEventListener('click',()=>{open(menu,false); open(sky2,false); draw()}); $('#langs').addEventListener('click',()=>{title(); draw()}); addEventListener('pageshow',e=>{if(e.persisted) title()});
   addEventListener('resize',resize); new ResizeObserver(()=>{if($('#fit').hidden) aim()}).observe($('#list'));
   const ask=new URLSearchParams(location.search), at=parseFloat(ask.get('t')); if(at>=0&&at<24) life.hour=at; else life.hour=OPEN[PICK]??life.hour;   // 網址可指定時間和天氣：?t=20&w=rain

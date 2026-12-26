@@ -2,13 +2,13 @@
 window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,layout,draw})=>{
   const V=THREE.Vector3, PI=Math.PI, {clamp,lerp:mix,smoothstep:ease}=THREE.MathUtils, L0=layout(0), calm=matchMedia('(prefers-reduced-motion: reduce)'), G=9.8;
 
-  // ---- 地形：30 公分一格，每格用 96 個位元記 -3.2 到 6.4 公尺哪些高度有東西（擋不擋路用這個）；朝上的三角形另外記著，腳要踩在準確的高度 ----
-  const CELL=.3, LOW=-3.2, X0=coast.ox-200, Z0=coast.oz-70, NX=Math.ceil(548/CELL), NZ=Math.ceil(545/CELL), TILE=2; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
-  const mark=(x,y,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0, l=Math.round((y-LOW)*10); if(l>=0&&l<96&&i>=0&&j>=0&&i<NX&&j<NZ) bits[(j*NX+i)*3+(l>>5)]|=1<<(l&31)};
+  // ---- 地形：30 公分一格，每格用 160 個位元記 -3.2 到 12.8 公尺哪些高度有東西（擋不擋路用這個；本島只掃到 6.4，東嶼坪嶼有山才掃到頂）；朝上的三角形另外記著，腳要踩在準確的高度 ----
+  const CELL=.3, LOW=-3.2, X0=coast.ox-385, Z0=coast.oz-70, NX=Math.ceil(733/CELL), NZ=Math.ceil(545/CELL), TILE=2, WORDS=5, HIGH=12.8, roofY=x=>x<coast.ox-225?HIGH:6.4; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
+  const mark=(x,y,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0, l=Math.round((y-LOW)*10); if(l>=0&&l<WORDS*32&&i>=0&&j>=0&&i<NX&&j<NZ) bits[(j*NX+i)*WORDS+(l>>5)]|=1<<(l&31)};
   function* scan(g){                                           // 三角形順著最長邊一排排取點；一次只做一點，畫面才不會卡
     const p=[0,1,2].map(()=>new V()), list=[]; g.updateMatrixWorld(true); g.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.userData.wade&&!o.material.isShaderMaterial) list.push(o)});
     for(const o of list){const a=o.geometry.attributes.position, ix=o.geometry.index, n=ix?ix.count:a.count, m=o.matrixWorld;
-      for(let t=0;t<n;t+=3){if(t%600===0) yield; for(let k=0;k<3;k++) p[k].fromBufferAttribute(a,ix?ix.getX(t+k):t+k).applyMatrix4(m); let [A,B,C]=p; if(Math.min(A.y,B.y,C.y)>6.4||Math.max(A.y,B.y,C.y)<LOW) continue;
+      for(let t=0;t<n;t+=3){if(t%600===0) yield; for(let k=0;k<3;k++) p[k].fromBufferAttribute(a,ix?ix.getX(t+k):t+k).applyMatrix4(m); let [A,B,C]=p; if(Math.min(A.y,B.y,C.y)>roofY(A.x)||Math.max(A.y,B.y,C.y)<LOW) continue;
         const e=(B.z-A.z)*(C.x-A.x)-(B.x-A.x)*(C.z-A.z), f=(B.y-A.y)*(C.z-A.z)-(B.z-A.z)*(C.y-A.y), h0=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x); if(e*e>.25*(e*e+f*f+h0*h0)){if(tris*9+9>tri.length){const q=new Float32Array(tri.length*2); q.set(tri); tri=q} tri.set([A.x,A.y,A.z,B.x,B.y,B.z,C.x,C.y,C.z],tris*9);
           for(let i=Math.floor((Math.min(A.x,B.x,C.x)-X0)/TILE);i<=Math.floor((Math.max(A.x,B.x,C.x)-X0)/TILE);i++) for(let j=Math.floor((Math.min(A.z,B.z,C.z)-Z0)/TILE);j<=Math.floor((Math.max(A.z,B.z,C.z)-Z0)/TILE);j++){const k=i*1000+j; (floors.get(k)??floors.set(k,[]).get(k)).push(tris)} tris++}
         let ab=A.distanceToSquared(B), bc=B.distanceToSquared(C), ca=C.distanceToSquared(A); if(bc>ab&&bc>=ca){[A,B,C]=[B,C,A]; ab=bc} else if(ca>ab){[A,B,C]=[C,A,B]; ab=ca}
@@ -21,7 +21,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   function survey(x,z,ms){                                     // 先掃離得近的
     const t=performance.now(); for(;;){const q=zones.filter(q=>!q.done&&away(q.b,x,z)<60).sort((a,b)=>away(a.b,x,z)-away(b.b,x,z))[0]; if(!q) return true; q.job??=scan(q.g); while(performance.now()-t<ms) if(q.job.next().done){q.done=true; q.job=null; break} if(!q.done) return away(q.b,x,z)>4}
   }
-  const cell=(x,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0; return i<0||j<0||i>=NX||j>=NZ?-1:(j*NX+i)*3}, has=(n,l)=>l>=0&&l<96&&bits[n+(l>>5)]>>>(l&31)&1, wet=(x,z)=>coast.water.some(w=>x>w[0]&&x<w[1]&&z>w[2]&&z<w[3]);
+  const cell=(x,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0; return i<0||j<0||i>=NX||j>=NZ?-1:(j*NX+i)*WORDS}, has=(n,l)=>l>=0&&l<WORDS*32&&bits[n+(l>>5)]>>>(l&31)&1, wet=(x,z)=>coast.water.some(w=>x>w[0]&&x<w[1]&&z>w[2]&&z<w[3]);
   function exact(x,z,y){                                       // 三角形裡面那一點的準確高度
     let best=null; for(const t of floors.get(Math.floor((x-X0)/TILE)*1000+Math.floor((z-Z0)/TILE))??[]){const o=t*9, ax=tri[o], ay=tri[o+1], az=tri[o+2], bx=tri[o+3]-ax, bz=tri[o+5]-az, cx=tri[o+6]-ax, cz=tri[o+8]-az, d=bx*cz-bz*cx, u=((x-ax)*cz-(z-az)*cx)/d, v=(bx*(z-az)-bz*(x-ax))/d; if(u<-.001||v<-.001||u+v>1.001) continue;
       const h=ay+u*(tri[o+4]-ay)+v*(tri[o+7]-ay); if(Math.abs(h-y)<=.1&&(best===null||h>best)) best=h} return best??y}
@@ -130,15 +130,15 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     const [u,v,r]=me.on, c=Math.cos(d.h), s=Math.sin(d.h); me.p.x=d.x+u*c+v*s; me.p.z=d.z-u*s+v*c; me.yaw=d.h+r; me.deck=d;
   }
 
-  // ---- 渡船（isle.js 的 ferry）：走到碼頭盡頭就跳上船，靠岸再跳下來 ----
-  const F=coast.ferry, spot=new V(); let sail=null, ashore=true;     // ashore：剛下船，離開碼頭盡頭之後才會再上船
+  // ---- 渡船（ferry.js，每條航線一艘）：走到碼頭盡頭就跳上船，靠岸再跳下來 ----
+  const LINES=coast.ferries, spot=new V(), toGate=F=>{const q=F.gates[F.side]; return Math.hypot(me.p.x-q.x,me.p.z-q.z)}; let F=LINES[0], sail=null, ashore=true;     // ashore：剛下船，離開碼頭盡頭之後才會再上船
   function aboard(dt){
-    if(!sail){const q=F.gates[F.side], d=Math.hypot(me.p.x-q.x,me.p.z-q.z); if(d>2.4) ashore=false; if(d>1.15||ashore||me.air||F.busy||mounted()) return false; sail={t:0,from:me.p.clone(),yaw:F.yaw}}
+    if(!sail){F=LINES.reduce((a,b)=>toGate(b)<toGate(a)?b:a); const d=toGate(F); if(d>2.4) ashore=false; if(d>1.15||ashore||me.air||F.busy||mounted()||Math.abs(me.p.y-(F.gates[F.side].y??.04))>.6) return false; sail={t:0,from:me.p.clone(),yaw:F.yaw}}
     path=null; leap=0; me.v=me.s=me.w=0; me.air=false; me.deck=null; const T=.6, hop=(a,b,f)=>me.p.lerpVectors(a,b,f).setY(mix(a.y,b.y,f)+4*f*(1-f)*.7); sail.t+=dt; F.seat(spot);
     if(sail.t<T){hop(sail.from,spot,sail.t/T); me.yaw+=wrap(F.yaw-me.yaw)*(1-Math.exp(-dt*6))}
     else if(!sail.gone){sail.gone=true; F.go(); me.p.copy(spot)}
     else if(F.busy){me.p.copy(spot); me.yaw+=wrap(F.yaw-sail.yaw)}
-    else{const q=F.gates[F.side].land, h=.04; sail.off??=sail.t; const f=Math.min(1,(sail.t-sail.off)/T); hop(spot,tmp.set(q[0],h,q[1]).clone(),f); me.yaw+=wrap(-me.yaw)*(1-Math.exp(-dt*6)); if(f===1){sail=null; ashore=true; me.h=me.p.y=h; me.from=h; return true}}
+    else{const g=F.gates[F.side], q=g.land, h=g.y??.04, yaw=Math.atan2(g.z-q[1],q[0]-g.x); sail.off??=sail.t; const f=Math.min(1,(sail.t-sail.off)/T); hop(spot,tmp.set(q[0],h,q[1]).clone(),f); me.yaw+=wrap(yaw-me.yaw)*(1-Math.exp(-dt*6)); if(f===1){sail=null; ashore=true; me.h=me.p.y=h; me.from=h; return true}}
     sail.yaw=F.yaw; return true;
   }
 
@@ -166,14 +166,14 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
 
   // 點到哪裡就去哪裡：沿著視線一路往前找第一個碰到的東西，所以點牆頭、車頂會跳上去
   function hit(cx,cy,view){
-    const r=new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),view); const {origin:o,direction:d}=r.ray, t0=o.y>6.4?(6.4-o.y)/d.y:0; if(d.y>=0&&o.y>6.4) return null; const p=new V();
+    const r=new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),view); const {origin:o,direction:d}=r.ray, t0=o.y>HIGH?(HIGH-o.y)/d.y:0; if(d.y>=0&&o.y>HIGH) return null; const p=new V();
     for(let t=t0+(view.isPerspectiveCamera?.6:0), end=t0+(view.isPerspectiveCamera?70:60);t<end;t+=.08){p.copy(o).addScaledVector(d,t); if(p.y<LOW) break; for(const q of decks){const h=inside(q,p.x,p.z); if(h!==null&&p.y<=h) return [q.x,q.z,h,q.ref]} const n=cell(p.x,p.z); if(n>=0&&has(n,Math.round((p.y-LOW)*10))) return [p.x-d.x*.1,p.z-d.z*.1,p.y]}
     const t=(me.p.y-o.y)/d.y; return t>0&&t<4000?[o.x+d.x*t,o.z+d.z*t,me.p.y]:null}
 
   let up=0, held=null; const roam={pets,eye,zoomBy:0,bob:null,get on(){return !!me}, get at(){return here}, get first(){return !!me&&me.k==='lion'}, get high(){return !!me&&me.k!=='lion'&&!mounted()&&LANES.high(me.p.x,me.p.z,up)}, set high(v){up=v?1.5:0}, get zoom(){return (mounted()?BODY.horse:BODY[me.k]).zoom??40}, get focus(){return tmp.copy(focus).add(pan).clone()},
-    start(q,x,z,y=HOME.y,yaw,nod=0){bits??=new Uint32Array(NX*NZ*3); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); leap=0; tilt=nod;
+    start(q,x,z,y=HOME.y,yaw,nod=0){bits??=new Uint32Array(NX*NZ*WORDS); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); leap=0; tilt=nod;
       if(x!==undefined){q.p.set(x,y,z); if(yaw!==undefined) q.yaw=yaw} else{home(q,2.4); tmp.subVectors(ctl.target,cam.position); q.yaw=Math.atan2(-tmp.z,tmp.x)}   // 背對鏡頭站好，按上就是往畫面上方走
-      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y}); me=q; here=held=null; was=mounted(); lead.set(0,0,0); pan.set(0,0,0); focus.set(q.p.x,q.p.y+TALL[q.k]*.45,q.p.z); decks=life.decks(q.p.x,q.p.z); sail=null; ashore=true; F.moor(F.near(q.p.x,q.p.z)); if(q.k==='lion') look(0,0,was); ctl.enabled=q.k!=='lion'; ctl.zoomToCursor=false; draw()},
+      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y}); me=q; here=held=null; was=mounted(); lead.set(0,0,0); pan.set(0,0,0); focus.set(q.p.x,q.p.y+TALL[q.k]*.45,q.p.z); decks=life.decks(q.p.x,q.p.z); sail=null; ashore=true; for(const l of LINES) l.moor(l.near(q.p.x,q.p.z)); if(q.k==='lion') look(0,0,was); ctl.enabled=q.k!=='lion'; ctl.zoomToCursor=false; draw()},
     stop(){if(!me) return; me=null; path=null; here=null; keys.clear(); Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.zoomToCursor=true; ctl.listenToKeyEvents(window)},
     step, ride, where(){if(held&&Math.hypot(me.p.x-held.x,me.p.z-held.z)>2) held=null; const w=held?.w??(me?place():null); if(w===here) return false; here=w; return true},
     hold(w){held={w,x:me.p.x,z:me.p.z}; here=w}, gaze(v){v?pan.copy(v).sub(focus):pan.set(0,0,0)},     // 從小地圖抵達：走開之前都算在看這件作品；鏡頭先看著整件，走動時再慢慢回到腳色身上,
