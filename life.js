@@ -158,8 +158,15 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     const [a,b]=segs, at=(o,x)=>new V(x,0,0).applyMatrix4(o.matrixWorld).x; if(!twin2.parent){a.obj.add(EAST.mesh,WEST.mesh); b.obj.add(twin2); EAST.mesh.position.x=W/2; WEST.mesh.position.x=-W/2; twin2.position.z=-W/2}
     const r=at(a.obj,W/2), l=at(a.obj,-W/2), q=at(b.obj,0); THERE.x.value.set(r,l); THERE.planes[0].constant=r; THERE.planes[1].constant=-l; HERE.x.value.x=q; HERE.planes[0].constant=-q; apart=gap>.3;
   }
+  // 使用者帶著走的動物（roam.js）：穿過結界一樣會亮；站在馬路上，那條車道的車會停下來等牠
+  const guest={on:false,x:0,z:0,twin:true,size:[1.3,2.7,0],list:[{lit:0,veil:0,z:0,hot:false}],touch(x,z,at){const a=this.list[0]; a.z=pm.set(x,0,z).applyMatrix4(segs[0].inv).z; if(at&&!a.hot){const r=veils[0].rings.reduce((p,q)=>q.z>p.z?q:p); r.set(a.z,1.2,0,1)} if(at) a.lit=1; a.hot=at}};
+  function yieldTo(dt){
+    for(const P of new Set(crews.filter(c=>c.kind==='car').map(c=>c.path))){let stop=false; if(guest.on){let m=2.6,n=-1; for(let i=0;i<P.X.length;i++){const d=(P.X[i]-guest.x)**2+(P.Z[i]-guest.z)**2; if(d<m){m=d; n=i}}
+      if(n>=0) stop=crews.some(c=>c.path===P&&c.list.some(a=>{const q=(n*STEP-a.s)*c.dir-c.half; return q>-.6&&q<6.5}))} P.hold=mix(P.hold??1,stop?0:1,1-Math.exp(-dt*(stop?9:2)))}
+  }
   function shimmer(dt){                                        // 有東西穿過才亮，過了收成一條線，往外盪出一圈
-    veils.forEach((v,n)=>{const list=[]; for(const c of crews) if(c.twin) for(const a of c.list) if(a.lit>.01&&a.veil===n) list.push([a,c.size]); list.sort((x,y)=>y[0].lit-x[0].lit);
+    const G=guest.list[0]; if(!G.hot) G.lit*=Math.exp(-dt*5);
+    veils.forEach((v,n)=>{const list=[]; for(const c of [...crews,guest]) if(c.twin) for(const a of c.list) if(a.lit>.01&&a.veil===n) list.push([a,c.size]); list.sort((x,y)=>y[0].lit-x[0].lit);
       for(let i=0;i<10;i++){const e=list[i]; v.glow[i]=e?e[0].lit:0; if(e) v.hits[i].set(e[0].z,e[1][1]/2-(e[1][2]??0),e[1][0]/2,e[1][1]/2)}
       let on=list.length>0; for(const r of v.rings){r.z+=dt; if(r.z>2.2) r.w=0; if(r.w) on=true} v.mesh.visible=on}); twin2.visible=EAST.mesh.visible&&apart;
   }
@@ -175,10 +182,11 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   const p0=new V(), p1=new V(), pm=new V(), mt=new M4(), ms=new M4(), gone=new M4().makeScale(0,0,0), few={car:1,walk:1,bird:1};
   // slow：孤城這側的馬比車慢。同一條車道要用同一個值，前後才不會追撞；結界前 2.5 公尺維持車速，白光才不會變久
   function walk(dt){
+    yieldTo(dt);
     for(const c of crews){
       const n=few[c.kind], len=c.path.len;
       c.list.forEach((a,i)=>{
-        a.s+=dt*c.v*c.dir*(c.slow?c.path.K[clamp(Math.round(a.s/STEP),0,c.path.K.length-1)]*mix(c.slow,1,clamp((a.s-c.path.span[0][1]+8.5)/6,0,1)):1); const lead=c.twin?6:0, all=len+lead; if(!c.path.loop) a.s=((a.s+lead)%all+all)%all-lead;
+        a.s+=dt*c.v*c.dir*(c.path.hold??1)*(c.slow?c.path.K[clamp(Math.round(a.s/STEP),0,c.path.K.length-1)]*mix(c.slow,1,clamp((a.s-c.path.span[0][1]+8.5)/6,0,1)):1); const lead=c.twin?6:0, all=len+lead; if(!c.path.loop) a.s=((a.s+lead)%all+all)%all-lead;
         spot(c.path,a.s-c.axle*c.dir,p0); spot(c.path,a.s+c.axle*c.dir,p1); const seg=spot(c.path,a.s,pm), g=segs[seg]; if(c.bend) c.bow.setX(i,-((pm.x-(p0.x+p1.x)/2)*(p0.z-p1.z)+(pm.z-(p0.z+p1.z)/2)*(p1.x-p0.x))/(p0.distanceTo(p1)||1)/c.axle**2); else if(c.axle>1) pm.addVectors(p0,p1).multiplyScalar(.5);
         const want=n>a.rank?1:0; a.k=dt?clamp((a.k??want)+(want?dt:-dt)*1.5,0,1):want; let k=a.k*(c.kind==='bird'?life.wings:1); if(!c.path.loop) k*=clamp(Math.min(c.twin?3:a.s,len-a.s)/3,0,1); const e=c.twin?a.s-c.path.span[0][1]:0, near=c.twin&&Math.abs(e)<c.half, edge=near||c.twin&&Math.abs(a.s)<c.half; if(g?.k<.05&&!near) k=0; if(c.show&&!(c.twin&&e<=c.half)) k*=c.show(a);   // 人車隨時段增減時漸大漸小，不會停在半大不小
         if(g?.cut&&!c.path.loop){let [lo,hi]=c.path.span[seg]; if(c.twin){if(seg===0){lo=-1e9; hi=1e9} if(seg===1) lo=-1e9} k*=clamp((Math.min(a.s-lo,hi-a.s)-c.axle*.9)/1.2,0,1)}   // 方塊拆開時，到邊緣就收起來
@@ -368,8 +376,8 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
       fragmentShader:`uniform float uO,uLow; varying vec2 v; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n(vec2 p){vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
       void main(){float r=length(v), d=smoothstep(1.,1.-fwidth(r)*1.6,r), s=0.; vec2 q=v+(vec2(n(v*5.),n(v*5.+9.))-.5)*.22; ${MOONS.map(([x,y,a])=>`s=max(s,smoothstep(${(a*1.15).toFixed(3)},${(a*.6).toFixed(3)},distance(q,vec2(${x.toFixed(2)},${y.toFixed(2)}))));`).join(' ')}
         vec3 k=mix(vec3(1.,.95,.84),vec3(.56,.5,.42),s*.66+.1*n(v*9.)); k+=.1*smoothstep(.16,.02,distance(v,vec2(-.1,-.7))); k*=mix(vec3(1.),vec3(1.,.74,.46),uLow); float g=(r>1.?1.:0.)*pow(max(0.,1.-(r-1.)/2.),3.2)*.3;
-        gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n gl_FragColor=vec4((gl_FragColor.rgb*d+mix(vec3(.62,.7,.86),vec3(.9,.62,.36),uLow)*g*(1.-d))*uO,d*uO);}`})); m.frustumCulled=false; m.renderOrder=-999; scene.add(m); const u=m.material.uniforms;
-    return h=>{const H=h>12?h-24:h, f=clamp((H+5.9)/11.5,0,1), up=ease(H,-5.9,-5.4)*(1-ease(H,5,5.6))*(1-now.over*.94)*(1-now.mist*.5); g.getWorldPosition(u.uA.value); u.uAt.value.set(mix(-30,80,f),-20+Math.sin(PI*f)**.7*125); u.uO.value=up; u.uLow.value=1-ease(Math.sin(PI*f),.05,.6); m.visible=up>.01; return [up,f]};
+        gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n gl_FragColor=vec4((gl_FragColor.rgb*d+mix(vec3(.62,.7,.86),vec3(.9,.62,.36),uLow)*g*(1.-d))*uO,d*uO);}`})); m.frustumCulled=false; m.renderOrder=-400; scene.add(m); const u=m.material.uniforms;
+    return h=>{const H=h>12?h-24:h, f=clamp((H+5.9)/11.5,0,1), up=ease(H,-5.9,-5.4)*(1-ease(H,5,5.6))*(1-now.over*.94)*(1-now.mist*.5); g.getWorldPosition(u.uA.value); u.uAt.value.set(mix(-30,80,f),mix(-20,55,life.rise)+Math.sin(PI*f)**.7*mix(125,78,life.rise)); u.uO.value=up; u.uLow.value=1-ease(Math.sin(PI*f),.05,.6); m.visible=up>.01; return [up,f]};
   })():null;
   // 烤肉的煙；SMOKE 要等街景建好才有，所以在 start 才做
   const smoke=()=>env.SMOKE.forEach(s=>{const g=segs.find(q=>q.w.id===s.id&&!!q.c===s.c), N=16, b=new THREE.BufferGeometry(), o=s.c?[g.w.a*W-W/2,0,-g.w.turn*W/2]:[0,0,0]; b.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:N},()=>s.p.map((v,i)=>v+o[i])).flat(),3)); b.setAttribute('r',new THREE.Float32BufferAttribute(Array.from({length:N*2},(_,i)=>i%2?rnd():(i/2+rnd())/N),2));
@@ -406,6 +414,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   }
 
   const life={
+    rise:0,guest,time:()=>U.uTime.value,gate:()=>HERE.x.value.x,skin:(d,away)=>skin(d,away?THERE:HERE),   // rise：島在的時候月亮要升到樹林後面更高的地方，才不會被擋住
     hour:15.4,weather:'clear',live:true,rain:0,wings:1.2,bg:{},tile,dress,survey:(m,s)=>survey(m,segs.find(q=>q.obj===s).at),
     start(){people(); smoke(); extras(); petals(); life.moved(); sky(0,true); walk(0)},
     light(T,list,halo=[]){T.lights.push(...list); halos(T,halo)},
