@@ -263,7 +263,7 @@ window.COAST=(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN})=>{
     float r=vn(vW.xz*.22+3.)*2.2, foam=smoothstep(.5,0.,abs(s-1.2-r*.4))+.5*smoothstep(.45,0.,abs(s-6.-r+sin(uTime*.35)*1.6))*step(.42,vn(vW.xz*.11));
     foam+=.1*smoothstep(.74,.84,vn(vec2(vW.x*.1+vW.z*.05+uTime*.05,vW.z*.32-vW.x*.12-uTime*.12)))*smoothstep(12.,30.,s);
     vec2 q=abs(vW.xz-uCube)-17.; float e=length(max(q,0.))+max(0.,vW.x-uCube.x-17.)*.8;   // 孤城是另一個世界，海到它旁邊就淡掉
-    diffuseColor=vec4(mix(c,vec3(.93),clamp(foam,0.,.85)),mix(1.-smoothstep(70.,230.,d),1.,uHor.w*.85)*smoothstep(4.,58.,e)*uMix.z*(1.-uHor.w*smoothstep(uHor.z-7.,uHor.z,dot(vW.xz,uHor.xy))));
+    diffuseColor=vec4(mix(c,vec3(.93),clamp(foam,0.,.85)),smoothstep(4.,58.,e)*uMix.z*mix(1.-smoothstep(.965,.998,gl_FragCoord.z),1.,uHor.w)*(1.-uHor.w*smoothstep(uHor.z-7.,uHor.z,dot(vW.xz,uHor.xy))));
     // 日月的倒影是一條往眼前散開的碎光；黃昏時海面映著天色，越靠近海平線越亮
     vec2 g=vW.xz-uGl.xy; float b=dot(g,uGl.zw), a=dot(g,vec2(-uGl.w,uGl.z)), w=uGlW.x+uGlW.y*max(b,0.), wet=smoothstep(0.,.8,s), rip=vn(vec2(a*.16+uTime*.1,b*.55-uTime*.35))*.65+vn(vec2(a*.45-uTime*.2,b*1.3+uTime*.3))*.35;
     diffuseColor.rgb*=1.-.3*uTint.a*wet; shine=wet*(uGlC*exp(-a*a/(w*w))*smoothstep(0.,3.,b)*exp(-b/uGlW.z)*(.12+1.3*smoothstep(.5,.72,rip))+uTint.rgb*vec3(.86,.96,1.12)*uTint.a*(.045+.5*exp(-max(0.,uHor.z-dot(vW.xz,uHor.xy))/75.))); }`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=shine;')}; sea.material.customProgramCacheKey=()=>'sea'}
