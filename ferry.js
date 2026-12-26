@@ -8,5 +8,5 @@ window.FERRY=({THREE,life,ship,SEA,sea})=>(P,gates,berth,color)=>{
   function pose(){const u=(s/S)%1, p=loop.getPointAt(u), d=loop.getTangentAt(u); F.yaw=Math.atan2(-d.z,d.x); boat.position.set(p.x,SEA+Math.sin(clock*1.1)*.07,p.z); boat.rotation.set(Math.sin(clock*.9)*.03,F.yaw,v/TOP*.045+Math.sin(clock*.7)*.014); boat.updateMatrix(); wake.position.set(p.x,SEA+.03,p.z); wake.rotation.y=F.yaw; wake.material.opacity=v/TOP*.85}
   const F={gates,boat,side:0,busy:false,yaw:0,moor(i){F.side=i; F.busy=false; s=goal=i?stop:0; v=0; pose()},near:(x,z)=>+(far(gates[1],x,z)<far(gates[0],x,z)),go(){if(F.busy) return; F.busy=true; goal=F.side?S:stop},seat:p=>p.copy(SEAT).applyMatrix4(boat.matrix),
     step(calm,dt){clock+=calm; if(F.busy){const left=goal-s; v=Math.min(v+5*dt,TOP,Math.sqrt(2*3.2*Math.max(0,left))+.15); s+=v*dt; if(goal-s<.05){s=goal; v=0; F.busy=false; F.side^=1; if(!F.side) s=goal=0}} pose()}};
-  pose(); return F;
+  pose(); F.at=u=>{const p=loop.getPointAt(u), d=loop.getTangentAt(u); return {p,yaw:Math.atan2(-d.z,d.x)}}; return F;   // at：tools 檢查航線會不會撞到東西用
 };

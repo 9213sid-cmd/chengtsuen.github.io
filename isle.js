@@ -106,7 +106,7 @@ window.ISLE=({THREE,env,life,part,parts,slab,ribbon,rail,palm,sea,SEA,ox,oz,port
   const jam2=new THREE.Mesh(jg,jam); jam2.frustumCulled=false; jam2.renderOrder=-400; jam2.position.set(0,0,0); sea.add(jam2);
 
   // ---- 渡船的航線（ferry.js）：從港口南邊的棧橋出去 ----
-  const LOOP=[[-149.7,268.5],[-150.4,256],[-155,247.6],[-162,249],[-166,260],[-169,286],[-179,330],[-188,372],[-190.4,392],[-188.6,404],[-185.1,413.5],[-186,425],[-192,433],[-201,432],[-207,420],[-206,394],[-195,350],[-177,312],[-160,294],[-151.4,281]], line=[LOOP.map(([x,z])=>[port+x,oz+z]),[{name:'港口碼頭',x:port-146.3,z:oz+266,land:[port-144.6,oz+266]},{name:'離島碼頭',x:ox+HEAD+.7,z:oz+HOME[1],land:[ox+HEAD+2.4,oz+HOME[1]]}],[ox-24.1,oz+413.5],'#c79a3a'];
+  const LOOP=[[-149.7,268.5],[-151.2,261.6],[-156.4,256.8],[-163,258],[-167,266],[-169.6,286],[-179,330],[-188,372],[-190.4,392],[-188.6,404],[-185.1,413.5],[-186,425],[-192,433],[-201,432],[-207,420],[-206,394],[-195,350],[-177,312],[-160,294],[-151.4,281]], line=[LOOP.map(([x,z])=>[port+x,oz+z]),[{name:'港口碼頭',x:port-146.3,z:oz+266,land:[port-144.6,oz+266]},{name:'離島碼頭',x:ox+HEAD+.7,z:oz+HOME[1],land:[ox+HEAD+2.4,oz+HOME[1]]}],[ox-24.1,oz+413.5],'#c79a3a'];
 
   let t=0, clock=0; function step(dt,zoom){
     clock+=dt; jam.uniforms.t.value=clock; jam.uniforms.on.value=ease(life.dark(),.25,.8); jam2.visible=jam.uniforms.on.value>.01; if(!g.visible||zoom<5) return;   // 太遠看不出來就不算
