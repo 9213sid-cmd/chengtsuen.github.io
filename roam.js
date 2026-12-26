@@ -1,4 +1,4 @@
-// 帶路的角色：舞劍獅的人、狗、貓、老鼠在湯德章圓環等著，點了就換你操控。地面高低和障礙是從場景的模型掃出來的，走到哪掃到哪
+// 帶路的角色：舞劍獅的人、狗、貓在湯德章圓環等著，點了就換你操控。地面高低和障礙是從場景的模型掃出來的，走到哪掃到哪
 window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout,draw})=>{
   const V=THREE.Vector3, PI=Math.PI, {clamp,lerp:mix,smoothstep:ease}=THREE.MathUtils, L0=layout(0), calm=matchMedia('(prefers-reduced-motion: reduce)'), G=9.8;
 
@@ -49,14 +49,13 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
     const all=[]; for(let n=best;n;n=n.from) all.unshift([p.x+n.i*D,p.z+n.j*D,n.h]); const out=[]; for(let i=0;i<all.length-1;){let j=Math.min(all.length-1,i+40); while(j>i+1&&!(Math.abs(walk(b,all[i][0],all[i][1],all[i][2],all[j][0],all[j][1])-all[j][2])<=b.step+.1)) j--; out.push(all[j]); i=j} return Object.assign(out,{left:best.e,cut:heap.length>0&&best.e>D*.8});   // 拉直；cut：太遠，一次找不完
   }
 
-  // ---- 身體：r 半徑、tall 淨高、step 抬腳就過、auto 會自己跳上去、J 按空白鍵跳多高、drop 敢往下跳多少；v／fast 跑和衝刺（公尺/秒）、acc 起步、brake 煞車、turn 原地轉多快、lat 高速過彎的離心力上限、side 側滑多快停 ----
+  // ---- 身體：r 半徑、tall 淨高、step 抬腳就過、auto 會自己跳上去、J 按空白鍵跳多高、drop 敢往下跳多少；v／fast 走和按 Shift 跑（公尺/秒）、acc 起步、brake 煞車、turn 原地轉多快、lat 高速過彎的離心力上限、side 側滑多快停 ----
   const BODY={
-    lion:{r:.2,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:3.4,fast:6,acc:9,brake:14,turn:2.5,lat:10,side:16},
-    dog:{r:.18,tall:.7,step:.3,auto:.75,J:.95,drop:1.6,v:5.5,fast:10.5,acc:9,brake:13,turn:3,lat:16,side:7,zoom:95},   // 起步要一下子，跑快時過彎會滑
-    cat:{r:.14,tall:.4,step:.22,auto:.85,J:1.75,drop:3,v:4.5,fast:8,acc:18,brake:26,turn:4.8,lat:25,side:18,zoom:155,dry:true},  // 說停就停，跳得最高；怕水，淺池要繞過去
-    mouse:{r:0,tall:.3,step:.1,auto:.36,J:.45,drop:1.3,v:1.6,fast:2.9,acc:12,brake:20,turn:7.5,lat:26,side:30,zoom:430,dry:true},  // 一路彈跳
-    horse:{r:.35,tall:2.3,step:.45,auto:.8,J:.8,drop:1.4,v:5,fast:10,acc:6,brake:9,turn:1.9,lat:11,side:12,zoom:58}};
-  const NAMES={lion:['安平劍獅','Sword Lion'],dog:['台灣黑狗','Formosan Dog'],cat:['橘貓','Ginger Cat'],mouse:['老鼠','Mouse']}, FLAT={dog:'#2c2826',cat:'#d08a45',mouse:'#a09d98'}, TALL={lion:2.2,dog:.7,cat:.34,mouse:.045}, SEEN={lion:56,dog:36,cat:28,mouse:17}, COAT={lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31',mouse:'#a08468'};
+    lion:{r:.2,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:1.2,fast:3.4,acc:9,brake:14,turn:2.5,lat:10,side:16},
+    dog:{r:.18,tall:.7,step:.3,auto:.75,J:.95,drop:1.6,v:1.4,fast:6.5,acc:9,brake:13,turn:3,lat:16,side:7,zoom:95},   // 起步要一下子，跑快時過彎會滑
+    cat:{r:.14,tall:.4,step:.22,auto:.85,J:1.75,drop:3,v:1,fast:5,acc:18,brake:26,turn:4.8,lat:25,side:18,zoom:155,dry:true},  // 說停就停，跳得最高；怕水，淺池要繞過去
+    horse:{r:.35,tall:2.3,step:.45,auto:.8,J:.8,drop:1.4,v:1.7,fast:5,acc:6,brake:9,turn:1.9,lat:11,side:12,zoom:58}};
+  const NAMES={lion:['安平劍獅','Sword Lion'],dog:['台灣黑狗','Formosan Dog'],cat:['橘貓','Ginger Cat']}, FLAT={dog:'#2c2826',cat:'#d08a45'}, TALL={lion:2.2,dog:.7,cat:.34}, SEEN={lion:56,dog:36,cat:28}, COAT={lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31'};
   const HOME=new V(coast.ox+24,.18,coast.oz+114.8), SEAT=1.6, body=window.PETS(THREE), near=life.skin({}), bare=life.skin({},null), far=life.skin({},true), trot=life.skin({WALK:'1.'},true);
   const mesh=(g,m)=>{const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.castShadow=o.receiveShadow=true; o.renderOrder=2; o.matrixAutoUpdate=false; scene.add(o); return o};
   const pets=Object.keys(NAMES).map((k,i)=>{
@@ -70,12 +69,12 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
   function put(q,dt,s,o){                                      // o：動作的狀態
     M.compose(tmp.copy(q.p).setY(q.p.y+(o.y??0)*s),Q.setFromAxisAngle(UP,q.yaw),S.setScalar(s)); const at=gate(q.p.z), out=q.p.x>at-3, over=q.p.x<at+3, first=q===me&&q.k==='lion';
     q.a.visible=out&&!first; q.a.material=at<-1e5?bare:near; q.a.matrix.copy(M); q.a.matrixWorldNeedsUpdate=true; if(q.A&&out) q.A.step(dt,o);
-    q.horse.visible=over; if(q.b) q.b.visible=over; if(over){q.gait+=q.v*dt*1.9; if(Math.abs(q.v)<.05) q.gait+=(Math.round(q.gait/PI)*PI-q.gait)*(1-Math.exp(-dt*9)); q.horse.phase.setX(0,q.gait-life.time()); q.horse.phase.needsUpdate=true; q.horse.setMatrixAt(0,M); q.horse.instanceMatrix.needsUpdate=true; if(q.b){q.B.step(dt,{...o,ride:true}); const m=q.k==='mouse', k=clamp(seen(q)/s,1,4); q.b.matrix.copy(M).multiply(N.makeTranslation(m?.98:-.06,(m?2.1:SEAT)+Math.abs(Math.cos(q.gait))*.035,0)).multiply(N.makeScale(k,k,k)); q.b.matrixWorldNeedsUpdate=true}}   // 老鼠坐在馬的頭頂
+    q.horse.visible=over; if(q.b) q.b.visible=over; if(over){q.gait+=q.v*dt*1.9; if(Math.abs(q.v)<.05) q.gait+=(Math.round(q.gait/PI)*PI-q.gait)*(1-Math.exp(-dt*9)); q.horse.phase.setX(0,q.gait-life.time()); q.horse.phase.needsUpdate=true; q.horse.setMatrixAt(0,M); q.horse.instanceMatrix.needsUpdate=true; if(q.b){q.B.step(dt,{...o,ride:true}); const k=clamp(seen(q)/s,1,4); q.b.matrix.copy(M).multiply(N.makeTranslation(-.06,SEAT+Math.abs(Math.cos(q.gait))*.035,0)).multiply(N.makeScale(k,k,k)); q.b.matrixWorldNeedsUpdate=true}}
     if(q.ghost){q.ghost.visible=q===me&&out&&q.p.x>at; q.ghost.matrix.copy(M); q.ghost.matrixWorldNeedsUpdate=true}
   }
-  const face=Math.atan2(-.7,-1), tilted=innerWidth<innerHeight?.2:.7, front=new V(-1,0,tilted).normalize(), off=new V(tilted,0,1).normalize(), SPOT={lion:[-.55,-.3],dog:[.5,-.3],cat:[-.2,.42],mouse:[.75,.42]}, home=(q,gap)=>{const [u,v]=SPOT[q.k]; q.p.copy(HOME).addScaledVector(off,u*gap).addScaledVector(front,v*gap); q.yaw=face+.2*(1.5-q.i)};   // 四隻在圓環上站兩排：off 是畫面右邊、front 是鏡頭那一側（同 index.html 的 DIR）
-  function wait(q,dt){                                         // 等著被點：四隻輪流做自己的動作
-    home(q,me?.k==='lion'?2.4:Math.max(2.4,42/cam.zoom)); const t=(clock+q.i*1.6)%6.4, hop={lion:0,dog:.75,cat:.7,mouse:.45}[q.k], H={lion:0,dog:.5,cat:.42,mouse:.07}[q.k], f=t/hop, up=!calm.matches&&!me&&hop&&f<1; put(q,dt,size(q),{v:0,w:0,vy:up?(1-2*f)*3:0,air:up,y:up?4*H*f*(1-f):0,ground:null}); if(q.k==='lion'&&!calm.matches){const m=Math.sin(clock*2.6), n=Math.sin(clock*1.3); q.a.matrix.multiply(N.makeRotationY(n*.35)).multiply(N.makeTranslation(0,Math.abs(m)*.07,0)).multiply(N.makeRotationZ(m*.05))}
+  const face=Math.atan2(-.7,-1), tilted=innerWidth<innerHeight?.2:.7, front=new V(-1,0,tilted).normalize(), off=new V(tilted,0,1).normalize(), SPOT={lion:[-.55,-.3],dog:[.5,-.3],cat:[0,.42]}, home=(q,gap)=>{const [u,v]=SPOT[q.k]; q.p.copy(HOME).addScaledVector(off,u*gap).addScaledVector(front,v*gap); q.yaw=face+.2*(1-q.i)};   // 在圓環上站兩排：off 是畫面右邊、front 是鏡頭那一側（同 index.html 的 DIR）
+  function wait(q,dt){                                         // 等著被點：輪流做自己的動作
+    home(q,me?.k==='lion'?2.4:Math.max(2.4,42/cam.zoom)); const t=(clock+q.i*1.6)%6.4, hop={lion:0,dog:.75,cat:.7}[q.k], H={lion:0,dog:.5,cat:.42}[q.k], f=t/hop, up=!calm.matches&&!me&&hop&&f<1; put(q,dt,size(q),{v:0,w:0,vy:up?(1-2*f)*3:0,air:up,y:up?4*H*f*(1-f):0,ground:null}); if(q.k==='lion'&&!calm.matches){const m=Math.sin(clock*2.6), n=Math.sin(clock*1.3); q.a.matrix.multiply(N.makeRotationY(n*.35)).multiply(N.makeTranslation(0,Math.abs(m)*.07,0)).multiply(N.makeRotationZ(m*.05))}
   }
 
   // ---- 走到哪件作品 ----
@@ -94,9 +93,9 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
       while(path.length&&Math.hypot(path[0][0]-me.p.x,path[0][1]-me.p.z)<(path.length>1&&!ledge(b,...path)?.3+.05*me.v:.18+.02*me.v)&&(path[0][2]-me.p.y<b.step+.1)) path.shift();
       if(!path.length) path=path.cut?Object.assign([],{goal:path.to,left:path.left,again:path.again,no:path.no}):null;   // 走到找得到的最近處，再接著找
     }
-    if(path&&path.length){const [x,z]=path[0], d=Math.hypot(x-me.p.x,z-me.p.z), e=wrap(Math.atan2(-(z-me.p.z),x-me.p.x)-me.yaw), all=path.reduce((n,p,i)=>n+Math.hypot(p[0]-(path[i-1]?.[0]??me.p.x),p[1]-(path[i-1]?.[1]??me.p.z)),0), next=ledge(b,...path)?null:path[1], bend=next?Math.abs(wrap(Math.atan2(-(next[1]-z),next[0]-x)-Math.atan2(-(z-me.p.z),x-me.p.x))):0;
-      spin=clamp(e*8,-b.turn*1.3,b.turn*1.3); const max=shift||all>30?b.fast:b.v; const aim=clamp(1.35-Math.abs(e)*1.1,0,1); want=next?Math.min(max*aim,max*Math.max(.3,1-bend*.55)+d*2.4):Math.min(max,Math.sqrt(b.brake*.9*d)+.12)*aim}   // 快到時沒對準就再慢一點，才不會繞著終點打轉
-    else{const fast=Math.max(.01,Math.abs(me.v)); spin=turn*Math.min(b.turn,b.lat/fast); want=go>0?shift?b.fast:b.v:go<0?-Math.min(1.1,b.v*.3):0}
+    if(path&&path.length){const [x,z]=path[0], d=Math.hypot(x-me.p.x,z-me.p.z), e=wrap(Math.atan2(-(z-me.p.z),x-me.p.x)-me.yaw), next=ledge(b,...path)?null:path[1], bend=next?Math.abs(wrap(Math.atan2(-(next[1]-z),next[0]-x)-Math.atan2(-(z-me.p.z),x-me.p.x))):0;
+      spin=clamp(e*8,-b.turn*1.3,b.turn*1.3); const max=shift?b.fast:b.v; const aim=clamp(1.35-Math.abs(e)*1.1,0,1); want=next?Math.min(max*aim,max*Math.max(.3,1-bend*.55)+d*2.4):Math.min(max,Math.sqrt(b.brake*.9*d)+.12)*aim}   // 快到時沒對準就再慢一點，才不會繞著終點打轉
+    else{const fast=Math.max(.01,Math.abs(me.v)); spin=turn*Math.min(b.turn,b.lat/fast); want=go>0?shift?b.fast:b.v:go<0?-b.v*.5:0}
     if(!ready) want=0; if(me.air) spin*=.45;
     me.w+=(spin-me.w)*(1-Math.exp(-dt*(path?18:11))); const a=me.w*dt; me.yaw+=a; {const v=me.v, s=me.s; me.v=v*Math.cos(a)-s*Math.sin(a); me.s=s*Math.cos(a)+v*Math.sin(a)}   // 身體轉了，衝勁還在原來的方向；s 是往右滑的速度
     if(!me.air){me.v+=clamp(want-me.v,-(want<me.v?brake:b.acc)*dt,(want>me.v&&me.v>=0?b.acc:brake)*dt); me.s*=Math.exp(-dt*b.side)}
@@ -120,7 +119,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
     if(!me.air&&path?.length){const q=path[0], [x,z,h]=q; if(h>me.p.y+b.step&&Math.hypot(x-me.p.x,z-me.p.z)<.95&&!(Math.abs(walk(b,me.p.x,me.p.z,me.p.y,x,z)-h)<=b.step)){if(h>me.p.y+b.J+.1) miss(q); else if(!stuck()) jump(Math.max(h,...[.25,.5,.75].map(f=>stand(b,me.p.x+(x-me.p.x)*f,me.p.z+(z-me.p.z)*f,me.p.y,b.J)??h))-me.p.y+.12)}}   // 要去的地方在頭上（跳台、窗臺、屋頂）：直接跳上去；沒跳成掉下來就重新找路
     if(!me.air&&sp>.25){                                          // 前面擋住、但跳得上去：先起跳
       const reach=clamp(sp*.26,.24,1.3)+b.r, up=path?b.J:b.auto; let edge=0; for(let d=.15;d<=reach;d+=.15){const x=me.p.x+ux/sp*d, z=me.p.z+uz/sp*d; if(stand(b,x,z,me.p.y)!==null) continue; edge||=d; const g=stand(b,x,z,me.p.y,up+.05); if(g===null&&d-edge<b.r+.1) continue;   // 身體有寬度，先碰到的是側面
-        if(g!==null&&g>me.p.y){if(path&&stuck()) break; jump(g-me.p.y+(b.r?.12:.05)); me.v=Math.max(me.v,Math.min(b.v*.6,2)); if(path) while(path.length>1&&path[0][2]<me.p.y+b.step) path.shift()} break}}
+        if(g!==null&&g>me.p.y){if(path&&stuck()) break; jump(g-me.p.y+.12); me.v=Math.max(me.v,2); if(path) while(path.length>1&&path[0][2]<me.p.y+b.step) path.shift()} break}}
     if(!me.air){const g=stand(b,me.p.x,me.p.z,me.p.y,b.step+.05,b.step+.15); if(g!==null) me.h=g; me.p.y+=(me.h-me.p.y)*(1-Math.exp(-dt*24)); const d=decks.find(d=>inside(d,me.p.x,me.p.z)!==null); if(d!==me.deck){me.deck=d??null; if(d) board()} else if(d) board()}
     return moved;
   }
@@ -147,7 +146,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
   }
   // 面具裡的視角：眼睛高度、走路的起伏；低頭抬頭由拖曳決定
   function look(dt,sp,m){
-    step0+=sp*dt*(m?1.2:2.5); me.eyeY=mix(me.eyeY??0,m?2.42:1.5,1-Math.exp(-dt*6)); me.sink=mix(me.sink??0,!me.air&&was2?-.16:0,1-Math.exp(-dt*(me.air?20:9))); was2=me.air; const on=calm.matches?0:Math.min(1,sp/2), bob=Math.abs(Math.sin(step0))*.045*on, sway=Math.sin(step0)*.022*on;
+    step0+=sp*dt*(m?1.2:mix(4,2.5,clamp((sp-1.2)/2,0,1))); me.eyeY=mix(me.eyeY??0,m?2.42:1.5,1-Math.exp(-dt*6)); me.sink=mix(me.sink??0,!me.air&&was2?-.16:0,1-Math.exp(-dt*(me.air?20:9))); was2=me.air; const on=calm.matches?0:Math.min(1,sp/2), bob=Math.abs(Math.sin(step0))*.045*on, sway=Math.sin(step0)*.022*on;
     eye.position.set(me.p.x-Math.sin(me.yaw)*-sway+Math.cos(me.yaw)*(m?-.28:.12),me.p.y+me.eyeY+bob+me.sink,me.p.z+Math.cos(me.yaw)*sway-Math.sin(me.yaw)*(m?-.28:.12)); eye.rotation.set(tilt-.03+Math.cos(step0*2)*.004*on,me.yaw-PI/2,-sway*.35-clamp(me.w*sp*.006,-.05,.05),'YXZ');
     const a=innerWidth/innerHeight; if(eye.aspect!==a){eye.aspect=a; eye.updateProjectionMatrix()} eye.updateMatrixWorld(); roam.bob={x:sway,y:bob+me.sink,w:me.w,m,sp};
   }
