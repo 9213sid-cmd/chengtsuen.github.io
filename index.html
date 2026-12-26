@@ -3,8 +3,8 @@
 <title>Aaron Portfolio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Architecture portfolio of CHENG, TSU-EN. Six projects joined into one street.">
-<meta property="og:title" content="Aaron Portfolio"><meta property="og:description" content="Architecture portfolio of CHENG, TSU-EN. Six projects joined into one street."><meta property="og:type" content="website"><meta property="og:url" content="https://9213sid-cmd.github.io/chengtsuen.github.io/"><meta property="og:image" content="https://9213sid-cmd.github.io/chengtsuen.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Architecture portfolio of CHENG, TSU-EN. Seven projects across two islands.">
+<meta property="og:title" content="Aaron Portfolio"><meta property="og:description" content="Architecture portfolio of CHENG, TSU-EN. Seven projects across two islands."><meta property="og:type" content="website"><meta property="og:url" content="https://9213sid-cmd.github.io/chengtsuen.github.io/"><meta property="og:image" content="https://9213sid-cmd.github.io/chengtsuen.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 <nav id="map" aria-label="小地圖" hidden></nav>
 <div id="tools"><button id="fit" class="i" data-i="fit" aria-label="看全部" hidden></button><button id="in" class="i" data-i="plus" aria-label="放大"></button><button id="out" class="i" data-i="minus" aria-label="縮小"></button><button id="join" class="i" data-i="split" aria-label="拆開方塊"></button></div>
 
-<script src="lang.js?v=0d1eba08"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=e295b647"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=09d86701"></script><script src="lanes.js?v=44d8d130"></script><script src="shore.js?v=f3ae5c04"></script><script src="coast.js?v=adec5c34"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=3003b60e"></script><script src="map.js?v=7c769a86"></script>
+<script src="lang.js?v=0d1eba08"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=e295b647"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=09d86701"></script><script src="lanes.js?v=44d8d130"></script><script src="shore.js?v=df2488b3"></script><script src="jelly.js?v=400e981d"></script><script src="isle.js?v=1e616fd5"></script><script src="coast.js?v=8ead6c73"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=45c6d8e1"></script><script src="map.js?v=404b8f55"></script>
 <script type="module">
 // 方塊規格：全部作品同一比例，1 單位＝1 公尺，一塊方塊 34 公尺見方。街道固定在前緣，建築靠後，模型不裁切
 const W=34, T=6, ROAD=6, WALK=2, KERB=.25, GAP=0, GAP_OPEN=14;
@@ -105,13 +105,15 @@ const START=0, WORKS=[
  {id:'bench', turn:1,  n:5, d:4, az:0,zh:'壁上觀',    en:'Using the Edges as a Bench',when:'二下'},
  {id:'agkon', turn:-1, n:4, d:3, a:3, az:126.9, zh:'ΑΓΚΩΝ',     en:'Housing in Steel',          when:'三上'},
 ].map(w=>({n:1,d:1,a:1,t:T,...w}));
+// 離島上的作品（isle.js），不在街道上：位置、鏡頭和門口由 coast.work 帶進來
+const ISLES=[{id:'jelly',t:T,zh:'JELLY BOB',en:'Computer Aided Manufacturing',when:'一下'}], ALL=[...WORKS,...ISLES];
 const $=s=>document.querySelector(s), msg=$('#msg'), card=$('#card');
 const ICON={menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5L5 19',plus:'M12 4v16M4 12h16',minus:'M4 12h16',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',split:'M2 8h8v8H2zM14 8h8v8h-8z',joined:'M4 8h8v8H4zM12 8h8v8h-8z',go:'M3 12h18M14 5l7 7-7 7',
   play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',clear:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',night:'M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z',
   cloud:'M7 18h10a4 4 0 000-8 6 6 0 00-11.4 1.6A3.3 3.3 0 007 18z',rain:'M7 14h10a3.6 3.6 0 000-7.2A5.5 5.5 0 006.5 8 3 3 0 007 14zM8 18l-1 3M12.5 18l-1 3M17 18l-1 3',fog:'M7 13h10a3.4 3.4 0 000-6.8A5.3 5.3 0 006.6 7.4 2.8 2.8 0 007 13zM4 17h16M7 21h10',plain:'M4 20.5V10l8-6.5 8 6.5v10.5zM10 20.5v-6h4v6',xmas:'M12 2.5l4.5 6H14l4 5h-3l3.5 5h-13l3.5-5H6l4-5H7.5zM12 18.5v3',cny:'M2.5 12C5.5 7 11.5 6 16 10.4L21 6.5c-1 3.6-1 7.4 0 11L16 13.6C11.5 18 5.5 17 2.5 12zM10.6 7.9c1.5 2.4 1.5 5.8 0 8.2M6.8 11.2h.01',yuan:'M5 21v-5h14v5zM12 12.5V3M8.5 12.5L5.5 5.5M15.5 12.5l3-7M4.5 13L2.5 10.5M19.5 13l2-2.5',mazu:'M12 5V2.5M4.5 10L12 5l7.5 5zM7 10v9M17 10v9M7 19h10M1.5 15.5h21M10.5 15.5v-2.5h3v2.5',eve:'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 12V6.5M12 12l-1.7-4.2',qixi:'M12 19.5C4.5 14.5 3 11.5 3 8.7A4.4 4.4 0 0112 7a4.4 4.4 0 019 1.7c0 2.8-1.5 5.8-9 10.8zM12 19.5c1.5 1.7 4 1.8 6.5.6',moon:'M12 3a6.8 6.8 0 100 13.6A6.8 6.8 0 0012 3zM4 20.5h16M9.2 7.6h.01M14 11.4h.01M14.6 7h.01',grad:'M12 5.5L1.5 10.5 12 15.5l10.5-5zM6 12.8v4.4c3.2 2.4 8.8 2.4 12 0v-4.4M20.5 11.6v6.4',duan:'M12 3.5L3 19.5h18zM12 3.5L8.6 19.5M6.4 13.4l10.9-.6',pudu:'M4.5 12.5h15c0 4.2-2.8 6.5-7.5 6.5s-7.5-2.3-7.5-6.5zM12 12.5V3M8.4 12.5L7.2 5M15.6 12.5l1.2-7.5M8.5 18.6v2.4M15.5 18.6v2.4',hallow:'M12 7.6C6 5 2.8 8.6 2.8 13.4S6 21.6 12 20c6 1.6 9.2-1.8 9.2-6.6S18 5 12 7.6zM12 7.6c0-2.3.8-3.6 2.8-4.4M7.2 13l1.6-2.4 1.6 2.4zM13.6 13l1.6-2.4 1.6 2.4zM7.6 16.2c2.7 1.7 6.1 1.7 8.8 0',kong:'M12 6.5C10 4.9 7 4.5 3 4.5v13.5c4 0 7 .4 9 2 2-1.6 5-2 9-2V4.5c-4 0-7 .4-9 2zM12 6.5V20'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`, icon=(b,k,name=b.dataset.say)=>{b.innerHTML=svg(k); say(b,name)};
 for(const b of document.querySelectorAll('[data-i]')) icon(b,b.dataset.i);
-$('#works').append(...WORKS.map(w=>{
+$('#works').append(...ALL.map(w=>{
   const li=document.createElement('li'), b=w.btn=document.createElement('button'), s=document.createElement('small');
   s.textContent=s.dataset.k=w.when; b.append(s,w.zh); b.setAttribute('aria-pressed','false'); li.append(b); return li;
 }));
@@ -267,6 +269,8 @@ try{
 
   const coast=window.COAST(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN});
 
+  Object.assign(ISLES[0],coast.work); for(const w of ISLES){const s=w.room.getSize(new THREE.Vector3()), hit=new THREE.Mesh(new THREE.BoxGeometry(...s)); w.room.getCenter(hit.position).sub(w.g.position); hit.visible=false; hit.userData.w=w; w.g.add(hit); hits.push(hit)}
+
   const cam=new THREE.OrthographicCamera(-1,1,1,-1,-7000,7000), ctl=new OrbitControls(cam,canvas), DIR=(innerWidth<innerHeight?new THREE.Vector3(-1,1.1,.2):new THREE.Vector3(-1,.74,.7)).normalize()   /* 直式螢幕順著街道看；近平面放到鏡頭後面，鏡頭放很低時前方的海才不會被切掉 */;
   cam.position.copy(DIR).multiplyScalar(800);
   Object.assign(ctl,{enableDamping:false,minPolarAngle:.2,maxPolarAngle:1.45,zoomToCursor:true,zoomSpeed:2.5,screenSpacePanning:false,keyPanSpeed:40,
@@ -276,7 +280,7 @@ try{
   // 目前值 → 目標值，只在有變化時重畫
   const now={gap:GAP,zoom:1,t:new THREE.Vector3()}, to={gap:GAP,zoom:1,t:new THREE.Vector3()};
   const mask=window.MASK(THREE); let sel=null, hover=null, spot=null, roam=null, map=null, raf=0, last=0, moving=true, own=false, fit=1; const bounds=new THREE.Box3();
-  for(const w of WORKS){w.y=0; w.k=1}
+  for(const w of ALL){w.y=0; w.k=1}
   // 沿著街道外緣往前走，算出每塊方塊和轉角的位置與方向
   function layout(gap){
     let h=START, px=0, pz=0, mx=0, mz=0; const out=[];
@@ -298,7 +302,8 @@ try{
   const place=()=>{const L=layout(now.gap); ground.position.set(L[0].x,-(sel?.t??T)-.02,L[0].z); for(const {w,x,z,h,c} of L){
     w.g.position.set(x,w.y,z); w.g.rotation.y=-h; w.g.scale.setScalar(w.k); w.g.visible=w.k>.02;
     if(c){const k=sel?Math.min(...WORKS.map(o=>o.k)):Math.min(1,w.k); w.corner.position.set(c.x,0,c.z); w.corner.rotation.y=-c.h; w.corner.scale.setScalar(k); w.corner.visible=k>.02}
-  } coast.place(L,now.gap,sel?Math.max(0,(Math.min(...WORKS.map(o=>o.k))-.01)/.99):1); life.moved(now.gap); if(!life.live) life.refresh()};
+  } for(const w of ISLES){const k=w.k*(sel===w?1:Math.max(0,1-now.gap/GAP_OPEN*1.6)); w.g.position.y=w.y; w.g.scale.setScalar(Math.max(k,.01)); w.g.visible=k>.02}
+    coast.place(L,now.gap,sel?Math.max(0,(Math.min(...WORKS.map(o=>o.k))-.01)/.99):1); life.moved(now.gap); if(!life.live) life.refresh()};
   const lift=w=>w===hover&&now.zoom<fit*1.5?.8:0, size=w=>!sel||w===sel?1:.01;   // 選取時其他方塊縮起來
   function aim(){ if(roam?.on) return;                        // 讓選取的方塊（或整條街）剛好放進畫面
     const f=to.dir?.clone()??cam.position.clone().sub(ctl.target).normalize(), r=new THREE.Vector3(0,1,0).cross(f).normalize(), u=f.clone().cross(r);
@@ -311,6 +316,7 @@ try{
         const [bx,bz]=at(x,z,h,(i&1?W:-W)*w.n/2,i&4?W/2:W/2-W*w.d); p.set(bx,i&2?w.top:-w.t,bz); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)));
       }
     }
+    if(sel?.box) for(let i=0;i<8;i++){const b=sel.box; p.set(b[i&1?'max':'min'].x,b[i&2?'max':'min'].y,b[i&4?'max':'min'].z); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)))}
     if(!sel&&to.gap===GAP) for(const [x,z] of coast.corners){p.set(x,0,z); box.expandByPoint(p); flat.expandByPoint(new THREE.Vector2(p.dot(r),p.dot(u)))}
     if(!sel&&to.gap===GAP){const l=Math.hypot(f.x,f.z), bx=-f.x/l, bz=-f.z/l; flat.max.y=Math.max(flat.max.y,p.set(bx,0,bz).multiplyScalar(life.skyline(bx,bz,Math.min(1,f.y/l))).dot(u))}   // 上面留一點天空，看得到日月
     const c=flat.getCenter(new THREE.Vector2()), hw=(flat.max.x-flat.min.x)/2, hh=(flat.max.y-flat.min.y)/2;
@@ -318,7 +324,7 @@ try{
     const small=innerWidth<=760, padX=small?8:40, padY=small?sel?120:80:sel?96:64, side=innerWidth>innerHeight, m=small||innerHeight<=560?$('#list').getBoundingClientRect():{};   // 手機打開選單時街區讓開（直放往下、橫放往右），字才不會疊在房子上
     const left=side&&m.right?m.right+16:padX, top=!side&&m.bottom?m.bottom+8:padY;
     to.zoom=Math.min((innerWidth-left-padX)/2/hw,(innerHeight-top-padY)/2/hh); to.t.addScaledVector(r,(padX-left)/2/to.zoom).addScaledVector(u,(top-padY)/2/to.zoom);
-    fit=to.zoom; ctl.minZoom=fit*.6; ctl.maxZoom=240;   /* 1 公尺＝240 像素，看得到接頭的螺帽 */ bounds.copy(box).expandByPoint(to.t); moved(false); wake();
+    fit=to.zoom; ctl.minZoom=fit*.6; ctl.maxZoom=sel?.box?1600:240;   /* 1 公尺＝240 像素，看得到接頭的螺帽 */ bounds.copy(box).expandByPoint(to.t); moved(false); wake();
   }
   function moved(on){$('#fit').hidden=!on}
   function wake(){moving=true; draw()}
@@ -331,13 +337,13 @@ try{
   let high=false, low=0;                                       // 帶動物走進巷弄時，鏡頭抬到接近俯視，兩旁的房子才不會擋住；走出來回到原來的角度
   function crane(){const on=roam.on&&roam.high; if(on===high) return; high=roam.high=on; if(!roam.on) return; const f=cam.position.clone().sub(ctl.target), a=Math.atan2(f.x,f.z); if(on) low=Math.asin(f.y/f.length()); const e=on?Math.max(low,1.33):low; to.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)); moving=true}
   function frame(ms){
-    raf=0; keepUp(ms-last); const dt=Math.min((ms-last)/1000,.05); last=ms; const baking=life.bake(), going=roam.step(dt,!sel&&now.gap<.3,WORKS.every(w=>w.k===1&&!w.y)&&now.gap===GAP);
+    raf=0; keepUp(ms-last); const dt=Math.min((ms-last)/1000,.05); last=ms; const baking=life.bake(), going=roam.step(dt,!sel&&now.gap<.3,ALL.every(w=>w.k===1&&!w.y)&&now.gap===GAP);
     crane(); if(roam.on){to.t.copy(roam.focus); if(roam.zoomBy&&!roam.first){to.zoom=THREE.MathUtils.clamp(to.zoom*roam.zoomBy,ctl.minZoom,ctl.maxZoom); roam.zoomBy=0} moving=true; if(roam.where()) title(); const p=roam.pos; map.step(p.x,p.z,p.yaw); if(wide&&Math.hypot(p.x-wide.x,p.z-wide.z)>.3){wide=null; roam.gaze(); to.zoom=Math.max(to.zoom,roam.zoom)}}
     if(moving){
       const k=still.matches?1:1-Math.exp(-dt*6); let far=0;
       const go=(a,b,q=k)=>{const n=Math.abs(b-a)<1e-3?b:a+(b-a)*q; far=Math.max(far,Math.abs(b-n)); return n};
       const z=now.zoom; now.gap=go(now.gap,to.gap); now.zoom=go(z,to.zoom); const near=1-(1-k)*Math.min(1,z/now.zoom);   // 放大時位置要跟得上，目標才不會中途跑出畫面
-      for(const w of WORKS){w.y=go(w.y,lift(w)); w.k=go(w.k,size(w))}
+      for(const w of ALL){w.y=go(w.y,lift(w)); w.k=go(w.k,size(w))}
       const off=cam.position.clone().sub(ctl.target);
       for(const a of 'xyz') now.t[a]=go(now.t[a],to.t[a],near);
       if(to.dir){const d=off.clone().normalize(), e=d.distanceTo(to.dir); far=Math.max(far,e); off.copy(e<1e-3?to.dir:d.lerp(to.dir,k).normalize()).multiplyScalar(800); if(e<1e-3) to.dir=null}
@@ -392,18 +398,18 @@ try{
   function follow(q,...at){wide=null; open(menu,false); if(sel) select(null); hover=null; roam.start(q,...at); mask.shut(); document.activeElement?.blur(); ctl.maxZoom=700; to.zoom=Math.max(roam.zoom*(innerWidth<760?.8:1),fit); $('#scale').style.display=roam.first?'none':''; $('#map').hidden=false; moved(true); title(); wake()}
   function leave(){roam.stop(); spot=null; $('#map').hidden=true; $('#scale').style.display=''; title(); aim(); to.dir=DIR.clone()}
   // 第一人稱站的地方（島的平面座標和高度）：看得最完整、最少東西擋住的位置，用 tools/look.js 找的；第四個數字是再往左轉多少
-  const LOOK={cube:[24,24,0],crowd:[42.4,27,.04],brush:[84.4,57,.04],anemoi:[129.4,15,.79],bench:[186,85,.05,.3],agkon:[264.4,324,.16]};
+  const LOOK={cube:[24,24,0],crowd:[42.4,27,.04],brush:[84.4,57,.04],anemoi:[129.4,15,.79],bench:[186,85,.05,.3],agkon:[264.4,324,.16]};   // 離島的在 isle.js
   let wide=null;                                              // 剛抵達：畫面放得下整件作品，開始走才拉近
   function visit(o){                                          // 點小地圖的標記：第三人稱站在作品門口的人行道上，第一人稱退到看得完整的地方；有東西擋著就往旁邊挪
-    const w=o.w, c=Math.cos(o.h), s=Math.sin(o.h), e=W/2-ROAD-WALK/2, l=LOOK[w.id], first=roam.first, [x,z,y]=first?[coast.ox+l[0],coast.oz+l[1],l[2]]:[o.x-s*e,o.z+c*e,KERB]; roam.me.p.set(x,y,z); roam.survey();   // 先掃過那一帶，才知道哪裡站得住
+    const w=o.w, c=w.room?0:Math.cos(o.h), s=w.room?1:Math.sin(o.h), e=W/2-ROAD-WALK/2, l=LOOK[w.id]??[], first=roam.first, [x,z,y]=w.room?first?w.look:w.door:first?[coast.ox+l[0],coast.oz+l[1],l[2]]:[o.x-s*e,o.z+c*e,KERB]; roam.me.p.set(x,y,z); roam.survey();   // 先掃過那一帶，才知道哪裡站得住
     let p=[x,z,y]; for(let i=0;i<60;i++){const a=(i%2?.3:-.3)*i, q=[x+c*a,z+s*a], h=roam.stand(...q,y); if(h!==null){p=[...q,h]; break}}
-    const b=new THREE.Box3(), V=THREE.Vector3; for(const m of w.g.children) if(m.isMesh&&m.geometry.type==='BufferGeometry'&&!m.isInstancedMesh&&!m.geometry.attributes.glow) b.expandByObject(m);   // 只算作品，不算地塊和路人
+    const b=new THREE.Box3(), V=THREE.Vector3; if(w.room) b.copy(w.room); else for(const m of w.g.children) if(m.isMesh&&m.geometry.type==='BufferGeometry'&&!m.isInstancedMesh&&!m.geometry.attributes.glow) b.expandByObject(m);   // 只算作品，不算地塊和路人
     const at=new V(p[0],p[2],p[1]), pts=Array.from({length:8},(_,i)=>new V(b[i&1?'max':'min'].x,b[i&2?'max':'min'].y,b[i&4?'max':'min'].z)); spot=null;
     if(first){
       at.y+=1.5; const m=b.getCenter(new V()).sub(at), mid=Math.atan2(-m.z,m.x), f=new THREE.Box2(); for(const q of pts){q.y=Math.max(q.y,0); q.sub(at); const a=Math.atan2(-q.z,q.x)-mid; f.expandByPoint(new THREE.Vector2(Math.atan2(Math.sin(a),Math.cos(a)),Math.atan2(q.y,Math.hypot(q.x,q.z))))}
       const k=f.getCenter(new THREE.Vector2()); follow(roam.me,...p,mid+k.x+(l[3]??0),k.y);
     } else {
-      follow(roam.me,...p,Math.atan2(c,s)); const d=(w.view?new V(-.32,.34,.88):new V(-1,1.1,.7)).normalize(), r=new V(0,1,0).cross(d).normalize(), u=d.clone().cross(r), f=new THREE.Box2(); for(const q of [...pts,at]) f.expandByPoint(new THREE.Vector2(q.dot(r),q.dot(u)));
+      follow(roam.me,...p,Math.atan2(c,s)); const d=(w.view&&!w.room?new V(-.32,.34,.88):new V(-1,1.1,.7)).normalize(), r=new V(0,1,0).cross(d).normalize(), u=d.clone().cross(r), f=new THREE.Box2(); for(const q of [...pts,at]) f.expandByPoint(new THREE.Vector2(q.dot(r),q.dot(u)));
       const k=f.getCenter(new THREE.Vector2()), n=f.getSize(new THREE.Vector2()), t=b.getCenter(new V()); roam.gaze(t.addScaledVector(r,k.x-t.dot(r)).addScaledVector(u,k.y-t.dot(u))); to.dir=d; to.zoom=Math.min((innerWidth-120)/n.x,(innerHeight-180)/n.y); high=roam.high=false; wide=at;
     }
     roam.hold(w); title();
@@ -413,7 +419,7 @@ try{
     if(roam.on){roam.stop(); $('#map').hidden=true; $('#scale').style.display=''; to.dir??=DIR.clone()}
     if(w?.view) to.dir=new THREE.Vector3(...w.view).normalize(); else if(sel?.view) to.dir=DIR.clone();   // 有地下的作品要放低視角才看得到
     sel=w; hover=null; open(menu,false); title();
-    for(const o of WORKS) o.btn.setAttribute('aria-pressed',o===w);
+    for(const o of ALL) o.btn.setAttribute('aria-pressed',o===w);
     history.replaceState(null,'',w?'#'+w.id:location.pathname+location.search);   // 從內頁按上一頁，會回到同一件
     aim();
   }
@@ -443,15 +449,15 @@ try{
   });
   const zoom=f=>{if(roam.first){roam.eye.fov=THREE.MathUtils.clamp(roam.eye.fov/f**.4,40,84); roam.eye.updateProjectionMatrix(); draw(); return} to.zoom=THREE.MathUtils.clamp(to.zoom*f,ctl.minZoom,ctl.maxZoom); moved(true); wake()};
   $('#in').onclick=()=>zoom(1.6); $('#out').onclick=()=>zoom(1/1.6); $('#fit').onclick=()=>{roam.on?leave():aim(); $('#in').focus({preventScroll:true})};
-  for(const w of WORKS) w.btn.onclick=()=>{select(w); $('#more').focus({preventScroll:true})};
+  for(const w of ALL) w.btn.onclick=()=>{select(w); $('#more').focus({preventScroll:true})};
   $('#back').onclick=()=>{select(null); menu.focus({preventScroll:true})};
   $('#join').onclick=()=>{if(roam.on) leave(); const b=$('#join'), apart=to.gap===GAP; to.gap=apart?GAP_OPEN:GAP; icon(b,apart?'joined':'split',apart?'拼成一條街':'拆開方塊'); aim()};
   addEventListener('keydown',e=>{if(me.open) return; if(e.key==='Escape'){const b=[menu,sky2].find(isOpen); if(b){open(b,false); b.focus()} else if(sel) $('#back').click(); else if(roam.on) leave()} if(e.key==='Enter'&&roam.at&&!e.target.closest('a,button,input')) $('#more').click(); if(!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='=') zoom(1.6); if(e.key==='-') zoom(1/1.6)}});
   $('#lang').addEventListener('click',()=>{open(menu,false); open(sky2,false); draw()}); $('#langs').addEventListener('click',()=>{title(); draw()}); addEventListener('pageshow',e=>{if(e.persisted) title()});
   addEventListener('resize',resize); new ResizeObserver(()=>{if($('#fit').hidden) aim()}).observe($('#list'));
   const ask=new URLSearchParams(location.search), at=parseFloat(ask.get('t')); if(at>=0&&at<24) life.hour=at; else life.hour=OPEN[PICK]??life.hour;   // 網址可指定時間和天氣：?t=20&w=rain
-  place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...coast.parts]}); map=window.MAP({W,coast,layout,dir:DIR,visit,peek:w=>{spot=w; title(); draw()}}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
-  resize(); const from=WORKS.find(w=>'#'+w.id===location.hash); let back=null; try{back=JSON.parse(sessionStorage.roam); sessionStorage.removeItem('roam')}catch{} if(from&&!back){select(from); for(const w of WORKS) w.k=size(w)} else if(from){history.replaceState(null,'',location.pathname+location.search); follow(back.k,back.x,back.z,back.y,back.yaw); to.t.copy(roam.focus)}
+  place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...ISLES.map(w=>w.g),...coast.parts]}); map=window.MAP({W,isles:ISLES,coast,layout,dir:DIR,visit,peek:w=>{spot=w; title(); draw()}}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
+  resize(); const from=ALL.find(w=>'#'+w.id===location.hash); let back=null; try{back=JSON.parse(sessionStorage.roam); sessionStorage.removeItem('roam')}catch{} if(from&&!back){select(from); for(const w of ALL) w.k=size(w)} else if(from){history.replaceState(null,'',location.pathname+location.search); follow(back.k,back.x,back.z,back.y,back.yaw); to.t.copy(roam.focus)}
   now.zoom=to.zoom; now.t.copy(to.t); wake(); requestAnimationFrame(()=>requestAnimationFrame(()=>{msg.classList.add('done'); setTimeout(()=>msg.hidden=true,900)}));   // 第一張畫好才收
 }catch(err){
   console.error(err); msg.removeAttribute('aria-label'); msg.textContent=tr('載入失敗，請重新整理或換瀏覽器。');

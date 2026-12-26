@@ -1,7 +1,7 @@
 // 街區外圍的護岸：草地邊緣長出去一段，再順著堆石斜坡下到沙灘。沿著 1.1 公尺的格子，依「離方塊邊多遠」算高度，方塊本身不動
 // 廣場、木棧道有欄杆的岸邊留著牆：廣場前面堆斜斜的沙，長堤步道和孤城旁的步道是牆腳拋石；停船的碼頭、燈塔、橋頭、原本就是斜坡的沙灘、孤城的瀑布都不堆
-// 座標是平面圖（同 coast.js）。rects：所有地塊 [x0,x1,z0,z1]；sand(x,z)：從水邊往岸上走了幾公尺（負的在水裡）；fall(x,z)：離瀑布斷崖多遠
-window.SHORE=({THREE,env,part,SEA,rects,sand,fall,noise})=>{
+// 座標是平面圖（同 coast.js）。rects：所有地塊 [x0,x1,z0,z1]；sand(x,z)：從水邊往岸上走了幾公尺（負的在水裡）；fall(x,z)：離瀑布斷崖多遠；cut(x,z)：這裡的護岸不能比這個高（碼頭、滑道底下），也不放石頭
+window.SHORE=({THREE,env,part,SEA,rects,sand,fall,noise,cut=()=>9})=>{
   rects=rects.filter(r=>r[0]!==-113||r[2]!==132);   // 沙灘的斜坡不是方塊，鹽田的側牆要露出來才算得到邊
   const {C,G,R,pick}=env.kit, CELL=1.1, FAR=13, ease=THREE.MathUtils.smoothstep, mix=THREE.MathUtils.lerp, col=c=>new THREE.Color(c);
   const out=([a,b,c,d],x,z)=>Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d)), near=(Q,x,z,w,d=0)=>Q.reduce((m,q)=>Math.max(m,1-ease(out(q,x,z)-d,0,w)),0);   // 給了 d 就是「離這區比離別的地塊近」
@@ -13,7 +13,7 @@ window.SHORE=({THREE,env,part,SEA,rects,sand,fall,noise})=>{
     const w=near(PLAZA,x,z,4,d), walk=near(WALK,x,z,3,d), n=noise(x*.16+40,z*.16), m=noise(x*.4,z*.4+70), s=ease(Math.abs(x-STAIR[0])-STAIR[2],.4,4.5)*(z<STAIR[1]+1?1:0)+(z<STAIR[1]+1?0:1);
     const crest=(.3+4.2*ease(noise(x*.075+9,z*.075),.2,.85)+.9*m)*(1-walk)*s*(1-bare)*(out(CANAL,x,z)?1:.35), run=3.5+m*.9, top=mix(.02,-1.05,walk), t=(d-crest)/run;
     const rock=t<0?top-.07*d/Math.max(crest,.1):mix(top-.07*(crest>.1),SEA-.12,Math.min(1,t)), pile=SEA+1.25*(.65+.6*n)*(1-ease(d,0,6.5)), dry=sand(x,z), beach=dry>0?SEA-.06+.075*Math.max(0,dry-3.4)*(1-ease(d,8.5,FAR-1)):SEA-.4;   // 前 3.4 公尺還是海面畫的濕沙，不蓋住浪
-    let y=t>1?-9:mix(rock,pile,w); if(z<STAIR[1]&&Math.abs(x-STAIR[0])<STAIR[2]+.5) y=Math.min(y,-.62*d-.3); return {y:Math.max(y,beach),d,t,w,crest,toe:crest+run,sandy:Math.max(w,ease(beach-y,-.25,.15))};
+    let y=t>1?-9:mix(rock,pile,w); if(z<STAIR[1]&&Math.abs(x-STAIR[0])<STAIR[2]+.5) y=Math.min(y,-.62*d-.3); y=Math.min(y,cut(x,z)); return {y:Math.max(y,beach),d,t,w,crest,toe:crest+run,sandy:Math.max(w,ease(beach-y,-.25,.15))};
   }
 
   // ---- 地面 ----
@@ -28,7 +28,7 @@ window.SHORE=({THREE,env,part,SEA,rects,sand,fall,noise})=>{
       for(const [i,j] of list){const c=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]], q=c.map(([a,b])=>[X[a],P(a,b),Z[b]]), T=Math.abs(q[0][1].y-q[2][1].y)<Math.abs(q[1][1].y-q[3][1].y)?[0,1,2,0,2,3]:[0,1,3,1,2,3];
         for(const n of T){const [x,p,z]=q[n], v=new THREE.Vector3(x,p.y,z).applyMatrix4(k.m), h=paint(p,x,z), [a,b]=c[n], L=P(Math.max(0,a-1),b), M=P(Math.min(X.length-1,a+1),b), U=P(a,Math.max(0,b-1)), D=P(a,Math.min(Z.length-1,b+1)), g=(A,B,l)=>A&&B&&A.d&&B.d?(B.y-A.y)/l:A&&A.d?(p.y-A.y)/CELL:B&&B.d?(B.y-p.y)/CELL:0; k.p.push(v.x,v.y,v.z); k.c.push(h.r,h.g,h.b); k.g.push(0,0,0,0); k.s.push(k.dry||p.sandy>.5?0:110); const N=new THREE.Vector3(-g(L,M,2*CELL),1,-g(U,D,2*CELL)).normalize(); normals.push(N.x,N.y,N.z); count++}}
       // ---- 石頭：先鋪大的，縫裡塞小的；越靠近水越大 ----
-      for(const [step,lo,hi] of [[1.75,.85,1.25],[1.35,.38,.68]]) for(let x=box[0];x<box[1];x+=step) for(let z=box[2];z<box[3];z+=step){const a=x+R(-.4,.4)*step, b=z+R(-.4,.4)*step, r=R(lo,hi), ry=R(0,6), sx=R(.9,1.25), sy=R(.55,.8), c=pick([C.rock,C.rock2,'#b4ab9c','#bdb5a7']), lone=R(0,1), d=dist(a,b), p=d>0&&zone(a,b)===key&&at(a,b,d); if(!p||p.w>.45||d<r*.55||Math.abs(a-STAIR[0])<STAIR[2]+r+.2&&b<STAIR[1]) continue;
+      for(const [step,lo,hi] of [[1.75,.85,1.25],[1.35,.38,.68]]) for(let x=box[0];x<box[1];x+=step) for(let z=box[2];z<box[3];z+=step){const a=x+R(-.4,.4)*step, b=z+R(-.4,.4)*step, r=R(lo,hi), ry=R(0,6), sx=R(.9,1.25), sy=R(.55,.8), c=pick([C.rock,C.rock2,'#b4ab9c','#bdb5a7']), lone=R(0,1), d=dist(a,b), p=d>0&&zone(a,b)===key&&at(a,b,d); if(!p||p.w>.45||d<r*.55||Math.abs(a-STAIR[0])<STAIR[2]+r+.2&&b<STAIR[1]||[-r,0,r].some(e=>[-r,0,r].some(f=>cut(a+e,b+f)<9))) continue;
         const u=(d-p.crest)/(p.toe-p.crest); if(u<-.06||u>1.12&&(lone>.05||u>1.7)) continue; k.put(G.rock,a,p.y+r*.12,b,r*sx,r*sy,r,c,{rough:.14,ry,rx:(lone-.5)*.5})}
     },6); g.children[0].geometry.attributes.normal.array.set(normals); g.children[0].geometry.attributes.normal.needsUpdate=true; console.assert(count*3===normals.length,'護岸的法線數量不對');
   }
