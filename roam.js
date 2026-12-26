@@ -3,7 +3,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   const V=THREE.Vector3, PI=Math.PI, {clamp,lerp:mix,smoothstep:ease}=THREE.MathUtils, L0=layout(0), calm=matchMedia('(prefers-reduced-motion: reduce)'), G=9.8;
 
   // ---- 地形：30 公分一格，每格用 160 個位元記 -3.2 到 12.8 公尺哪些高度有東西（擋不擋路用這個；本島只掃到 6.4，東嶼坪嶼有山才掃到頂）；朝上的三角形另外記著，腳要踩在準確的高度 ----
-  const CELL=.3, LOW=-3.2, X0=coast.ox-385, Z0=coast.oz-85, NX=Math.ceil(733/CELL), NZ=Math.ceil(650/CELL), TILE=2, WORDS=5, HIGH=12.8, roofY=x=>x<coast.ox-225?HIGH:6.4; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
+  const CELL=.3, LOW=-3.2, X0=coast.ox-385, Z0=coast.oz-85, NX=Math.ceil(868/CELL), NZ=Math.ceil(570/CELL), TILE=2, WORDS=5, HIGH=12.8, roofY=x=>x<coast.ox-225?HIGH:6.4; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
   const mark=(x,y,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0, l=Math.round((y-LOW)*10); if(l>=0&&l<WORDS*32&&i>=0&&j>=0&&i<NX&&j<NZ) bits[(j*NX+i)*WORDS+(l>>5)]|=1<<(l&31)};
   function* scan(g){                                           // 三角形順著最長邊一排排取點；一次只做一點，畫面才不會卡
     const p=[0,1,2].map(()=>new V()), list=[]; g.updateMatrixWorld(true); g.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.userData.wade&&!o.material.isShaderMaterial) list.push(o)});
@@ -51,35 +51,36 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
 
   // ---- 身體：r 半徑、tall 淨高、step 抬腳就過、auto 會自己跳上去、J 按空白鍵跳多高、drop 敢往下跳多少；v／fast 走和按 Shift 跑（公尺/秒）、acc 起步、brake 煞車、turn 自己走路時轉多快、spin 按鍵時轉多快、lat 高速過彎的離心力上限、side 側滑多快停、cam 鏡頭看著離地多高的地方和離多遠 ----
   const BODY={
-    lion:{r:.2,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:1.2,fast:3.4,acc:14,brake:20,turn:2.5,lat:10,side:16},
+    lion:{r:.2,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:1.2,fast:3.4,acc:14,brake:20,turn:2.5,spin:8,lat:10,side:16,cam:[1.75,4.6]},
     dog:{r:.18,tall:.7,step:.3,auto:.75,J:.95,drop:1.6,v:1.4,fast:6.5,acc:15,brake:22,turn:3,spin:9,lat:16,side:9,cam:[.8,3.4]},   // 跑快時過彎會滑
     cat:{r:.14,tall:.4,step:.22,auto:.85,J:1.75,drop:3,v:1,fast:5,acc:18,brake:26,turn:4.8,spin:12,lat:25,side:18,cam:[.52,2.5],dry:true},  // 說停就停，跳得最高；怕水，淺池要繞過去
     horse:{r:.35,tall:2.3,step:.45,auto:.8,J:.8,drop:1.4,v:1.7,fast:5,acc:9,brake:14,turn:1.9,spin:4.5,lat:11,side:12,cam:[2.3,6.5]}};
-  const NAMES={lion:['安平劍獅','Sword Lion'],dog:['台灣黑狗','Formosan Dog'],cat:['橘貓','Ginger Cat']}, FLAT={dog:'#2c2826',cat:'#d08a45'}, TALL={lion:2.2,dog:.7,cat:.34}, SEEN={lion:56,dog:36,cat:28}, COAT={lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31'};
-  const HOME=new V(coast.ox+24,.18,coast.oz+114.8), SEAT=1.6, body=window.PETS(THREE), near=life.skin({}), bare=life.skin({},null), far=life.skin({},true), trot=life.skin({WALK:'1.'},true);
+  const NAMES={lion:['安平劍獅','Sword Lion'],dog:['台灣黑狗','Formosan Dog'],cat:['橘貓','Ginger Cat']}, FLAT={lion:'#2f7f78',dog:'#2c2826',cat:'#d08a45'}, TALL={lion:2.2,dog:.7,cat:.34}, SEEN={lion:56,dog:36,cat:28}, COAT={lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31'};
+  const HOME=new V(coast.ox+24,.18,coast.oz+114.8), SEAT=1.6, body=window.PETS(THREE), near=life.skin({}), bare=life.skin({},null), far=life.skin({},true), trot=life.skin({WALK:'1.'},true), stroll=life.skin({WALK:'1.'}), plain=life.skin({WALK:'1.'},null);
   const mesh=(g,m)=>{const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.castShadow=o.receiveShadow=true; o.renderOrder=2; o.matrixAutoUpdate=false; scene.add(o); return o};
   const pets=Object.keys(NAMES).map((k,i)=>{
-    const lion=k==='lion', A=lion?null:body.make(k), B=lion?null:body.make(k,true), a=mesh(lion?env.actor.dancer():A.geo,near), b=lion?null:mesh(B.geo,far), g=env.actor.mount(COAT[k]), horse=new THREE.InstancedMesh(g,trot,1); g.setAttribute('phase',horse.phase=new THREE.InstancedBufferAttribute(new Float32Array(1),1)); horse.frustumCulled=false; horse.castShadow=horse.receiveShadow=true; scene.add(horse);
-    let ghost=null; if(!lion){ghost=new THREE.Mesh(A.geo,new THREE.MeshBasicMaterial({color:FLAT[k],depthFunc:THREE.GreaterDepth,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,opacity:.5,stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilRef:7,stencilZPass:THREE.ReplaceStencilOp})); ghost.renderOrder=1; ghost.frustumCulled=false; ghost.visible=false; ghost.matrixAutoUpdate=false; scene.add(ghost)}   // 被房子或樹擋住時，看得到淡淡的影子
-    return {k,zh:NAMES[k][0],en:NAMES[k][1],pet:true,i,A,B,a,b,horse,ghost,p:new V(),yaw:0,v:0,s:0,w:0,vy:0,air:false,gait:0,beat:i*1.7+2}});
+    const lion=k==='lion', A=lion?null:body.make(k), B=lion?null:body.make(k,true), a=mesh(lion?env.actor.dancer():A.geo,near), b=mesh(lion?env.actor.knight('#3a2c22'):B.geo,far), stepper=(g,m)=>{const o=new THREE.InstancedMesh(g,m,1); g.setAttribute('phase',o.phase=new THREE.InstancedBufferAttribute(new Float32Array(1),1)); o.gait=0; o.frustumCulled=false; o.castShadow=o.receiveShadow=true; scene.add(o); return o}, horse=stepper(env.actor.mount(COAT[k]),trot), walk=lion?stepper(env.actor.dancer(true),stroll):null; if(walk) walk.renderOrder=2;
+    const ghost=new THREE.Mesh(walk?.geometry??A.geo,new THREE.MeshBasicMaterial({color:FLAT[k],depthFunc:THREE.GreaterDepth,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,opacity:.5,stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilRef:7,stencilZPass:THREE.ReplaceStencilOp})); ghost.renderOrder=1; ghost.frustumCulled=false; ghost.visible=false; ghost.matrixAutoUpdate=false; scene.add(ghost);   // 被房子或樹擋住時，看得到淡淡的影子
+    return {k,zh:NAMES[k][0],en:NAMES[k][1],pet:true,i,A,B,a,b,horse,walk,ghost,p:new V(),yaw:0,v:0,s:0,w:0,vy:0,air:false,beat:i*1.7+2}});
   const M=new THREE.Matrix4(), N=new THREE.Matrix4(), Q=new THREE.Quaternion(), UP=new V(0,1,0), S=new V(), tmp=new V(), eye=new THREE.PerspectiveCamera(66,1,.06,1600), RAD=PI/360, pad={x:0,y:0};   // pad：手機搖桿，往右、往下是正
-  let me=null, path=null, clock=0, here=null, tilt=0, step0=0, leap=0, was=false; const keys=new Set(), gate=p=>p.z<coast.oz+17&&p.x>coast.ox-80?life.gate():-1e6, mounted=()=>me.p.x<gate(me.p), now=()=>mounted()?BODY.horse:BODY[me.k];
+  let third=false, me=null, path=null, clock=0, here=null, tilt=0, step0=0, leap=0, was=false; const keys=new Set(), gate=p=>p.z<coast.oz+17&&p.x>coast.ox-80?life.gate():-1e6, mounted=()=>me.p.x<gate(me.p), now=()=>mounted()?BODY.horse:BODY[me.k], masked=(q=me)=>q?.k==='lion'&&!third;   // third：劍獅按 Tab 改成從背後看
   // ---- 鏡頭：shown 是跟著角色的畫面，view 是現在真的畫出來的（飛過去的途中和全景混在一起）；at 看著哪裡、dir 鏡頭在它的哪一邊、D 離多遠、fov 垂直視角 ----
   let shown=null, view=null, from=null, past=0; const high=p=>2*p.D*Math.tan(p.fov*RAD), px=()=>view?innerHeight/high(view):cam.zoom;   // 看著的地方，1 公尺是幾個像素
   const blend=(a,b,e)=>{const h0=high(a), h1=high(b), h=h0*(h1/h0)**e, fov=a.fov*(b.fov/a.fov)**e, w=Math.abs(h0/h1-1)<.1?e:(h0-h)/(h0-h1); return {at:a.at.clone().lerp(b.at,w), dir:a.dir.clone().lerp(b.dir,e).normalize(), D:h/2/Math.tan(fov*RAD), fov}};   // 邊飛邊拉近時，要去的地方才會一直在畫面裡
   function shoot(p){eye.position.copy(p.at).addScaledVector(p.dir,p.D); eye.lookAt(p.at); lens(p.fov,Math.max(.06,p.D*.4-2),1600+p.D*3)}
   function lens(fov,near,far){const aspect=innerWidth/innerHeight; if(eye.fov!==fov||eye.near!==near||eye.far!==far||eye.aspect!==aspect){Object.assign(eye,{fov,near,far,aspect}); eye.updateProjectionMatrix()} eye.updateMatrixWorld()}
-  const seen=q=>Math.max(1,SEEN[q.k]*(innerWidth<760?.8:1)/(px()*TALL[q.k])), size=q=>me?.k==='lion'?1:q===me&&mounted()?Math.max(1,50/(px()*2.3)):seen(q);   // 拉遠時放大，才看得到、點得到；靠近時就是真實大小
+  const seen=q=>Math.max(1,SEEN[q.k]*(innerWidth<760?.8:1)/(px()*TALL[q.k])), size=q=>masked()?1:q===me&&mounted()?Math.max(1,50/(px()*2.3)):seen(q);   // 拉遠時放大，才看得到、點得到；靠近時就是真實大小
 
+  const pace=(q,m,k,dt)=>{m.gait+=q.v*dt*k; if(Math.abs(q.v)<.05) m.gait+=(Math.round(m.gait/PI)*PI-m.gait)*(1-Math.exp(-dt*9)); m.phase.setX(0,m.gait-life.time()); m.phase.needsUpdate=true; m.setMatrixAt(0,M); m.instanceMatrix.needsUpdate=true};   // 腳步照走過的距離擺，停下來就站直
   function put(q,dt,s,o){                                      // o：動作的狀態
-    M.compose(tmp.copy(q.p).setY(q.p.y+(o.y??0)*s),Q.setFromAxisAngle(UP,q.yaw),S.setScalar(s)); const at=gate(q.p), out=q.p.x>at-3, over=q.p.x<at+3, first=q===me&&q.k==='lion';
-    q.a.visible=out&&!first; q.a.material=at<-1e5?bare:near; q.a.matrix.copy(M); q.a.matrixWorldNeedsUpdate=true; if(q.A&&out) q.A.step(dt,o);
-    q.horse.visible=over; if(q.b) q.b.visible=over; if(over){q.gait+=q.v*dt*1.9; if(Math.abs(q.v)<.05) q.gait+=(Math.round(q.gait/PI)*PI-q.gait)*(1-Math.exp(-dt*9)); q.horse.phase.setX(0,q.gait-life.time()); q.horse.phase.needsUpdate=true; q.horse.setMatrixAt(0,M); q.horse.instanceMatrix.needsUpdate=true; if(q.b){q.B.step(dt,{...o,ride:true}); const k=clamp(seen(q)/s,1,4); q.b.matrix.copy(M).multiply(N.makeTranslation(-.06,SEAT+Math.abs(Math.cos(q.gait))*.035,0)).multiply(N.makeScale(k,k,k)); q.b.matrixWorldNeedsUpdate=true}}
-    if(q.ghost){q.ghost.visible=q===me&&out&&q.p.x>at; q.ghost.matrix.copy(M); q.ghost.matrixWorldNeedsUpdate=true}
+    M.compose(tmp.copy(q.p).setY(q.p.y+(o.y??0)*s),Q.setFromAxisAngle(UP,q.yaw),S.setScalar(s)); const at=gate(q.p), out=q.p.x>at-3, over=q.p.x<at+3, first=q===me&&masked(), afoot=q.walk&&q===me&&!first;
+    if(q.walk&&(q.walk.visible=out&&afoot)){q.walk.material=at<-1e5?plain:stroll; pace(q,q.walk,3.3,dt)} q.a.visible=out&&!first&&!afoot; q.a.material=at<-1e5?bare:near; q.a.matrix.copy(M); q.a.matrixWorldNeedsUpdate=true; if(q.A&&out) q.A.step(dt,o);
+    q.horse.visible=over; q.b.visible=over&&!first; if(over){pace(q,q.horse,1.9,dt); const up=Math.abs(Math.cos(q.horse.gait))*.035, k=q.B?clamp(seen(q)/s,1,4):1; q.B?.step(dt,{...o,ride:true}); q.b.matrix.copy(M).multiply(N.makeTranslation(q.B?-.06:0,(q.B?SEAT:0)+up,0)).multiply(N.makeScale(k,k,k)); q.b.matrixWorldNeedsUpdate=true}
+    q.ghost.visible=q===me&&!first&&out&&q.p.x>at; q.ghost.matrix.copy(M); q.ghost.matrixWorldNeedsUpdate=true;
   }
   const face=Math.atan2(-.7,-1), tilted=innerWidth<innerHeight?.2:.7, front=new V(-1,0,tilted).normalize(), off=new V(tilted,0,1).normalize(), SPOT={lion:[-.55,-.3],dog:[.5,-.3],cat:[0,.42]}, home=(q,gap)=>{const [u,v]=SPOT[q.k]; q.p.copy(HOME).addScaledVector(off,u*gap).addScaledVector(front,v*gap); q.yaw=face+.2*(1-q.i)};   // 在圓環上站兩排：off 是畫面右邊、front 是鏡頭那一側（同 index.html 的 DIR）
   function wait(q,dt){                                         // 等著被點：輪流做自己的動作
-    home(q,me?.k==='lion'?2.4:Math.max(2.4,42/px())); const t=(clock+q.i*1.6)%6.4, hop={lion:0,dog:.75,cat:.7}[q.k], H={lion:0,dog:.5,cat:.42}[q.k], f=t/hop, up=!calm.matches&&!me&&hop&&f<1; put(q,dt,size(q),{v:0,w:0,vy:up?(1-2*f)*3:0,air:up,y:up?4*H*f*(1-f):0,ground:null}); if(q.k==='lion'&&!calm.matches){const m=Math.sin(clock*2.6), n=Math.sin(clock*1.3); q.a.matrix.multiply(N.makeRotationY(n*.35)).multiply(N.makeTranslation(0,Math.abs(m)*.07,0)).multiply(N.makeRotationZ(m*.05))}
+    home(q,masked()?2.4:Math.max(2.4,42/px())); const t=(clock+q.i*1.6)%6.4, hop={lion:0,dog:.75,cat:.7}[q.k], H={lion:0,dog:.5,cat:.42}[q.k], f=t/hop, up=!calm.matches&&!me&&hop&&f<1; put(q,dt,size(q),{v:0,w:0,vy:up?(1-2*f)*3:0,air:up,y:up?4*H*f*(1-f):0,ground:null}); if(q.k==='lion'&&!calm.matches){const m=Math.sin(clock*2.6), n=Math.sin(clock*1.3); q.a.matrix.multiply(N.makeRotationY(n*.35)).multiply(N.makeTranslation(0,Math.abs(m)*.07,0)).multiply(N.makeRotationZ(m*.05))}
   }
 
   // ---- 走到哪件作品 ----
@@ -100,10 +101,10 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     }
     if(path&&path.length){const [x,z]=path[0], d=Math.hypot(x-me.p.x,z-me.p.z), e=wrap(Math.atan2(-(z-me.p.z),x-me.p.x)-me.yaw), next=ledge(b,...path)?null:path[1], bend=next?Math.abs(wrap(Math.atan2(-(next[1]-z),next[0]-x)-Math.atan2(-(z-me.p.z),x-me.p.x))):0;
       spin=clamp(e*8,-b.turn*1.3,b.turn*1.3); const max=shift?b.fast:b.v; const aim=clamp(1.35-Math.abs(e)*1.1,0,1); want=next?Math.min(max*aim,max*Math.max(.3,1-bend*.55)+d*2.4):Math.min(max,Math.sqrt(b.brake*.9*d)+.12)*aim}   // 快到時沒對準就再慢一點，才不會繞著終點打轉
-    else if(on){const max=(shift?b.fast:b.v)*on, l=Math.hypot(x,y); if(me.k==='lion'){want=y/l*max; slip=x/l*max} else{const e=wrap(Math.atan2(-x,y)+me.look-me.yaw), t=Math.min(b.spin,b.lat*1.6/Math.max(.01,Math.abs(me.v))); spin=clamp(e*9,-t,t); want=max*clamp(1.35-Math.abs(e)*1.1,0,1)}}
+    else if(on){const max=(shift?b.fast:b.v)*on, l=Math.hypot(x,y); if(masked()){want=y/l*max; slip=x/l*max} else{const e=wrap(Math.atan2(-x,y)+me.look-me.yaw), t=Math.min(b.spin,b.lat*1.6/Math.max(.01,Math.abs(me.v))); spin=clamp(e*9,-t,t); want=max*clamp(1.35-Math.abs(e)*1.1,0,1)}}
     if(!ready) want=slip=0; if(me.air) spin*=.45;
     me.w+=(spin-me.w)*(1-Math.exp(-dt*(path?18:25))); const a=me.w*dt; me.yaw+=a; {const v=me.v, s=me.s; me.v=v*Math.cos(a)-s*Math.sin(a); me.s=s*Math.cos(a)+v*Math.sin(a)}   // 身體轉了，衝勁還在原來的方向；s 是往右滑的速度
-    if(!me.air||on){const g=me.air?.35:1, to=(v,w)=>v+clamp(w-v,-(v>0?b.brake:b.acc)*g*dt,(v<0?b.brake:b.acc)*g*dt); me.v=to(me.v,want); if(me.k==='lion') me.s=to(me.s,slip); else me.s*=Math.exp(-dt*b.side*g)}   // 跳起來還能稍微改方向
+    if(!me.air||on){const g=me.air?.35:1, to=(v,w)=>v+clamp(w-v,-(v>0?b.brake:b.acc)*g*dt,(v<0?b.brake:b.acc)*g*dt); me.v=to(me.v,want); if(masked()) me.s=to(me.s,slip); else me.s*=Math.exp(-dt*b.side*g)}   // 跳起來還能稍微改方向
     return on>0||Math.abs(want)>0;
   }
   const jump=h=>{me.vy=Math.sqrt(2*G*h); me.air=true; me.from=me.p.y; me.deck=null};
@@ -149,7 +150,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   }
 
   function step(dt,show,settled){
-    clock+=dt; for(const q of pets) for(const m of [q.a,q.b,q.horse,q.ghost]) if(m) m.visible=false;
+    clock+=dt; for(const q of pets) for(const m of [q.a,q.b,q.horse,q.walk,q.ghost]) if(m) m.visible=false;
     if(!show) return; for(const q of pets) if(q!==me) wait(q,dt);
     if(!me) return;
     const ready=settled&&survey(me.p.x,me.p.z,Math.abs(me.v)>.1?5:10), b=now(), afloat=ready&&aboard(dt); let live=afloat||drive(dt,b,ready), x=me.p.x, z=me.p.z;
@@ -157,7 +158,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     live||=me.air||Math.abs(me.v)>.02||Math.abs(me.w)>.02||!!me.deck; if(!me.air&&!live) me.v=me.s=0;
     const s=size(me), c=Math.cos(me.yaw), q=Math.sin(me.yaw); put(me,dt,s,{v:me.v,w:me.w,vy:me.vy,air:me.air,ground:s>1.01||me.air||sail?null:(u,v)=>{const X=me.p.x+u*c+v*q, Z=me.p.z-u*q+v*c, h=top(X,Z,me.p.y,.14,.14,0); return h===null?0:h-me.p.y}});
     const g=life.guest; Object.assign(g,{on:me.p.y<KERB+.2&&!me.deck&&!sail,x:me.p.x,z:me.p.z}); const edge=Math.abs(me.p.x-gate(me.p))<.75; g.touch(me.p.x,me.p.z,edge); const m=mounted(); if(m!==was){was=m; roam.swap=true}
-    if(me.k==='lion'){me.look=me.yaw; look(dt,Math.hypot(me.v,me.s),m)} else chase(dt,m);
+    if(masked()){me.look=me.yaw; look(dt,Math.hypot(me.v,me.s),m)} else chase(dt,m);
     return true;
   }
   // 第三人稱：鏡頭跟在背後，轉視角不會帶著身體轉；被牆擋住就往前靠；細的東西（燈柱、樹幹）只是經過就不管，擋著不走才慢慢繞到前面。gaze 是剛抵達時看著整件作品的畫面，一走動或轉視角就回到背後
@@ -170,7 +171,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     for(;d<me.D;d+=.1){const x=at.x+dir.x*(d+.2), y=at.y+dir.y*(d+.2), z=at.z+dir.z*(d+.2); if(!thick(x,y,z)) continue; if(thick(x+sx,y,z+sz)||thick(x-sx,y,z-sz)) break; thin=Math.min(thin,d)}
     me.hid=thin<d?me.hid+dt:0; const D1=me.hid>.35?thin:d; me.near=d<me.near?d:mix(me.near??d,D1,1-Math.exp(-dt*(D1<me.near?9:4))); if(me.gaze&&Math.hypot(me.p.x-me.gaze.x,me.p.z-me.gaze.z)>.3) turnaway();
     const goal=me.gaze??{at,dir,D:Math.max(.05,me.near),fov}; if(from){past+=dt/1.1; shown=past<1&&!calm.matches?blend(from,goal,ease(past,0,1)):goal; if(shown===goal) from=null} else shown=goal;
-    tmp.copy(shown.at).addScaledVector(shown.dir,shown.D); for(const q of pets) if(q===me?shown.D<.75:Math.hypot(tmp.x-q.p.x,tmp.z-q.p.z)<1.1&&tmp.y<q.p.y+3) q.a.visible=q.horse.visible=false;   // 鏡頭貼到誰身上就先不畫，才不會塞滿畫面
+    tmp.copy(shown.at).addScaledVector(shown.dir,shown.D); for(const q of pets) if(q===me?shown.D<.75:Math.hypot(tmp.x-q.p.x,tmp.z-q.p.z)<1.1&&tmp.y<q.p.y+3) for(const m of [q.a,q.horse,q.walk]) if(m) m.visible=false;   // 鏡頭貼到誰身上就先不畫，才不會塞滿畫面
   }
   const turnaway=()=>{from=shown; past=0; me.gaze=null};
   // 面具裡的視角：眼睛高度、走路的起伏；低頭抬頭由滑鼠決定
@@ -187,20 +188,21 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     for(let t=t0+(view.isPerspectiveCamera?.6:0), end=t0+(view.isPerspectiveCamera?70+(shown?.D??0):60);t<end;t+=.08){if(t>D) return dock; p.copy(o).addScaledVector(d,t); if(p.y<LOW) break; for(const q of decks){const h=inside(q,p.x,p.z); if(h!==null&&p.y<=h) return [q.x,q.z,h,q.ref]} const n=cell(p.x,p.z); if(n>=0&&has(n,Math.round((p.y-LOW)*10))) return [p.x-d.x*.1,p.z-d.z*.1,p.y]}
     if(dock) return dock; const t=(me.p.y-o.y)/d.y; return t>0&&t<4000?[o.x+d.x*t,o.z+d.z*t,me.p.y]:null}
 
-  let held=null; const roam={pets,eye,pad,swap:false,bob:null,get on(){return !!me}, get at(){return here}, get first(){return !!me&&me.k==='lion'}, get px(){return px()}, get view(){return view},
-    start(q,x,z,y=HOME.y,yaw,nod=0){bits??=new Uint32Array(NX*NZ*WORDS); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); pad.x=pad.y=0; leap=0; tilt=q.k==='lion'?nod:-.22; from=null;
+  let held=null; const roam={pets,eye,pad,swap:false,bob:null,get on(){return !!me}, get at(){return here}, get first(){return masked()}, get px(){return px()}, get view(){return view},
+    start(q,x,z,y=HOME.y,yaw,nod=0){bits??=new Uint32Array(NX*NZ*WORDS); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); pad.x=pad.y=0; leap=0; tilt=masked(q)?nod:-.22; from=null;
       if(x!==undefined){q.p.set(x,y,z); if(yaw!==undefined) q.yaw=yaw} else{home(q,2.4); tmp.subVectors(ctl.target,cam.position); q.yaw=Math.atan2(-tmp.z,tmp.x)}   // 背對鏡頭站好，按上就是往畫面上方走
-      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y,look:q.yaw,y:q.p.y,far:1,up:undefined,D:undefined,near:undefined,hid:0,gaze:null,turned:-9}); me=q; here=held=null; was=mounted(); decks=life.decks(q.p.x,q.p.z); sail=null; for(const l of LINES) l.moor(l.near(q.p.x,q.p.z)); q.k==='lion'?look(0,0,was):chase(0,was); ctl.enabled=false; draw()},
+      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y,look:q.yaw,y:q.p.y,far:1,up:undefined,D:undefined,near:undefined,hid:0,gaze:null,turned:-9}); me=q; here=held=null; was=mounted(); decks=life.decks(q.p.x,q.p.z); sail=null; for(const l of LINES) l.moor(l.near(q.p.x,q.p.z)); masked()?look(0,0,was):chase(0,was); ctl.enabled=false; draw()},
     stop(){if(!me) return; me=null; path=null; here=null; keys.clear(); pad.x=pad.y=0; Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.listenToKeyEvents(window)},
     step, ride, where(){if(held&&Math.hypot(me.p.x-held.x,me.p.z-held.z)>2) held=null; const w=held?.w??(me?place():null); if(w===here) return false; here=w; return true},
     hold(w){held={w,x:me.p.x,z:me.p.z}; here=w},     // 從小地圖抵達：走開之前都算在看這件作品
     gaze(at,dir,D,fov){me.gaze={at,dir,D,fov,x:me.p.x,z:me.p.z}; from={...me.gaze,D:D*1.3}; past=0; shown=from; draw()},     // 鏡頭先看著整件作品
-    film(all,e){view=e<=0||!shown?null:e>=1?shown:blend(all,shown,e); if(view&&!(e>=1&&me?.k==='lion')) shoot(view)},     // all 是全景的畫面，e 從 0 飛到 1
+    film(all,e){view=e<=0||!shown?null:e>=1?shown:blend(all,shown,e); if(view&&!(e>=1&&masked())) shoot(view)},     // all 是全景的畫面，e 從 0 飛到 1
     go(x,z,y=null,car){path=Object.assign([],{goal:[x,z,y,car]}); me.stuck=0; draw()}, tap(cx,cy){const p=hit(cx,cy,eye); if(p) roam.go(...p)},
-    turn(dx,dy){const k=66/Math.min(innerWidth,innerHeight)*PI/180*1.5, lion=me.k==='lion'; me.look-=dx*k; tilt=clamp(tilt-dy*k,-1.2,lion?1.2:.5); me.turned=clock; if(lion){path=null; me.yaw=me.look} else if(me.gaze) turnaway(); draw()},     // 滑鼠往哪邊就往哪邊看
-    zoom(f){if(me.k==='lion') wide=clamp(wide/f**.4,40,84); else if(me.gaze) f>1&&turnaway(); else me.far=clamp(me.far/f,.5,4); draw()},
+    turn(dx,dy){const k=66/Math.min(innerWidth,innerHeight)*PI/180*1.5, first=masked(); me.look-=dx*k; tilt=clamp(tilt-dy*k,-1.2,first?1.2:.5); me.turned=clock; if(first){path=null; me.yaw=me.look} else if(me.gaze) turnaway(); draw()},     // 滑鼠往哪邊就往哪邊看
+    zoom(f){if(masked()) wide=clamp(wide/f**.4,40,84); else if(me.gaze) f>1&&turnaway(); else me.far=clamp(me.far/f,.5,4); draw()},
+    flip(){if(me?.k!=='lion') return false; third=!third; from=me.gaze=null; tilt=clamp(tilt+(third?-.22:.22),-1.2,third?.5:1.2); if(third) Object.assign(me,{y:me.p.y,up:me.eyeY,D:undefined,near:0,hid:0}); else me.yaw=me.look; draw(); return true},     // 面具裡和背後兩種視角互換，鏡頭從頭的位置往後退
     pick(cx,cy,r){let best=null; for(const q of pets){if(q===me||!(q.a.visible||q.horse.visible)) continue; const h=TALL[q.k]*size(q), z=me?innerHeight/2/Math.tan(eye.fov*RAD)/eye.position.distanceTo(q.p):cam.zoom; tmp.copy(q.p).setY(q.p.y+h*.5).project(me?eye:cam); if(tmp.z>1) continue; const d=Math.hypot((tmp.x+1)/2*innerWidth-cx,(1-tmp.y)/2*innerHeight-cy); if(d<Math.max(r,h*.8*z)&&d<(best?.d??1e9)) best={q,d}} return best?.q??null},
-    get pos(){return {k:me.k,x:me.p.x,z:me.p.z,y:me.p.y,yaw:me.yaw,look:me.look}}, survey:()=>survey(me.p.x,me.p.z,1e4), stand:(x,z,y,up,down)=>stand(x<gate(z)?BODY.horse:BODY[me.k],x,z,y,up,down), route:(x,z,y)=>route(now(),me.p,x,z,y), hit, jump(){leap=.15; draw()}, get me(){return me}, get path(){return path}};
+    get pos(){return {k:me.k,third,x:me.p.x,z:me.p.z,y:me.p.y,yaw:me.yaw,look:me.look}}, survey:()=>survey(me.p.x,me.p.z,1e4), stand:(x,z,y,up,down)=>stand(x<gate(z)?BODY.horse:BODY[me.k],x,z,y,up,down), route:(x,z,y)=>route(now(),me.p,x,z,y), hit, jump(){leap=.15; draw()}, get me(){return me}, get path(){return path}};
   const KEY=/^(Arrow(Up|Down|Left|Right)|Key[WASD]|Shift(Left|Right)|Space)$/;
   addEventListener('keydown',e=>{if(!me||!KEY.test(e.code)||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input')||e.code==='Space'&&e.target.closest?.('button,a')||document.querySelector('dialog[open]')) return; if(!/Shift/.test(e.code)) e.preventDefault(); if(e.code==='Space'){if(!e.repeat) roam.jump(); return} keys.add(e.code); draw()});
   addEventListener('keyup',e=>keys.delete(e.code)); addEventListener('blur',()=>keys.clear());
