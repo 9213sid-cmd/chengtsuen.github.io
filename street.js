@@ -885,7 +885,9 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
       for(const [X,Y] of [[545,480],[552,474],[640,500],[634,492],[560,566],[612,570],[619,566]]) person(k,...p(X,Y),1,.2)}
     if(set===corner&&id==='bench'){xtree(k,15.3,14.4,4.4,.6); hut(k,-1.8,14.7,-PI/2,'#b3262b',['#cf7d3a','#e9e2d2','#8a5a3c']); hut(k,5.8,14.7,-PI/2,'#3f6b4c',['#b3262b','#e2b04a','#4f7f86']); hut(k,12.4,14.8,-PI/2,'#d2a13f',['#e9e2d2','#b3262b','#6d8a58'])}
   }};
+  const calm=fn=>{const n=SMOKE.length; fn(); SMOKE.length=n};         // 巷弄不在 life.js 的方塊清單裡，煙畫不出來就不登記
   const make=(set,id,n)=>{seed=n; const k=new Kit(), skip=id==='cube'; if(skip) k.dry=true; set[id](k); if(!skip) FESTIVAL[FEST]?.(k,set,id); const m=k.mesh(mat); return m};
   return {FEST,TRAD,FIRE:FEST==='cny'?FIRE:FEST==='mazu'?FIRE.slice(0,1):[],STAGE,BELL,RITE,SMOKE,CAST,PETAL,plaza,STROLL:[[598,450],[627,478],[652,520],[667,560],[640,574],[590,571],[528,569],[519,551],[541,503],[561,464],[578,451]].map(q=>plaza(...q)),hang:[plaza(589,503)[0],6.45,plaza(589,503)[1]],BEND,block:id=>make(block,id,101),corner:(id,turn,a)=>{const m=make(corner,id,202); m.position.set(a*W-H,0,-turn*H); return m},actor,
-    kit:{Kit,G,C,LEAF,tree,bush,rock,blob,person,lamp,bench,stall,crate,barrel,tri,R,pick,make:(fn,n)=>{const a=seed, b=seed2; seed=n; const k=new Kit(); fn(k); seed=a; seed2=b; return k.mesh(mat)}}};   // coast.js 畫海岸用；亂數借用後還原，街上的東西才不會變
+    kit:{Kit,G,C,LEAF,tree,bush,rock,blob,person,lamp,bench,stall,crate,barrel,tri,R,pick,scooter,pots,vine,post,ebox,roof,stool,seats,redlamp,
+      fx:{dress:k=>FESTIVAL[FEST]?.(k,null,'lane'),wrap,bloom,string,scraps,altar,books,reader,offer,who,xtree,grill:(k,x,z,n)=>calm(()=>grill(k,null,'lane',x,z,n)),burner:(k,x,z)=>calm(()=>burner(k,null,'lane',x,z)),wrapt:(k,x,z,r)=>{const n=CAST.length; calm(()=>k.at(0,-.13,0,0,1,()=>wrapt(k,null,'lane',((x+8.5)/3.5+H)/.0303+204.5,((z+22.5)/3.5+16.05)/.0303+166,r))); CAST.length=n}},make:(fn,n)=>{const a=seed, b=seed2; seed=n; const k=new Kit(); fn(k); seed=a; seed2=b; return k.mesh(mat)}}};   // coast.js 畫海岸用；亂數借用後還原，街上的東西才不會變
 };

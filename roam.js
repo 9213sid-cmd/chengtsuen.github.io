@@ -3,7 +3,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
   const V=THREE.Vector3, PI=Math.PI, {clamp,lerp:mix,smoothstep:ease}=THREE.MathUtils, L0=layout(0), calm=matchMedia('(prefers-reduced-motion: reduce)'), G=9.8;
 
   // ---- 地形：30 公分一格，每格用 96 個位元記 -3.2 到 6.4 公尺哪些高度有東西（擋不擋路用這個）；朝上的三角形另外記著，腳要踩在準確的高度 ----
-  const CELL=.3, LOW=-3.2, X0=coast.ox-106, Z0=coast.oz-70, NX=Math.ceil(454/CELL), NZ=Math.ceil(430/CELL), TILE=2; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
+  const CELL=.3, LOW=-3.2, X0=coast.ox-166, Z0=coast.oz-70, NX=Math.ceil(514/CELL), NZ=Math.ceil(430/CELL), TILE=2; let bits=null, tri=new Float32Array(9<<15), tris=0; const floors=new Map();
   const mark=(x,y,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0, l=Math.round((y-LOW)*10); if(l>=0&&l<96&&i>=0&&j>=0&&i<NX&&j<NZ) bits[(j*NX+i)*3+(l>>5)]|=1<<(l&31)};
   function* scan(g){                                           // 三角形順著最長邊一排排取點；一次只做一點，畫面才不會卡
     const p=[0,1,2].map(()=>new V()), list=[]; g.updateMatrixWorld(true); g.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.userData.wade&&!o.material.isShaderMaterial) list.push(o)});
@@ -35,28 +35,29 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
   // 牆面每 20 公分才取一排點，所以至少要連看兩格高，矮的動物才不會穿牆
   const clear=(x,z,y,step,tall)=>{for(const d of decks){const h=inside(d,x,z); if(h!==null&&h>y+step) return false} const n=cell(x,z); if(n<0) return false; const c=Math.round((y-LOW)*10), lo=c+Math.ceil(step*10)+1; for(let k=lo;k<=Math.max(lo+1,c+Math.floor(tall*10));k++) if(has(n,k)) return false; return true};
   const RIM=[[1,0],[-1,0],[0,1],[0,-1]], free=(b,x,z,y,step)=>clear(x,z,y,step,b.tall)&&(!b.r||RIM.every(([u,v])=>clear(x+u*b.r,z+v*b.r,y,step,b.tall)));
-  function stand(b,x,z,y,up=b.step,down=b.drop){if(b.dry&&coast.wade(x,z)) return null; const hop=x>HOP[0]&&x<HOP[1]&&z>HOP[2]&&z<HOP[3]; if(hop) up=Math.max(up,1.1); const g=top(x,z,y,up,down,b.tall); if(x>HOP[0]-.5&&x<HOP[1]+.6&&z>coast.oz+150.6&&z<HOP[3]+9&&g<(z<HOP[3]-.25?(z-coast.oz-150.8)*.2:2.9)||g<1.5&&x>coast.ox+147&&x<coast.ox+231&&z>coast.oz+165&&z<coast.oz+236.9) return null; return g===null||!hop&&b.r&&!RIM.every(([u,v])=>clear(x+u*b.r,z+v*b.r,g,b.step,b.tall))?null:g}
-  const walk=(b,x0,z0,h,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.25); for(let i=1;i<=n;i++){h=stand(b,x0+(x1-x0)*i/n,z0+(z1-z0)*i/n,h,b.step,b.step+.1); if(h===null) return null} return h};
+  function stand(b,x,z,y,up=b.step,down=b.drop){if(b.dry&&coast.wade(x,z)) return null; const hop=x>HOP[0]&&x<HOP[1]&&z>HOP[2]&&z<HOP[3]; if(hop) up=Math.max(up,1.1); const g=top(x,z,y,up,down,b.tall); if(x>HOP[0]-.5&&x<HOP[1]+.6&&z>coast.oz+150.6&&z<HOP[3]+9&&g<(z<HOP[3]-.25?(z-coast.oz-150.8)*.2:2.9)||g<1.5&&x>coast.ox+147&&x<coast.ox+231&&z>coast.oz+165&&z<coast.oz+236.9) return null; return g===null||!hop&&b.r&&!RIM.every(([u,v])=>clear(x+u*b.r,z+v*b.r,g<y-b.step-.06?y:g,b.step,b.tall))?null:g}   // 往下跳時身體還在台階上方，從原來的高度量
+  const walk=(b,x0,z0,h,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.25); for(let i=1;i<=n;i++){h=stand(b,x0+(x1-x0)*i/n,z0+(z1-z0)*i/n,h,b.step,b.step+.1); if(h===null) return NaN} return h};
 
   // ---- 找路：60 公分一步的 A*，跳上跳下算比較遠；到不了的地方，就走到最近的一點 ----
-  function route(b,p,x,z,y=null,car){
+  function route(b,p,x,z,y=null,car,no=[]){                      // no：跳過、沒跳成的落腳點，同一處兩次就不再走
     const D=.6, key=(i,j,h)=>(i*1024+j)*16+clamp(Math.round((h-LOW)/.7),0,15), seen=new Map(), heap=[], dist=(i,j,h)=>Math.hypot(p.x+i*D-x,p.z+j*D-z,y===null?0:(h-y)*1.5), push=n=>{let i=heap.push(n)-1; while(i){const q=i-1>>1; if(heap[q].f<=n.f) break; heap[i]=heap[q]; i=q} heap[i]=n}, pop=()=>{const t=heap[0], n=heap.pop(); if(heap.length){let i=0; for(;;){let c=2*i+1; if(c>=heap.length) break; if(c+1<heap.length&&heap[c+1].f<heap[c].f) c++; if(heap[c].f>=n.f) break; heap[i]=heap[c]; i=c} heap[i]=n} return t};
     let best={i:0,j:0,h:p.y,g:0,f:dist(0,0,p.y),e:dist(0,0,p.y)}; push(best); seen.set(key(512,512,p.y),0);
     for(let k=0;heap.length&&k<9000;k++){const n=pop(); if(n.g>seen.get(key(n.i+512,n.j+512,n.h))) continue; if(n.e<best.e) best=n; if(n.e<D*.8) break;
       for(let a=-1;a<2;a++) for(let c=-1;c<2;c++){if(!a&&!c) continue; const i=n.i+a, j=n.j+c; if(Math.abs(i)>500||Math.abs(j)>500) continue; if(stand(b,p.x+(n.i+i)/2*D,p.z+(n.j+j)/2*D,n.h,a&&c?b.step:b.J,b.drop)===null) continue; const h=stand(b,p.x+i*D,p.z+j*D,n.h,a&&c?b.step:b.J,a&&c?b.step+.1:b.drop); if(h===null||a&&c&&(stand(b,p.x+i*D,p.z+n.j*D,n.h)===null||stand(b,p.x+n.i*D,p.z+j*D,n.h)===null)) continue;
-        const d=h-n.h, g=n.g+Math.hypot(a,c)*D+(d>b.step?1.5+d*2:d<-b.step-.1?.8-d*.5:0), q=key(i+512,j+512,h); if((seen.get(q)??1e9)<=g) continue; seen.set(q,g); const e=dist(i,j,h); push({i,j,h,g,e,f:g+e*1.05,from:n})}}
-    const all=[]; for(let n=best;n;n=n.from) all.unshift([p.x+n.i*D,p.z+n.j*D,n.h]); const out=[]; for(let i=0;i<all.length-1;){let j=Math.min(all.length-1,i+40); while(j>i+1&&walk(b,all[i][0],all[i][1],all[i][2],all[j][0],all[j][1])===null) j--; out.push(all[j]); i=j} return Object.assign(out,{left:best.e,cut:heap.length>0&&best.e>D*.8});   // 拉直；cut：太遠，一次找不完
+        const d=h-n.h; if(d>b.step&&no.filter(q=>Math.hypot(p.x+i*D-q[0],p.z+j*D-q[1])<.5&&Math.abs(h-q[2])<.4).length>1) continue; if(d>b.step&&[0,.5].some(f=>!clear(p.x+(n.i+a*f)*D,p.z+(n.j+c*f)*D,f?h-b.step:n.h,b.step,f?b.tall:d+b.tall))) continue;   // 往上跳時頭上要是空的，不能從雨遮底下穿上去
+        const g=n.g+Math.hypot(a,c)*D+(d>b.step?1.5+d*2:d<-b.step-.1?.8-d*.5:0), q=key(i+512,j+512,h); if((seen.get(q)??1e9)<=g) continue; seen.set(q,g); const e=dist(i,j,h); push({i,j,h,g,e,f:g+e*1.05,from:n})}}
+    const all=[]; for(let n=best;n;n=n.from) all.unshift([p.x+n.i*D,p.z+n.j*D,n.h]); const out=[]; for(let i=0;i<all.length-1;){let j=Math.min(all.length-1,i+40); while(j>i+1&&!(Math.abs(walk(b,all[i][0],all[i][1],all[i][2],all[j][0],all[j][1])-all[j][2])<=b.step+.1)) j--; out.push(all[j]); i=j} return Object.assign(out,{left:best.e,cut:heap.length>0&&best.e>D*.8});   // 拉直；cut：太遠，一次找不完
   }
 
   // ---- 身體：r 半徑、tall 淨高、step 抬腳就過、auto 會自己跳上去、J 按空白鍵跳多高、drop 敢往下跳多少；v／fast 跑和衝刺（公尺/秒）、acc 起步、brake 煞車、turn 原地轉多快、lat 高速過彎的離心力上限、side 側滑多快停 ----
   const BODY={
-    lion:{r:.28,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:3.4,fast:6,acc:9,brake:14,turn:2.5,lat:10,side:16},
-    dog:{r:.22,tall:.7,step:.3,auto:.75,J:.95,drop:1.6,v:5.5,fast:10.5,acc:9,brake:13,turn:3,lat:16,side:7,zoom:95},   // 起步要一下子，跑快時過彎會滑
+    lion:{r:.2,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:3.4,fast:6,acc:9,brake:14,turn:2.5,lat:10,side:16},
+    dog:{r:.18,tall:.7,step:.3,auto:.75,J:.95,drop:1.6,v:5.5,fast:10.5,acc:9,brake:13,turn:3,lat:16,side:7,zoom:95},   // 起步要一下子，跑快時過彎會滑
     cat:{r:.14,tall:.4,step:.22,auto:.85,J:1.75,drop:3,v:4.5,fast:8,acc:18,brake:26,turn:4.8,lat:25,side:18,zoom:155,dry:true},  // 說停就停，跳得最高；怕水，淺池要繞過去
     mouse:{r:0,tall:.3,step:.1,auto:.36,J:.45,drop:1.3,v:1.6,fast:2.9,acc:12,brake:20,turn:7.5,lat:26,side:30,zoom:430,dry:true},  // 一路彈跳
     horse:{r:.35,tall:2.3,step:.45,auto:.8,J:.8,drop:1.4,v:5,fast:10,acc:6,brake:9,turn:1.9,lat:11,side:12,zoom:58}};
   const NAMES={lion:['安平劍獅','Sword Lion'],dog:['台灣黑狗','Formosan Dog'],cat:['橘貓','Ginger Cat'],mouse:['老鼠','Mouse']}, FLAT={dog:'#2c2826',cat:'#d08a45',mouse:'#a09d98'}, TALL={lion:2.2,dog:.7,cat:.34,mouse:.045}, SEEN={lion:56,dog:36,cat:28,mouse:17}, COAT={lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31',mouse:'#a08468'};
-  const HOME=new V(coast.ox+84,.18,coast.oz+114.8), SEAT=1.6, body=window.PETS(THREE), near=life.skin({}), bare=life.skin({},null), far=life.skin({},true), trot=life.skin({WALK:'1.'},true);
+  const HOME=new V(coast.ox+24,.18,coast.oz+114.8), SEAT=1.6, body=window.PETS(THREE), near=life.skin({}), bare=life.skin({},null), far=life.skin({},true), trot=life.skin({WALK:'1.'},true);
   const mesh=(g,m)=>{const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.castShadow=o.receiveShadow=true; o.renderOrder=2; o.matrixAutoUpdate=false; scene.add(o); return o};
   const pets=Object.keys(NAMES).map((k,i)=>{
     const lion=k==='lion', A=lion?null:body.make(k), B=lion?null:body.make(k,true), a=mesh(lion?env.actor.dancer():A.geo,near), b=lion?null:mesh(B.geo,far), g=env.actor.mount(COAT[k]), horse=new THREE.InstancedMesh(g,trot,1); g.setAttribute('phase',horse.phase=new THREE.InstancedBufferAttribute(new Float32Array(1),1)); horse.frustumCulled=false; horse.castShadow=horse.receiveShadow=true; scene.add(horse);
@@ -83,16 +84,17 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
 
   // ---- 操控：左右是轉身，放開就停在新的方向；上是往前，下是煞車、停住後慢慢後退 ----
   const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const ledge=(b,p,q)=>q&&q[2]-p[2]>b.step&&Math.hypot(q[0]-p[0],q[1]-p[1])<.7;   // 下一點要用跳的：先走到定位
   function drive(dt,b,ready){
     const k=(...c)=>c.some(c=>keys.has(c))?1:0, shift=k('ShiftLeft','ShiftRight'); let go=k('ArrowUp','KeyW')-k('ArrowDown','KeyS'), turn=k('ArrowLeft','KeyA')-k('ArrowRight','KeyD'), want=0, spin, brake=go<0||!go?b.brake*(go?1:.75):b.brake;
     if(go||turn) path=null;
     life.guest.hail=path?.to?.[3]; if(life.guest.hail){const d=decks.find(d=>d.ref===path.to[3]); if(me.deck===d||!d) path=null; else if(Math.hypot(d.x-path.to[0],d.z-path.to[1])>.5) path=Object.assign([],{goal:[d.x,d.z,path.to[2],d.ref]})}   // 要跳上去的車會停下來等
     if(path&&ready&&!me.air){
-      if(path.goal){const far=path.left; path=Object.assign(route(b,me.p,...path.goal),{to:path.goal,again:path.again}); if(far!==undefined&&path.left>far-3) path.cut=false}
-      while(path.length&&Math.hypot(path[0][0]-me.p.x,path[0][1]-me.p.z)<(path.length>1?.3+.05*me.v:.18+.02*me.v)&&(path[0][2]-me.p.y<b.step+.1)) path.shift();
-      if(!path.length) path=path.cut?Object.assign([],{goal:path.to,left:path.left,again:path.again}):null;   // 走到找得到的最近處，再接著找
+      if(path.goal){const far=path.left; path=Object.assign(route(b,me.p,...path.goal,path.no),{to:path.goal,again:path.again,no:path.no}); if(far!==undefined&&path.left>far-3) path.cut=false}
+      while(path.length&&Math.hypot(path[0][0]-me.p.x,path[0][1]-me.p.z)<(path.length>1&&!ledge(b,...path)?.3+.05*me.v:.18+.02*me.v)&&(path[0][2]-me.p.y<b.step+.1)) path.shift();
+      if(!path.length) path=path.cut?Object.assign([],{goal:path.to,left:path.left,again:path.again,no:path.no}):null;   // 走到找得到的最近處，再接著找
     }
-    if(path&&path.length){const [x,z]=path[0], d=Math.hypot(x-me.p.x,z-me.p.z), e=wrap(Math.atan2(-(z-me.p.z),x-me.p.x)-me.yaw), all=path.reduce((n,p,i)=>n+Math.hypot(p[0]-(path[i-1]?.[0]??me.p.x),p[1]-(path[i-1]?.[1]??me.p.z)),0), next=path[1], bend=next?Math.abs(wrap(Math.atan2(-(next[1]-z),next[0]-x)-Math.atan2(-(z-me.p.z),x-me.p.x))):0;
+    if(path&&path.length){const [x,z]=path[0], d=Math.hypot(x-me.p.x,z-me.p.z), e=wrap(Math.atan2(-(z-me.p.z),x-me.p.x)-me.yaw), all=path.reduce((n,p,i)=>n+Math.hypot(p[0]-(path[i-1]?.[0]??me.p.x),p[1]-(path[i-1]?.[1]??me.p.z)),0), next=ledge(b,...path)?null:path[1], bend=next?Math.abs(wrap(Math.atan2(-(next[1]-z),next[0]-x)-Math.atan2(-(z-me.p.z),x-me.p.x))):0;
       spin=clamp(e*8,-b.turn*1.3,b.turn*1.3); const max=shift||all>30?b.fast:b.v; const aim=clamp(1.35-Math.abs(e)*1.1,0,1); want=next?Math.min(max*aim,max*Math.max(.3,1-bend*.55)+d*2.4):Math.min(max,Math.sqrt(b.brake*.9*d)+.12)*aim}   // 快到時沒對準就再慢一點，才不會繞著終點打轉
     else{const fast=Math.max(.01,Math.abs(me.v)); spin=turn*Math.min(b.turn,b.lat/fast); want=go>0?shift?b.fast:b.v:go<0?-Math.min(1.1,b.v*.3):0}
     if(!ready) want=0; if(me.air) spin*=.45;
@@ -101,6 +103,8 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
     return Math.abs(want)+Math.abs(turn)>0;
   }
   const jump=h=>{me.vy=Math.sqrt(2*G*h); me.air=true; me.from=me.p.y; me.deck=null};
+  const miss=(...q)=>{const no=[...path.no??[],...q]; path=path.to&&no.length<14?Object.assign([],{goal:path.to,no}):null};   // 沒跳成：記下來，重新找路
+  const stuck=()=>{const p=me.p, o=path.at; if(o&&Math.hypot(o[0]-p.x,o[1]-p.z)<.4&&Math.abs(o[2]-p.y)<.2) o[3]++; else path.at=[p.x,p.z,p.y,1]; if(path.at[3]<3) return false; miss(path[0],path[0]); return true};   // 在同一個地方跳到第三次
   function move(dt,b){
     const c=Math.cos(me.yaw), s=Math.sin(me.yaw), ux=c*me.v+s*me.s, uz=-s*me.v+c*me.s, sp=Math.hypot(ux,uz), n=Math.max(1,Math.ceil(sp*dt/.12)); let moved=0;
     if(me.air){
@@ -110,10 +114,13 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
       const land=[me.p.x,me.p.z,me.p.y,.12,Math.max(.12,me.p.y-y+.12),0], g=top(...land)??top(...land,[]); if(me.vy<=0&&g!==null&&y<=g+.01){me.p.y=g; me.air=false; me.vy=0; me.deck=decks.find(d=>inside(d,me.p.x,me.p.z)!==null)??null; if(me.deck) board()} else me.p.y=Math.max(y,LOW+.2);   // 落下時剛好有車開過頭上，就落在車底的路面，不能掉下去
       return moved;
     }
-    if(sp>.02) for(let i=0;i<n;i++){let ok=false; for(const [q,w] of [[1,1],[1,0],[0,1]]){const x=me.p.x+ux*dt/n*q, z=me.p.z+uz*dt/n*w, h=stand(b,x,z,me.p.y); if(h===null||q+w<2&&Math.hypot(ux*q,uz*w)<sp*.2) continue; if(h<me.p.y-b.step-.06){me.from=me.p.y; me.air=true; me.vy=0} else me.h=h; moved+=Math.hypot(x-me.p.x,z-me.p.z); me.p.x=x; me.p.z=z; ok=true; break} if(!ok||me.air) break}
+    if(sp>.02) for(let i=0,e=stand(b,me.p.x,me.p.z,me.p.y)===null?{...b,r:0}:b;i<n;i++){let ok=false; for(const [q,w] of [[1,1],[1,0],[0,1]]){const x=me.p.x+ux*dt/n*q, z=me.p.z+uz*dt/n*w, h=stand(e,x,z,me.p.y); if(h===null||q+w<2&&Math.hypot(ux*q,uz*w)<sp*.2) continue; if(h<me.p.y-b.step-.06){me.from=me.p.y; me.air=true; me.vy=0} else me.h=h; moved+=Math.hypot(x-me.p.x,z-me.p.z); me.p.x=x; me.p.z=z; ok=true; break}
+      if(!ok) for(const q of [.05,-.05]){const x=me.p.x+ux*dt/n-uz/sp*q, z=me.p.z+uz*dt/n+ux/sp*q, h=stand(e,x,z,me.p.y); if(h===null||h<me.p.y-b.step-.06) continue; me.h=h; moved+=sp*dt/n; me.p.x=x; me.p.z=z; ok=true; break}   // 只擦到牆角：往旁邊讓一點就過得去
+      if(!ok||me.air) break}   // e：剛落在牆腳邊、身體貼著牆時，先讓牠走得出來
+    if(!me.air&&path?.length){const q=path[0], [x,z,h]=q; if(h>me.p.y+b.step&&Math.hypot(x-me.p.x,z-me.p.z)<.95&&!(Math.abs(walk(b,me.p.x,me.p.z,me.p.y,x,z)-h)<=b.step)){if(h>me.p.y+b.J+.1) miss(q); else if(!stuck()) jump(Math.max(h,...[.25,.5,.75].map(f=>stand(b,me.p.x+(x-me.p.x)*f,me.p.z+(z-me.p.z)*f,me.p.y,b.J)??h))-me.p.y+.12)}}   // 要去的地方在頭上（跳台、窗臺、屋頂）：直接跳上去；沒跳成掉下來就重新找路
     if(!me.air&&sp>.25){                                          // 前面擋住、但跳得上去：先起跳
       const reach=clamp(sp*.26,.24,1.3)+b.r, up=path?b.J:b.auto; let edge=0; for(let d=.15;d<=reach;d+=.15){const x=me.p.x+ux/sp*d, z=me.p.z+uz/sp*d; if(stand(b,x,z,me.p.y)!==null) continue; edge||=d; const g=stand(b,x,z,me.p.y,up+.05); if(g===null&&d-edge<b.r+.1) continue;   // 身體有寬度，先碰到的是側面
-        if(g!==null&&g>me.p.y){jump(g-me.p.y+(b.r?.12:.05)); me.v=Math.max(me.v,Math.min(b.v*.6,2)); if(path) while(path.length>1&&path[0][2]<me.p.y+b.step) path.shift()} break}}
+        if(g!==null&&g>me.p.y){if(path&&stuck()) break; jump(g-me.p.y+(b.r?.12:.05)); me.v=Math.max(me.v,Math.min(b.v*.6,2)); if(path) while(path.length>1&&path[0][2]<me.p.y+b.step) path.shift()} break}}
     if(!me.air){const g=stand(b,me.p.x,me.p.z,me.p.y,b.step+.05,b.step+.15); if(g!==null) me.h=g; me.p.y+=(me.h-me.p.y)*(1-Math.exp(-dt*24)); const d=decks.find(d=>inside(d,me.p.x,me.p.z)!==null); if(d!==me.deck){me.deck=d??null; if(d) board()} else if(d) board()}
     return moved;
   }

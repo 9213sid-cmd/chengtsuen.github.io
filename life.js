@@ -306,6 +306,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     deal(along(9,0),4).forEach((l,i)=>mate(crew(env.actor.car(['#f1efe9','#d6a93f','#4f7f86','#a34a3e'][i]),free,port,l,{kind:'car',deck:[[-1.3,1,.76,1.54],[1,2.1,.86,.94],[-2.1,-1.3,.86,.94]],v:7.6,dir:1,axle:1.35,half:2.3,show:there}),beam,lit,night));
     deal(along(6,.5),2).forEach((l,i)=>{const c=crew(i?env.actor.bike():env.actor.moto(),free,port,l,{kind:'car',v:4.8,dir:1,axle:.55,half:1.7,show:there}); if(!i){const b=beam.clone(); b.scale(.55,1,.45); b.translate(-.4,0,0); mate(c,b,lit,night)}});
     for(const [q,P] of life.turn.quay.entries()){const path=loop(P,-1); deal(spread(path.len,26,9),3).forEach((l,i)=>crew(env.actor.walker(...OUT[i*2+q]),skin({WALK:'6.6'},null),path,l.map(a=>({...a,bank:0})),{kind:'walk',v:1.2,dir:1,axle:.3,phase:true,show:there}))}
+    {const path=loop(life.turn.lanes,-1); deal(spread(path.len,14,3.4),6).forEach((l,i)=>crew(env.actor.walker(...OUT[i]),skin({WALK:'6.2'},null),path,l.map(a=>({...a,bank:0})),{kind:'walk',v:1.05,dir:1,axle:.3,phase:true,show:there}))}   // 巷弄裡逛街的人
   }
 
   // ---- 光暈與雨 ----
@@ -394,10 +395,11 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   const orb={sun:disc([34,7],13,`uniform vec3 uC; void main(){float r=length(v), d=smoothstep(1.,1.-fwidth(r)*1.6,r), y=v.y-uClip, up=smoothstep(-.03,.05,y); vec3 k=mix(vec3(1.,.95,.8),mix(vec3(1.,.8,.5),vec3(1.,.47,.24),smoothstep(.9,-1.,v.y)),uLow);
         float g=pow(max(0.,1.-max(0.,r-1.)/5.),3.)*.36, band=exp(-max(y,0.)/1.7)*exp(-v.x*v.x/260.)*.4*uLow; gl_FragColor=vec4((k*d+uC*(g+band)*(1.-d))*uO,d*uO)*up;}`,{uC:{value:C()}}),moon:moonOf(10),s:{alt:0,up:0,sun:false},m:{f:0,up:0}};
   const PHASE=clamp((((Date.now()/864e5-10962.76)/29.530588)%1+1)%1,.05,.95)*2*PI, LUNE=(1-Math.cos(PHASE))/2; orb.moon.material.uniforms.uLit.value.set(Math.sin(PHASE)*.94,Math.sin(PHASE)*.34,-Math.cos(PHASE)); if(env.FEST==='moon') orb.moon.material.uniforms.uLit.value.set(0,0,1);   // 當天真正的月相（2000/1/6 是新月）。shortcut: 每晚都升起來，不照月相算月出月落；要天文準確時再改
-  let seen='', horizon=0, mid=0, wide=1;
+  let isle=null;   // 島的外接圓 [x,z,半徑]：海平線切著這個圓，轉的時候才不會跟島忽近忽遠
+  const skyline=(bx,bz,t)=>isle?isle[0]*bx+isle[1]*bz+isle[2]+110*clamp(t,0,9)**5:0;   // 海平線在鏡頭前方多遠；越往下俯視退得越遠，最後整個畫面都是海
   function heaven(cam,eye){                                    // 依鏡頭把日月擺好，順便告訴海面：海平線在哪、倒影往哪邊
     cam.updateMatrixWorld(); const e=cam.matrixWorld.elements, l=Math.hypot(e[8],e[10])||1, bx=-e[8]/l, bz=-e[10]/l, rx=-bz, rz=bx, {s,m}=orb, on=eye?1:life.rise, D=1200;
-    const key=bx.toFixed(3)+bz.toFixed(3); if(!eye&&key!==seen&&life.rim){seen=key; let lo=1e9, hi=-1e9; horizon=-1e9; for(const [x,z] of life.rim){horizon=Math.max(horizon,x*bx+z*bz+15); const q=x*rx+z*rz; lo=Math.min(lo,q); hi=Math.max(hi,q)} mid=(lo+hi)/2; wide=(hi-lo)/2}
+    const [cx,cz,wide]=isle??[0,0,1], mid=cx*rx+cz*rz, horizon=skyline(bx,bz,e[9]/l);
     const put=(o,R,x,y,deg,size)=>{const u=o.material.uniforms; u.uFar.value=eye?1:0; if(eye){const a=Math.atan2(SUN.z,SUN.x), q=THREE.MathUtils.degToRad(deg); u.uA.value.set(Math.cos(a)*Math.cos(q),Math.sin(q),Math.sin(a)*Math.cos(q)).multiplyScalar(D).add(eye.position); u.uAt.value.set(0,0); u.uR.value=D*Math.tan(THREE.MathUtils.degToRad(size)); u.uClip.value=-deg/size} else{u.uA.value.set(rx*x+bx*horizon,-2.6,rz*x+bz*horizon); u.uAt.value.set(0,y); u.uR.value=R; u.uClip.value=-y/R}
       o.visible=u.uO.value>.01; if(eye) U.uGl.value.set(eye.position.x,eye.position.z,Math.cos(Math.atan2(SUN.z,SUN.x)),Math.sin(Math.atan2(SUN.z,SUN.x))); else U.uGl.value.set(u.uA.value.x,u.uA.value.z,-bx,-bz); return ease(y,-1.2*R,-.2*R)*u.uO.value};
     U.uGlC.value.setScalar(0); if(eye) U.uGlW.value.set(1.5,.06,320); else U.uGlW.value.set(11,.2,75); orb.sun.visible=orb.moon.visible=false;
@@ -456,6 +458,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     set(o){Object.assign(life,o); sky(0,o.snap)},
     step(dt){if(life.live){U.uTime.value+=dt; const h=life.hour; life.hour=(h+dt*(EVE&&(h>23.15||h<1.65)?SLOW:h>6&&h<18.8?.105:h>18.8&&h<23?.07:.16))%24; walk(dt)} sky(dt); party?.(life.live?dt:0)},   // 一天約 4 分鐘：白天 2 分鐘、入夜 1 分鐘，深夜快轉
     refresh:()=>walk(0), settled:()=>{const w=WEATHER[life.weather]; return Object.keys(now).every(k=>Math.abs(now[k]-(w[k]??0))<.01)},
+    shore(rim){const m=[0,1].map(i=>{const v=rim.map(p=>p[i]); return (Math.min(...v)+Math.max(...v))/2}); isle=[...m,Math.max(...rim.map(p=>Math.hypot(p[0]-m[0],p[1]-m[1])))]}, skyline,
     frame(zoom,target,r,dpr,eye,cam){heaven(cam,eye); view.value=zoom*dpr; life.wings=eye?1:clamp(13/zoom,1.2,3.2);   // 鳥太小，拉遠時放大才看得到
       rainM.uniforms.uC.value.copy(target).setY(0); rainM.uniforms.uB.value=r; if(flakes) flakes.material.uniforms.uPx.value=dpr}
   };
