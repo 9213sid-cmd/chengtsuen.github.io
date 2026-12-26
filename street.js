@@ -523,15 +523,11 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   // 會動的東西，都朝 +x、原點在地面；walker 的 swing 是手腳擺動的方向和關節高度
   const geo=fn=>{const k=new Kit(); fn(k); return k.mesh(mat).geometry};
   const join=(...L)=>{const g=new THREE.BufferGeometry(); for(const n in L[0].attributes){const p=L[0].attributes[n], r=new p.array.constructor(L.reduce((a,q)=>a+q.attributes[n].array.length,0)); let o=0; for(const q of L){r.set(q.attributes[n].array,o); o+=q.attributes[n].array.length} g.setAttribute(n,new THREE.BufferAttribute(r,p.itemSize,p.normalized))} return g};
-  // 四隻動物的頭，朝 +x、原點在頭的中心：安平劍獅（咬劍由左而右是祈福，額頭寫王）、台灣黑狗、橘貓、老鼠
-  const PET={lion:['#2f7f78','#f0d9a0'],dog:['#2c2826','#4a4340'],cat:['#d08a45','#f3e6d2'],mouse:['#a09d98','#e9dcd4']};
-  const muzzle=(k,kind)=>{const [c,c2]=PET[kind]; k.put(G.ico,0,0,0,.29,.26,.29,c); for(const q of [-1,1]) k.put(G.ico,kind==='mouse'?.23:.25,.06,q*.13,.045,.055,.045,kind==='dog'?'#d8a548':'#1d1a18');
-    if(kind==='cat'){k.put(G.ico,.22,-.07,0,.11,.09,.15,c2); k.put(G.ico,.325,-.04,0,.03,.03,.04,'#b5645a'); for(const q of [-1,1]) k.put(G.tip,-.04,.3,q*.17,.18,.26,.15,c); for(const q of [-.1,0,.1]) k.box(0,.235,q,.24,.02,.035,'#a8642b')}
-    if(kind==='dog'){k.put(G.ico,.26,-.08,0,.2,.1,.12,c2); for(const q of [-1,1]) k.put(G.ico,.29,.06,q*.138,.016,.03,.024,'#171412'); k.put(G.ico,.45,-.05,0,.035,.035,.045,'#171412'); for(const q of [-1,1]) k.put(G.tip,-.07,.31,q*.18,.16,.32,.11,c)}
-    if(kind==='mouse'){k.put(G.tip,.3,-.05,0,.26,.34,.24,c,{rz:-PI/2}); k.put(G.ico,.47,-.05,0,.035,.035,.04,'#b5645a'); for(const q of [-1,1]){k.put(G.ico,-.07,.27,q*.25,.05,.2,.2,c); k.put(G.ico,-.03,.27,q*.25,.03,.14,.14,'#d9a9a0')}}
-    if(kind==='lion'){for(let i=0;i<12;i++){const a=i/12*PI*2; k.put(G.ico,-.13,Math.cos(a)*.3,Math.sin(a)*.32,.11,.11,.11,i%2?'#c4242a':GOLD); if(i%2) k.put(G.ico,-.24,Math.cos(a)*.27,Math.sin(a)*.29,.12,.12,.12,'#a51f25')}
+  // 安平劍獅的面具，朝 +x、原點在頭的中心：咬劍由左而右是祈福，額頭寫王
+  const swordlion=k=>{const c2='#f0d9a0'; k.put(G.ico,0,0,0,.29,.26,.29,'#2f7f78'); for(const q of [-1,1]) k.put(G.ico,.25,.06,q*.13,.045,.055,.045,'#1d1a18');
+    for(let i=0;i<12;i++){const a=i/12*PI*2; k.put(G.ico,-.13,Math.cos(a)*.3,Math.sin(a)*.32,.11,.11,.11,i%2?'#c4242a':GOLD); if(i%2) k.put(G.ico,-.24,Math.cos(a)*.27,Math.sin(a)*.29,.12,.12,.12,'#a51f25')}
       k.put(G.ico,.25,-.07,0,.12,.09,.18,c2); k.put(G.ico,.36,-.02,0,.04,.035,.06,'#171412'); for(const q of [-1,1]) k.put(G.ico,.24,.13,q*.14,.05,.03,.09,GOLD); for(const y of [.17,.21,.25]) k.box(.225-(y-.17)*.9,y-.008,0,.03,.016,.09,GOLD); k.put(G.box,.19,.215,0,.03,.09,.016,GOLD,{rz:.75});
-      k.box(.33,-.165,-.08,.03,.05,.8,'#d5dadc'); k.put(G.tip,.33,-.14,-.53,.05,.12,.03,'#d5dadc',{rx:-PI/2}); k.box(.33,-.2,.34,.06,.12,.05,GOLD); k.box(.33,-.17,.45,.045,.06,.18,'#80604a')}};
+      k.box(.33,-.165,-.08,.03,.05,.8,'#d5dadc'); k.put(G.tip,.33,-.14,-.53,.05,.12,.03,'#d5dadc',{rx:-PI/2}); k.box(.33,-.2,.34,.06,.12,.05,GOLD); k.box(.33,-.17,.45,.045,.06,.18,'#80604a')};
   const actor={car:c=>geo(k=>car(k,0,0,0,1,c,true)), bus:c=>geo(k=>{bus(k,0,0,0,c); if(FEST==='xmas'){for(const q of [-1,1]) k.at(0,-KERB,0,q*PI/2,1,()=>wreath(k,0,1.02,5.56,.36)); for(let i=0;i<22;i++) for(const q of [-1,1]) bulb(k,-5.3+i*.505,2.62-KERB-.07*(i%2),q*1.26,i,.06)}}), moto:()=>geo(k=>{moto(k,0,0,0); k.box(.62,.5,0,.05,.12,.16,'#fff3d9',{glow:1}); k.box(-.72,.4,0,.05,.1,.2,'#d8261c',{glow:1})}), bike:c=>geo(k=>k.at(0,-KERB,0,0,1,()=>bike(k,0,0,0,c,true))),
     walker(top,leg,hair,run,fest){const k=new Kit(), sw=[], add=(s,y,fn)=>{fn(); while(sw.length<k.p.length/3*2) sw.push(s,y)};
       add(0,0,()=>{k.box(0,.78,0,.2,.6,.36,top); k.put(G.ico,.01,1.56,0,.12,.15,.12,'#d9b092'); k.put(G.ico,-.03,1.62,0,.13,.13,.135,hair);
@@ -597,16 +593,13 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
       const k=new Kit(), sw=[], hx=[], fill=(s,y,x)=>{while(hx.length<k.p.length/3){sw.push(s,y); hx.push(x)}}; fn(k,(s,y,draw,x=0)=>{fill(0,0,0); draw(); fill(s,y-(n==='rider'||n==='wagon'?KERB:0),x)},...a); fill(0,0,0);
       const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); g.setAttribute('hinge',new THREE.Float32BufferAttribute(hx,1)); return g}])),
     // 帶路的動物：pet 用四隻腳跑、背著圖筒；knight 是過了結界的樣子，披斗篷騎馬
-    pet:kind=>rig((k,add)=>k.at(0,KERB,0,0,1,()=>{const [c,c2]=PET[kind], limb=(s,y,fn,x)=>add(s,y+KERB,fn,x), lion=kind==='lion', mouse=kind==='mouse', w=mouse?1.12:kind==='dog'?.9:1;
-      k.put(G.ico,-.04,.64,0,.47,.25*w,.23*w,c); k.put(G.ico,.24,.68,0,.26,.27*w,.23*w,c); k.put(G.ico,-.3,.65,0,.25,.25*w,.23*w,c); if(kind!=='dog') k.put(G.ico,.04,.55*(2-w),0,.42,.17*w,.17*w,c2);
-      for(const x of [.27,-.31]) for(const q of [-1,1]) limb(x*q>0?1:-1,.56,()=>{k.box(x,.05,q*.13,.13,.52,.12,c); k.box(x+.04,0,q*.13,.2,.09,.14,lion?GOLD:kind==='dog'?c:c2)},x);
-      k.beam([.36,.76,0],[.52,.98,0],.24,c); k.at(.56,1.05,0,0,1,()=>muzzle(k,kind)); if(kind==='dog') k.put(G.cyl,.43,.86,0,.33,.06,.33,'#c4242a',{rz:-.65});
-      const T={lion:[[-.45,.76],[-.66,.98],[-.7,1.24],[-.56,1.42]],dog:[[-.46,.76],[-.68,.98],[-.66,1.2],[-.5,1.28]],cat:[[-.46,.76],[-.72,.92],[-.8,1.18],[-.72,1.44]],mouse:[[-.48,.6],[-.78,.52],[-1.06,.62],[-1.26,.84]]}[kind];
-      limb(.3,.76,()=>{for(let i=0;i<3;i++) k.beam([...T[i],0],[...T[i+1],i*.03],(mouse?.05:.11)-i*(mouse?.008:.015),lion?[c,'#c4242a',GOLD][i]:mouse?'#d9a9a0':c); if(lion) for(const [x,y,l] of [[-.6,1.5,.3],[-.74,1.36,.26],[-.5,1.36,.22]]) k.put(G.tip,x,y,.06,.18,l,.16,l>.28?'#c4242a':GOLD,{rz:.3})},-.45);
-      k.put(G.cyl,-.04,.64,0,.55*w,.07,.52*w,'#8a5a3c',{rz:PI/2}); k.put(G.cyl,-.08,.96+.25*(w-1),0,.17,.66,.17,'#2f3436',{rz:PI/2-.1}); for(const q of [-1,1]) k.put(G.cyl,-.08+q*.34,.96+.25*(w-1)+q*.034,0,.185,.07,.185,'#ece7dc',{rz:PI/2-.1})})),
-    knight:kind=>rig((k,add)=>k.at(0,KERB,0,0,1,()=>{const [c,c2]=PET[kind]; horse(k,{lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31',mouse:'#a08468'}[kind],(s,y,fn,x)=>add(s,y+KERB,fn,x)); k.box(-.04,1.5,0,.5,.1,.46,BOOT);
-      k.put(G.ico,-.04,1.84,0,.23,.36,.24,c); k.put(G.ico,.06,1.8,0,.17,.27,.18,c2); k.at(.1,2.34,0,0,1,()=>muzzle(k,kind)); k.put(G.cone,-.36,1.8,0,.36,.95,.68,CLOAK,{rz:-.7}); k.put(G.cyl,.02,2.1,0,.42,.13,.46,CLOAK);
-      for(const q of [-1,1]){k.beam([0,1.6,q*.2],[.24,1.2,q*.34],.14,c); k.beam([.02,2,q*.2],[.4,1.76,q*.12],.1,c)} k.beam([.4,1.75,0],[1.3,1.8,0],.03,BOOT)})),
+    // 舞劍獅的人：弓步，雙手把真實大小的獅頭舉在臉前，布幔從獅頭披到腰後；另一個是孤城裡大家騎的馬
+    dancer:()=>geo(k=>{const B='#2f7f78', R='#c4242a', L='#ece7dc'; for(const [q,x] of [[1,.3],[-1,-.3]]){k.beam([.02,.9,q*.1],[x*.72+.05,.5,q*.17],.2,R); k.beam([x*.72+.05,.52,q*.17],[x,.1,q*.18],.14,L); for(const y of [.2,.32,.44]) k.put(G.cyl,x+(y-.1)*(q>0?-.1:.24),y,q*.18,.17,.03,.17,R); k.box(x+.05,0,q*.18,.28,.1,.12,'#1c1c20')}
+      k.beam([0,.84,0],[.13,1.42,0],.3,'#26262a'); k.put(G.cyl,.02,.92,0,.4,.1,.42,GOLD,{rz:-.22}); k.beam([-.1,.9,.12],[-.2,.5,.2],.07,GOLD); k.put(G.ico,.2,1.56,0,.12,.15,.12,'#d9b092');
+      for(const q of [-1,1]){k.beam([.13,1.36,q*.17],[.24,1.16,q*.36],.11,'#26262a'); k.beam([.24,1.16,q*.36],[.45,1.42,q*.38],.095,'#d9b092'); k.put(G.ico,.46,1.44,q*.38,.055,.055,.055,'#d9b092')}
+      const S=[[.3,1.62,.36,.36],[.02,1.66,.37,.4],[-.24,1.5,.33,.46],[-.46,1.24,.3,.5],[-.62,.94,.27,.46],[-.72,.66,.24,.36]], P=S.map(([x,y,w,h])=>Array.from({length:7},(_,i)=>{const t=(i-3)/3*1.75; return [x-(1-Math.cos(t))*.06,y+Math.cos(t)*h*.5-h*.28,Math.sin(t)*w]})); for(let i=0;i<5;i++) for(let j=0;j<6;j++) tri(k,[P[i][j],P[i][j+1],P[i+1][j+1],P[i+1][j]],j===0||j===5?GOLD:i%2?'#28716b':B);
+      for(let i=1;i<6;i++) k.put(G.ico,P[i][3][0],P[i][3][1]+.03,0,.09,.05,.05,i%2?R:GOLD); for(let j=0;j<7;j++) k.put(G.tip,P[5][j][0]-.05,P[5][j][1]-.12,P[5][j][2],.09,.26,.09,j%2?R:GOLD,{rx:PI,rz:.3}); k.at(.5,1.56,0,0,1.32,()=>swordlion(k))}),
+    mount:coat=>rig((k,add)=>k.at(0,KERB,0,0,1,()=>{horse(k,coat,(s,y,fn,x)=>add(s,y+KERB,fn,x)); k.box(-.04,1.5,0,.5,.1,.46,BOOT); for(const q of [-1,1]){k.beam([1.36,1.76,q*.08],[.3,1.62,q*.1],.025,BOOT); k.beam([-.02,1.5,q*.26],[.06,.86,q*.32],.03,BOOT)}})),
     // 立體機動：身體前傾，雙刀在手，斗篷往後飄。原點在腰
     flyer:hair=>geo(k=>{k.beam([-.1,0,0],[.42,.3,0],.28,JACKET); face(k,hair,.44,.56); k.put(G.cone,-.34,.24,0,.3,1.1,.72,CLOAK,{rz:-1.35}); for(const q of [-1,1]){k.beam([-.1,0,q*.1],[-.5,-.24,q*.14],.16,LINEN); k.beam([-.5,-.24,q*.14],[-.98,-.2,q*.12],.14,BOOT); k.beam([.36,.26,q*.2],[.5,-.06,q*.5],.1,CLOAK); k.beam([.5,-.06,q*.5],[-.5,.02,q*.86],.045,'#dfe4e4'); k.box(-.24,-.1,q*.25,.7,.14,.09,GEAR)}}),
     // 端午點睛的道長；畢業帽；萬聖節遊行的一組人、討糖的小孩
