@@ -188,7 +188,7 @@ window.COAST=(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN})=>{
   for(const q of land.slice(kept)){q[0]+=dx; q[1]+=dx} dx=0;
 
   // ---- 巷弄（lanes.js） ----
-  life.turn={}; window.LANES({env,life,V,ox,oz,KERB,part,road,base:(k,...q)=>{low(k,...q); land.push(q)},kerbed,zebra,ribbon,curve,box});
+  life.turn={}; window.LANES({THREE,env,life,V,ox,oz,KERB,part,road,base:(k,...q)=>{low(k,...q); land.push(q)},kerbed,zebra,ribbon,curve,box});
 
   // ---- 海堤步道：街道外側和海之間 ----
   part(20,34,34,68,47,k=>{slab(k,20,34,34,68,C.lawn); k.box(33.8,-.2,51,.4,.26,34,C.kerb); way(k,28.6,33.6,34,68,PAVE); way(k,20.6,23.6,35,68,'#a98a64'); for(let z=35.6;z<68;z+=1.2) k.box(22.1,.07,z,3,.012,.06,'#8d7050'); rail(k,[[33.4,34.4],[20.5,34.4],[20.5,67.6]]); way(k,23.6,28.6,47,49.4,PAVE);

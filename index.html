@@ -88,7 +88,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 <svg id="scale" role="img"></svg>
 <div id="tools"><button id="fit" class="i" data-i="fit" aria-label="看全部" hidden></button><button id="in" class="i" data-i="plus" aria-label="放大"></button><button id="out" class="i" data-i="minus" aria-label="縮小"></button><button id="join" class="i" data-i="split" aria-label="拆開方塊"></button></div>
 
-<script src="lang.js?v=53d3da23"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=c4ee2d9d"></script><script src="life.js?v=bcacb31d"></script><script src="lanes.js?v=3a0809c1"></script><script src="coast.js?v=a0a75c9b"></script><script src="pets.js?v=a4af964f"></script><script src="mask.js?v=53c03818"></script><script src="roam.js?v=b6472a8e"></script>
+<script src="lang.js?v=53d3da23"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=7a1a34df"></script><script src="life.js?v=a3217c72"></script><script src="lanes.js?v=44d8d130"></script><script src="coast.js?v=d46f8ce6"></script><script src="pets.js?v=a4af964f"></script><script src="mask.js?v=53c03818"></script><script src="roam.js?v=1e154370"></script>
 <script type="module">
 // 方塊規格：全部作品同一比例，1 單位＝1 公尺，一塊方塊 34 公尺見方。街道固定在前緣，建築靠後，模型不裁切
 const W=34, T=6, ROAD=6, WALK=2, KERB=.25, GAP=0, GAP_OPEN=14;
@@ -265,7 +265,7 @@ try{
 
   const cam=new THREE.OrthographicCamera(-1,1,1,-1,-7000,7000), ctl=new OrbitControls(cam,canvas), DIR=(innerWidth<innerHeight?new THREE.Vector3(-1,1.1,.2):new THREE.Vector3(-1,.74,.7)).normalize()   /* 直式螢幕順著街道看；近平面放到鏡頭後面，鏡頭放很低時前方的海才不會被切掉 */;
   cam.position.copy(DIR).multiplyScalar(800);
-  Object.assign(ctl,{enableDamping:false,minPolarAngle:.35,maxPolarAngle:1.45,zoomToCursor:true,zoomSpeed:2.5,screenSpacePanning:false,keyPanSpeed:40,
+  Object.assign(ctl,{enableDamping:false,minPolarAngle:.2,maxPolarAngle:1.45,zoomToCursor:true,zoomSpeed:2.5,screenSpacePanning:false,keyPanSpeed:40,
     mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}});
   ctl.listenToKeyEvents(window);
 
@@ -324,9 +324,11 @@ try{
     if(ms>250||!life.live) return; pace+=(ms-pace)*.05; if(++seen<90||pace<25||level>2) return; seen=0; pace=16; level++;
     if(level===1) renderer.setPixelRatio(Math.min(devicePixelRatio,1)); if(level===3){sun.shadow.mapSize.set(2048,2048); sun.shadow.map?.dispose(); sun.shadow.map=null}
   }
+  let high=false, low=0;                                       // 帶動物走進巷弄時，鏡頭抬到接近俯視，兩旁的房子才不會擋住；走出來回到原來的角度
+  function crane(){const on=roam.on&&roam.high; if(on===high) return; high=roam.high=on; if(!roam.on) return; const f=cam.position.clone().sub(ctl.target), a=Math.atan2(f.x,f.z); if(on) low=Math.asin(f.y/f.length()); const e=on?Math.max(low,1.33):low; to.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)); moving=true}
   function frame(ms){
     raf=0; keepUp(ms-last); const dt=Math.min((ms-last)/1000,.05); last=ms; const baking=life.bake(), going=roam.step(dt,!sel&&now.gap<.3,WORKS.every(w=>w.k===1&&!w.y)&&now.gap===GAP);
-    if(roam.on){to.t.copy(roam.focus); if(roam.zoomBy&&!roam.first){to.zoom=THREE.MathUtils.clamp(to.zoom*roam.zoomBy,ctl.minZoom,ctl.maxZoom); roam.zoomBy=0} moving=true; if(roam.where()) title()}
+    crane(); if(roam.on){to.t.copy(roam.focus); if(roam.zoomBy&&!roam.first){to.zoom=THREE.MathUtils.clamp(to.zoom*roam.zoomBy,ctl.minZoom,ctl.maxZoom); roam.zoomBy=0} moving=true; if(roam.where()) title()}
     if(moving){
       const k=still.matches?1:1-Math.exp(-dt*6); let far=0;
       const go=(a,b)=>{const n=Math.abs(b-a)<1e-3?b:a+(b-a)*k; far=Math.max(far,Math.abs(b-n)); return n};
