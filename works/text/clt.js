@@ -1,0 +1,1 @@
+speak({"0":[0,"設計與施工圖由國立成功大學 NABUMA 自然建築材料研究室製作，2025。渲染圖和影片由我製作。","设计与施工图由国立成功大学 NABUMA 自然建筑材料研究室制作，2025。渲染图和影片由我制作。","設計と図面は国立成功大学 NABUMA 自然建築材料研究室によるもの、2025年。レンダリングと映像は私が制作した。","설계와 도면은 국립성공대학교 NABUMA 자연건축재료연구실에서 작성했다, 2025. 렌더링과 영상은 내가 제작했다.","Diseño y planos de NABUMA 自然建築材料研究室, Universidad Nacional Cheng Kung, 2025. Las imágenes renderizadas y el vídeo son míos."]})

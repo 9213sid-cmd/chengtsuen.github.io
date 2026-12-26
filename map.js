@@ -13,7 +13,7 @@ window.MAP=function({W,isles,coast,layout,dir,visit,land,peek}){
   Object.assign(box.style,{width:w+'px',height:H+'px'}); box.innerHTML=`<svg viewBox="0 0 ${w} ${H}" aria-hidden="true"><path d="${line}"/></svg>`;
   const spots=[...L.map(o=>{const e=W*(1-o.w.d)/2; return [o,o.x-Math.sin(o.h)*e,o.z+Math.cos(o.h)*e]}),...isles.map(w=>{const c=w.room.getCenter(w.room.min.clone()); return [{w},c.x,c.z]})];
   const dot=(name,[x,y])=>{const b=document.createElement('button'); b.className=name; b.style.translate=`calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`; box.append(b); return b};
-  const piers=coast.ferries.flatMap(f=>f.gates).map(g=>[g,xy(g.x,g.z)]); for(const [i,[,p]] of piers.entries()) for(const [,q] of piers.slice(i+1)){const u=q[0]-p[0], v=q[1]-p[1], l=Math.hypot(u,v), e=Math.max(0,24-l)/2/l; p[0]-=u*e; p[1]-=v*e; q[0]+=u*e; q[1]+=v*e}   // 港口兩座棧橋靠得很近，圓點推開到各自點得到
+  const piers=coast.ferries.flatMap(f=>f.gates).map(g=>[g,xy(g.x,g.z)]); for(let n=0;n<6;n++) for(const [i,[,p]] of piers.entries()) for(const [,q] of piers.slice(i+1)){const u=q[0]-p[0], v=q[1]-p[1], l=Math.hypot(u,v), e=Math.max(0,24-l)/2/l; p[0]-=u*e; p[1]-=v*e; q[0]+=u*e; q[1]+=v*e}   // 港口三座棧橋靠得很近，圓點推開到各自點得到
   for(const [g,p] of piers){const b=dot('pier',p); say(b,g.name); b.onclick=()=>land(g)}
   for(const [o,X,Z] of spots){const b=dot(o.w.id,xy(X,Z)); b.setAttribute('aria-label',o.w.zh); b.onclick=()=>visit(o); b.onpointerenter=b.onfocus=()=>peek(o.w); b.onpointerleave=b.onblur=()=>peek(null)}
   box.insertAdjacentHTML('beforeend','<svg id="here" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0-6L4.5 5L0 2.5L-4.5 5Z"/></svg>'); const me=box.lastChild; let was='';

@@ -1,8 +1,37 @@
 // 開頭的光：把捲動進度交給 CSS
-const sky=document.querySelector('.sky');
+const sky=document.querySelector('.sky');let p=0;
 if(sky){
-  const f=()=>sky.style.setProperty('--p',Math.min(1,Math.max(0,scrollY/(sky.offsetHeight-innerHeight))));
+  const f=()=>sky.style.setProperty('--p',p=Math.min(1,Math.max(0,scrollY/(sky.offsetHeight-innerHeight))));
   addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
+}
+// 零碳單元的雨：座標是算圖的 1439×810；雨絲的長短、疏密照原圖，捲得越下面越大，屋簷的水從一滴一滴變成一道
+const rain=document.querySelector('.drip canvas');
+if(rain&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const g=rain.getContext('2d'),R=Math.random,air=new Path2D('M0 0H1439V44L626 178 588 256 632 306 694 398 1040 810H0Z'),
+    fall=Array.from({length:900},()=>({x:R()*1439,y:R()*1100,l:50+R()*150,v:1100+R()*900,a:R()<.25?.5:.2,s:R()<.05?-.12:-.005})),drops=[];
+  let on=false,last=0,wait=.4;
+  const tick=now=>{
+    if(!on)return;
+    const dt=Math.min(.05,(now-last)/1000),k=Math.min(devicePixelRatio,1.5)*rain.clientWidth/1439,w=Math.round(1439*k);last=now;
+    if(rain.width!==w){rain.width=w;rain.height=Math.round(810*k)}
+    g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,1439,810);g.save();g.clip(air);g.lineWidth=1;
+    const n=40+860*p**1.4;
+    for(const a of[.2,.5]){
+      g.beginPath();
+      for(let i=0;i<n;i++){const d=fall[i];if(d.a!==a)continue;d.y+=d.v*dt;if(d.y>810+d.l){d.y=0;d.x=R()*1439}g.moveTo(d.x+d.s*(d.y-d.l),d.y-d.l);g.lineTo(d.x+d.s*d.y,d.y)}
+      g.strokeStyle=`rgb(236 243 252/${a})`;g.stroke();
+    }
+    g.restore();g.lineCap='round';
+    if((wait-=dt)<0){drops.push({x:632+R()*2-1,t:0});wait=(.09+.8*(1-p)**2)*(.6+R()*.8)}
+    g.beginPath();
+    for(const d of drops){d.t+=dt;const y=310+650*d.t*d.t;g.moveTo(d.x,y);g.lineTo(d.x,y+4+d.t*34)}
+    if(drops[0]?.t>.95)drops.shift();
+    g.strokeStyle='rgb(240 246 253/.85)';g.lineWidth=2.2;g.stroke();
+    const s=Math.min(1,Math.max(0,p-.5)*2.5);   // 雨夠大，水滴連成一道
+    if(s){g.beginPath();g.moveTo(632,308);for(let y=330;y<830;y+=20)g.lineTo(632+Math.sin(y*.05-now*.02)*.9+Math.sin(y*.021-now*.011)*1.1,y);g.strokeStyle=`rgb(226 236 248/${.62*s})`;g.lineWidth=2.6;g.stroke()}
+    requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(([e])=>{if(on!==e.isIntersecting){on=!on;if(on)requestAnimationFrame(t=>{last=t;tick(t)})}}).observe(sky);
 }
 // 推桿：拖曳或方向鍵改變分界；有多個視角時用上方按鈕切換
 for(const box of document.querySelectorAll('.cmp')){
