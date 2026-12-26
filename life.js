@@ -477,7 +477,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
 
   const life={
     decks(x,z){const out=[]; for(const c of crews) if(c.deck) for(const a of c.list) if(a.at&&a.at.k>.6&&(a.at.x-x)**2+(a.at.z-z)**2<196) out.push(a.at); return out},   // 附近的車在哪：貓可以跳上車頂
-    rise:0,rim:null,guest,time:()=>U.uTime.value,dark:()=>U.uNight.value,gate:()=>HERE.x.value.x,skin:(d,away)=>skin(d,away?THERE:HERE),   // rise：島在的時候月亮要升到樹林後面更高的地方，才不會被擋住；rim：島的外圍，算海平線用
+    rise:0,rim:null,guest,time:()=>U.uTime.value,dark:()=>U.uNight.value,gate:()=>HERE.x.value.x,skin:(d,away)=>skin(d,away===null?null:away?THERE:HERE),   // rise：島在的時候月亮要升到樹林後面更高的地方，才不會被擋住；rim：島的外圍，算海平線用
     hour:15.4,weather:'clear',live:true,rain:0,wings:1.2,bg:{},tile,dress,survey:(m,s)=>survey(m,segs.find(q=>q.obj===s).at),
     start(){people(); smoke(); extras(); petals(); life.moved(); sky(0,true); walk(0)},
     light(T,list,halo=[]){T.lights.push(...list); halos(T,halo)},

@@ -73,9 +73,9 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
     q.horse.visible=over; if(q.b) q.b.visible=over; if(over){q.gait+=q.v*dt*1.9; if(Math.abs(q.v)<.05) q.gait+=(Math.round(q.gait/PI)*PI-q.gait)*(1-Math.exp(-dt*9)); q.horse.phase.setX(0,q.gait-life.time()); q.horse.phase.needsUpdate=true; q.horse.setMatrixAt(0,M); q.horse.instanceMatrix.needsUpdate=true; if(q.b){q.B.step(dt,{...o,ride:true}); const m=q.k==='mouse', k=clamp(seen(q)/s,1,4); q.b.matrix.copy(M).multiply(N.makeTranslation(m?.98:-.06,(m?2.1:SEAT)+Math.abs(Math.cos(q.gait))*.035,0)).multiply(N.makeScale(k,k,k)); q.b.matrixWorldNeedsUpdate=true}}   // 老鼠坐在馬的頭頂
     if(q.ghost){q.ghost.visible=q===me&&out&&q.p.x>at; q.ghost.matrix.copy(M); q.ghost.matrixWorldNeedsUpdate=true}
   }
-  const face=Math.atan2(-.7,-1), off=new V(.573,0,.819), home=(q,gap)=>{q.p.copy(HOME).addScaledVector(off,(q.i-1.5)*gap); q.yaw=face+.2*(1.5-q.i)};
+  const face=Math.atan2(-.7,-1), tilted=innerWidth<innerHeight?.2:.7, front=new V(-1,0,tilted).normalize(), off=new V(tilted,0,1).normalize(), SPOT={lion:[-.55,-.3],dog:[.5,-.3],cat:[-.2,.42],mouse:[.75,.42]}, home=(q,gap)=>{const [u,v]=SPOT[q.k]; q.p.copy(HOME).addScaledVector(off,u*gap).addScaledVector(front,v*gap); q.yaw=face+.2*(1.5-q.i)};   // 四隻在圓環上站兩排：off 是畫面右邊、front 是鏡頭那一側（同 index.html 的 DIR）
   function wait(q,dt){                                         // 等著被點：四隻輪流做自己的動作
-    home(q,me?.k==='lion'?1.5:Math.max(1.5,52/cam.zoom)); const t=(clock+q.i*1.6)%6.4, hop={lion:0,dog:.75,cat:.7,mouse:.45}[q.k], H={lion:0,dog:.5,cat:.42,mouse:.07}[q.k], f=t/hop, up=!calm.matches&&!me&&hop&&f<1; put(q,dt,size(q),{v:0,w:0,vy:up?(1-2*f)*3:0,air:up,y:up?4*H*f*(1-f):0,ground:null}); if(q.k==='lion'&&!calm.matches){const m=Math.sin(clock*2.6), n=Math.sin(clock*1.3); q.a.matrix.multiply(N.makeRotationY(n*.35)).multiply(N.makeTranslation(0,Math.abs(m)*.07,0)).multiply(N.makeRotationZ(m*.05))}
+    home(q,me?.k==='lion'?2.4:Math.max(2.4,42/cam.zoom)); const t=(clock+q.i*1.6)%6.4, hop={lion:0,dog:.75,cat:.7,mouse:.45}[q.k], H={lion:0,dog:.5,cat:.42,mouse:.07}[q.k], f=t/hop, up=!calm.matches&&!me&&hop&&f<1; put(q,dt,size(q),{v:0,w:0,vy:up?(1-2*f)*3:0,air:up,y:up?4*H*f*(1-f):0,ground:null}); if(q.k==='lion'&&!calm.matches){const m=Math.sin(clock*2.6), n=Math.sin(clock*1.3); q.a.matrix.multiply(N.makeRotationY(n*.35)).multiply(N.makeTranslation(0,Math.abs(m)*.07,0)).multiply(N.makeRotationZ(m*.05))}
   }
 
   // ---- 走到哪件作品 ----
@@ -161,7 +161,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
 
   let up=0; const roam={pets,eye,zoomBy:0,bob:null,get on(){return !!me}, get at(){return here}, get first(){return !!me&&me.k==='lion'}, get high(){return !!me&&me.k!=='lion'&&!mounted()&&LANES.high(me.p.x,me.p.z,up)}, set high(v){up=v?1.5:0}, get zoom(){return (mounted()?BODY.horse:BODY[me.k]).zoom??40}, get focus(){return tmp.copy(focus).add(pan).clone()},
     start(q,x,z,y=HOME.y,yaw){bits??=new Uint32Array(NX*NZ*3); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); leap=0; tilt=0;
-      if(x!==undefined){q.p.set(x,y,z); if(yaw!==undefined) q.yaw=yaw} else{home(q,1.5); tmp.subVectors(ctl.target,cam.position); q.yaw=Math.atan2(-tmp.z,tmp.x)}   // 背對鏡頭站好，按上就是往畫面上方走
+      if(x!==undefined){q.p.set(x,y,z); if(yaw!==undefined) q.yaw=yaw} else{home(q,2.4); tmp.subVectors(ctl.target,cam.position); q.yaw=Math.atan2(-tmp.z,tmp.x)}   // 背對鏡頭站好，按上就是往畫面上方走
       Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y}); me=q; here=null; was=mounted(); lead.set(0,0,0); pan.set(0,0,0); focus.set(q.p.x,q.p.y+TALL[q.k]*.45,q.p.z); decks=life.decks(q.p.x,q.p.z); if(q.k==='lion') look(0,0,was); ctl.enabled=q.k!=='lion'; ctl.zoomToCursor=false; draw()},
     stop(){if(!me) return; me=null; path=null; here=null; keys.clear(); Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.zoomToCursor=true; ctl.listenToKeyEvents(window)},
     step, ride, where(){const w=me?place():null; if(w===here) return false; here=w; return true},
