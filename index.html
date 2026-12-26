@@ -38,7 +38,10 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 #card h2{margin:0;font-size:clamp(26px,2.6vw,38px);line-height:1.15;display:flex;align-items:center;gap:14px}#card p{margin:4px 0 0;color:var(--soft);font-size:15px}#en span{position:absolute;margin-left:1.2em;white-space:nowrap}@media(max-width:720px) and (orientation:portrait){#en span{display:block;position:static;margin:0}}
 #more{color:inherit;text-decoration:none}#more svg{transition:translate .2s}#more:hover svg{translate:6px}
 #tools{right:calc(var(--gut) - 10px)}
-:is(header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#tools button){color:var(--ink);transition:color .25s}
+#map{position:fixed;z-index:1;right:calc(var(--gut) + 48px);bottom:max(var(--gut),env(safe-area-inset-bottom))}#map>*{position:absolute;top:0;left:0}#map>svg:first-child{width:100%;height:100%;stroke-width:1.25;overflow:visible}#here{width:18px;height:18px;margin:-9px}#here path{fill:#1d1c1b;stroke:#fff;paint-order:stroke;stroke-width:2.5}#map,#here{pointer-events:none}
+#map button{width:24px;height:24px;min-height:0;display:grid;place-items:center;pointer-events:auto}#map button::before{content:'';width:12px;height:12px;rotate:45deg;background:#fff;border:2px solid #1d1c1b;transition:scale .2s}#map button:hover::before{scale:1.3}#map button:active::before{background:#1d1c1b;border-color:#fff}
+@media(max-width:760px),(max-height:560px){#map{display:none}}   /* 手機不放小地圖 */
+:is(header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#map,#tools button){color:var(--ink);transition:color .25s}
 :is(header,#sky,#list,#tools) button:is(:active,[aria-pressed=true],[aria-expanded=true]:not(#list>button)),#back:active{color:var(--flip);transition:none}   /* 點下去黑白對調，開著和選中的保持對調；選單的分類是標題，開著時不變，才看得清楚 */
 .dark,#scale.dark{--ink:#fff;--soft:#fff;--flip:#74777f;color-scheme:dark}.pale,#scale.pale{--ink:#141312;--soft:#2b2927;--flip:#fff;color-scheme:light}
 #me{width:min(900px,100vw - 32px);max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;overflow:hidden;background:#f7f5f1;color:#1d1c1b;color-scheme:light;box-shadow:0 18px 50px #0004}
@@ -86,9 +89,10 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 <section id="card" aria-live="polite" hidden><a id="more"><h2></h2><p id="en" lang="en"></p></a><button id="back" class="i" data-i="close" aria-label="回到街區"></button></section>
 <section id="sky" aria-label="時間與天氣"><button id="now" class="i" aria-label="時間與天氣" aria-expanded="false" aria-controls="set"></button><button id="tune" class="i"></button><button id="lang" class="i" aria-label="語言" aria-expanded="false" aria-controls="langs"></button><ul id="langs" hidden></ul><div id="set" hidden><div><span id="clock" aria-hidden="true"></span><input id="hour" type="range" min="0" max="24" step="0.05" aria-label="時間"><button id="play" class="i"></button></div><div id="wx" role="group" aria-label="天氣"></div></div></section>
 <svg id="scale" role="img"></svg>
+<nav id="map" aria-label="小地圖" hidden></nav>
 <div id="tools"><button id="fit" class="i" data-i="fit" aria-label="看全部" hidden></button><button id="in" class="i" data-i="plus" aria-label="放大"></button><button id="out" class="i" data-i="minus" aria-label="縮小"></button><button id="join" class="i" data-i="split" aria-label="拆開方塊"></button></div>
 
-<script src="lang.js?v=53d3da23"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=e295b647"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=09d86701"></script><script src="lanes.js?v=44d8d130"></script><script src="coast.js?v=d46f8ce6"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=437b015d"></script>
+<script src="lang.js?v=0d1eba08"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=e295b647"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=09d86701"></script><script src="lanes.js?v=44d8d130"></script><script src="coast.js?v=0996bcb1"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=437b015d"></script><script src="map.js?v=7c769a86"></script>
 <script type="module">
 // 方塊規格：全部作品同一比例，1 單位＝1 公尺，一塊方塊 34 公尺見方。街道固定在前緣，建築靠後，模型不裁切
 const W=34, T=6, ROAD=6, WALK=2, KERB=.25, GAP=0, GAP_OPEN=14;
@@ -271,7 +275,7 @@ try{
 
   // 目前值 → 目標值，只在有變化時重畫
   const now={gap:GAP,zoom:1,t:new THREE.Vector3()}, to={gap:GAP,zoom:1,t:new THREE.Vector3()};
-  const mask=window.MASK(THREE); let sel=null, hover=null, roam=null, raf=0, last=0, moving=true, own=false, fit=1; const bounds=new THREE.Box3();
+  const mask=window.MASK(THREE); let sel=null, hover=null, spot=null, roam=null, map=null, raf=0, last=0, moving=true, own=false, fit=1; const bounds=new THREE.Box3();
   for(const w of WORKS){w.y=0; w.k=1}
   // 沿著街道外緣往前走，算出每塊方塊和轉角的位置與方向
   function layout(gap){
@@ -328,7 +332,7 @@ try{
   function crane(){const on=roam.on&&roam.high; if(on===high) return; high=roam.high=on; if(!roam.on) return; const f=cam.position.clone().sub(ctl.target), a=Math.atan2(f.x,f.z); if(on) low=Math.asin(f.y/f.length()); const e=on?Math.max(low,1.33):low; to.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)); moving=true}
   function frame(ms){
     raf=0; keepUp(ms-last); const dt=Math.min((ms-last)/1000,.05); last=ms; const baking=life.bake(), going=roam.step(dt,!sel&&now.gap<.3,WORKS.every(w=>w.k===1&&!w.y)&&now.gap===GAP);
-    crane(); if(roam.on){to.t.copy(roam.focus); if(roam.zoomBy&&!roam.first){to.zoom=THREE.MathUtils.clamp(to.zoom*roam.zoomBy,ctl.minZoom,ctl.maxZoom); roam.zoomBy=0} moving=true; if(roam.where()) title()}
+    crane(); if(roam.on){to.t.copy(roam.focus); if(roam.zoomBy&&!roam.first){to.zoom=THREE.MathUtils.clamp(to.zoom*roam.zoomBy,ctl.minZoom,ctl.maxZoom); roam.zoomBy=0} moving=true; if(roam.where()) title(); const p=roam.pos; map.step(p.x,p.z,p.yaw)}
     if(moving){
       const k=still.matches?1:1-Math.exp(-dt*6); let far=0;
       const go=(a,b)=>{const n=Math.abs(b-a)<1e-3?b:a+(b-a)*k; far=Math.max(far,Math.abs(b-n)); return n};
@@ -351,16 +355,16 @@ try{
   }
   // 指北：躺在地面上的圓，線指向這件作品的北方
   function north(){
-    const w=sel??roam?.at??hover, e=card.querySelector('.north'); if(!w||!e) return; const a=w.az*Math.PI/180, d=roam?.first?roam.eye.getWorldDirection(new THREE.Vector3()).multiplyScalar(-1).setY(.5).normalize():cam.position.clone().sub(ctl.target).normalize(), r=new THREE.Vector3(0,1,0).cross(d).normalize(), u=d.clone().cross(r), n=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)).applyQuaternion(w.g.quaternion);
+    const w=sel??spot??roam?.at??hover, e=card.querySelector('.north'); if(!w||!e) return; const a=w.az*Math.PI/180, d=roam?.first?roam.eye.getWorldDirection(new THREE.Vector3()).multiplyScalar(-1).setY(.5).normalize():cam.position.clone().sub(ctl.target).normalize(), r=new THREE.Vector3(0,1,0).cross(d).normalize(), u=d.clone().cross(r), n=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)).applyQuaternion(w.g.quaternion);
     e.firstChild.setAttribute('ry',16*Math.abs(d.y)); e.lastChild.setAttribute('d',`M0 0L${16*n.dot(r)} ${-16*n.dot(u)}`);
   }
   // 字和圖示後面是深色就用白字、淺色就用黑字；同一個東西後面深淺參半時維持原樣，才不會閃
   let inked=0;
   function ink(){
     const gl=renderer.getContext(), r=renderer.getPixelRatio();
-    for(const e of document.querySelectorAll('header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#tools button')){
+    for(const e of document.querySelectorAll('header button,#now,#tune,#lang,#langs li,#set,#list li,#list>button,#more h2,#en,#back,#scale,#map,#tools button')){
       const b=e.getBoundingClientRect(), x=Math.round(b.x*r), w=Math.round(b.width*r), h=Math.round(b.height*r); if(!w||!h) continue;
-      const px=new Uint8Array(w*h*4); gl.readPixels(x,Math.round((innerHeight-b.bottom)*r),w,h,gl.RGBA,gl.UNSIGNED_BYTE,px); let l=0,n=0; for(let i=0;i<px.length;i+=28){l+=px[i]*.3+px[i+1]*.59+px[i+2]*.11; n++} l/=n*255;
+      const px=new Uint8Array(w*h*4); gl.readPixels(x,Math.round((innerHeight-b.bottom)*r),w,h,gl.RGBA,gl.UNSIGNED_BYTE,px); let l=0,n=0; for(let i=0;i<px.length;i+=28){const v=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255; l+=e.id==='map'?.48+3*Math.max(0,v-.6)-3*Math.max(0,.35-v):v; n++} l/=n;   // 小地圖面積大，後面常常深淺都有：中間調兩種字都看得清楚，只比哪一種會被吃掉得多
       const dark=l<(e.classList.contains('dark')?.52:.44); e.classList.toggle('dark',dark); e.classList.toggle('pale',!dark);
     }
   }
@@ -383,13 +387,18 @@ try{
   speak(); if(/[?&]fest=/.test(location.search)) cats[1].click();   // 選過節日的話，再打開選單就停在節日
   const weather=k=>{life.weather=k; for(const b of $('#wx').children) b.setAttribute('aria-pressed',b.dataset.k===k); face(); draw()};
   $('#wx').append(...Object.entries(WX).map(([k,v])=>{const b=document.createElement('button'); b.className='i'; icon(b,k,v); b.dataset.k=k; b.onclick=()=>weather(k); return b}));
-  function title(){const at=roam?.at, w=sel??at??hover; card.hidden=!w; card.classList.toggle('peek',!sel&&!at); card.classList.toggle('roam',!!at); if(!w) return; card.querySelector('h2').innerHTML=w.zh+(w.az==null?'':'<svg class="north" viewBox="-18 -18 36 36" aria-hidden="true"><ellipse rx="16"/><path/></svg>')+svg('go'); north(); const name=tr(w.zh,''), own=document.createElement('span'); own.textContent=name; own.lang=tr.lang; $('#en').replaceChildren(w.en,...name?[own]:[]); $('#more').href=w.id?`works/${w.id}.html`:'#'}   // 滑過先看到作品名，點下去才有內頁的連結
+  function title(){const at=spot?null:roam?.at, w=sel??spot??at??hover; card.hidden=!w; card.classList.toggle('peek',!sel&&!at); card.classList.toggle('roam',!!at); if(!w) return; card.querySelector('h2').innerHTML=w.zh+(w.az==null?'':'<svg class="north" viewBox="-18 -18 36 36" aria-hidden="true"><ellipse rx="16"/><path/></svg>')+svg('go'); north(); const name=tr(w.zh,''), own=document.createElement('span'); own.textContent=name; own.lang=tr.lang; $('#en').replaceChildren(w.en,...name?[own]:[]); $('#more').href=w.id?`works/${w.id}.html`:'#'}   // 滑過先看到作品名，點下去才有內頁的連結
   // 帶路的動物：點了鏡頭就下去跟著牠；「看全部」或 Esc 回到全景
-  function follow(q,...at){open(menu,false); if(sel) select(null); hover=null; roam.start(q,...at); mask.shut(); document.activeElement?.blur(); ctl.maxZoom=700; to.zoom=Math.max(roam.zoom*(innerWidth<760?.8:1),fit); $('#scale').style.display=roam.first?'none':''; moved(true); title(); wake()}
-  function leave(){roam.stop(); $('#scale').style.display=''; title(); aim(); to.dir=DIR.clone()}
+  function follow(q,...at){open(menu,false); if(sel) select(null); hover=null; roam.start(q,...at); mask.shut(); document.activeElement?.blur(); ctl.maxZoom=700; to.zoom=Math.max(roam.zoom*(innerWidth<760?.8:1),fit); $('#scale').style.display=roam.first?'none':''; $('#map').hidden=false; moved(true); title(); wake()}
+  function leave(){roam.stop(); spot=null; $('#map').hidden=true; $('#scale').style.display=''; title(); aim(); to.dir=DIR.clone()}
+  function visit(o){                                          // 點小地圖的標記：站到那件作品門口的人行道上，面向作品；有東西擋著就往旁邊挪
+    const c=Math.cos(o.h), s=Math.sin(o.h), b=W/2-ROAD-WALK/2, at=a=>[o.x+c*a-s*b,o.z+s*a+c*b], [x,z]=at(0); roam.me.p.set(x,KERB,z); roam.survey();   // 先掃過那一帶，才知道哪裡站得住
+    let p=[x,z,KERB]; for(let i=0;i<60;i++){const q=at((i%2?.3:-.3)*i), y=roam.stand(...q,KERB); if(y!==null){p=[...q,y]; break}}
+    spot=null; follow(roam.me,...p,Math.atan2(c,s));
+  }
   $('#more').onclick=e=>{if(!roam.on) return; if(roam.at===ME){e.preventDefault(); deal()} else try{sessionStorage.roam=JSON.stringify(roam.pos)}catch{}};   // 從內頁回來時，動物還在原地
   function select(w){
-    if(roam.on){roam.stop(); $('#scale').style.display=''; to.dir??=DIR.clone()}
+    if(roam.on){roam.stop(); $('#map').hidden=true; $('#scale').style.display=''; to.dir??=DIR.clone()}
     if(w?.view) to.dir=new THREE.Vector3(...w.view).normalize(); else if(sel?.view) to.dir=DIR.clone();   // 有地下的作品要放低視角才看得到
     sel=w; hover=null; open(menu,false); title();
     for(const o of WORKS) o.btn.setAttribute('aria-pressed',o===w);
@@ -429,7 +438,7 @@ try{
   $('#lang').addEventListener('click',()=>{open(menu,false); open(sky2,false); draw()}); $('#langs').addEventListener('click',()=>{title(); draw()}); addEventListener('pageshow',e=>{if(e.persisted) title()});
   addEventListener('resize',resize); new ResizeObserver(()=>{if($('#fit').hidden) aim()}).observe($('#list'));
   const ask=new URLSearchParams(location.search), at=parseFloat(ask.get('t')); if(at>=0&&at<24) life.hour=at; else life.hour=OPEN[PICK]??life.hour;   // 網址可指定時間和天氣：?t=20&w=rain
-  place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...coast.parts]}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
+  place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...coast.parts]}); map=window.MAP({W,coast,layout,dir:DIR,visit,peek:w=>{spot=w; title(); draw()}}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
   resize(); const from=WORKS.find(w=>'#'+w.id===location.hash); let back=null; try{back=JSON.parse(sessionStorage.roam); sessionStorage.removeItem('roam')}catch{} if(from&&!back){select(from); for(const w of WORKS) w.k=size(w)} else if(from){history.replaceState(null,'',location.pathname+location.search); follow(back.k,back.x,back.z,back.y,back.yaw); to.t.copy(roam.focus)}
   now.zoom=to.zoom; now.t.copy(to.t); wake(); requestAnimationFrame(()=>requestAnimationFrame(()=>{msg.classList.add('done'); setTimeout(()=>msg.hidden=true,900)}));   // 第一張畫好才收
 }catch(err){

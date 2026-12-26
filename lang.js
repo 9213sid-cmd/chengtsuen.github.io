@@ -11,7 +11,7 @@
     '播放':['Play',0,0,'再生','재생','Reproducir'],'暫停':['Pause',0,'暂停','一時停止','일시정지','Pausar'],'播放音樂':['Play music',0,'播放音乐','音楽を再生','음악 켜기','Poner música'],'關掉音樂':['Turn off music',0,'关掉音乐','音楽を止める','음악 끄기','Quitar la música'],
     '看全部':['Show all',0,0,'全体を表示','전체 보기','Ver todo'],'放大':['Zoom in',0,0,'拡大','확대','Acercar'],'縮小':['Zoom out',0,'缩小',0,'축소','Alejar'],
     '拆開方塊':['Separate the blocks',0,'拆开方块','ブロックを離す','블록 떼어 놓기','Separar los bloques'],'拼成一條街':['Join into one street',0,'拼成一条街','一本の通りにつなげる','한 거리로 잇기','Unir en una calle'],
-    '回到街區':['Back to the street',0,'回到街区','街区に戻る','거리로 돌아가기','Volver a la calle'],'鄭祖恩，回到街區':['CHENG, TSU-EN, back to the street',0,'郑祖恩，回到街区','鄭祖恩、街区に戻る','鄭祖恩, 거리로 돌아가기','CHENG, TSU-EN, volver a la calle'],'其他作品':['Other works',0,0,'ほかの作品','다른 작품','Otras obras'],
+    '小地圖':['Map',0,'小地图','ミニマップ','미니맵','Minimapa'],'回到街區':['Back to the street',0,'回到街区','街区に戻る','거리로 돌아가기','Volver a la calle'],'鄭祖恩，回到街區':['CHENG, TSU-EN, back to the street',0,'郑祖恩，回到街区','鄭祖恩、街区に戻る','鄭祖恩, 거리로 돌아가기','CHENG, TSU-EN, volver a la calle'],'其他作品':['Other works',0,0,'ほかの作品','다른 작품','Otras obras'],
     '載入中…':['Loading…',0,'载入中…','読み込み中…','불러오는 중…','Cargando…'],
     '載入失敗，請重新整理或換瀏覽器。':['Could not load. Please refresh the page or try another browser.',0,'载入失败，请刷新页面或换一个浏览器。','読み込めませんでした。ページを更新するか、別のブラウザをお試しください。','불러오지 못했습니다. 새로 고치거나 다른 브라우저를 사용해 주세요.','No se pudo cargar. Actualiza la página o prueba con otro navegador.'],
     // 學期

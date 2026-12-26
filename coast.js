@@ -255,12 +255,12 @@ window.COAST=(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN})=>{
   for(const r of [0,PI]){const m=new THREE.Mesh(ray,glow); m.rotation.y=r; m.renderOrder=4; beam.add(m)} beam.position.set(ox+BACK+TOWER[0]-dock.position.x,LENS,oz+TOWER[1]-dock.position.z); dock.add(beam);
 
   // ---- 海：一張平面。離陸地多遠先算成一張圖（R 街區、G 拆開的街區、B 加上海岸、A 海岸線的起伏），畫面上每點只查一次 ----
-  const N=384, S=560, half=THREE.DataUtils.toHalfFloat, data=new Uint16Array(N*N*4), dune=new Float32Array(N*N); {
+  const N=384, S=560, half=THREE.DataUtils.toHalfFloat, data=new Uint16Array(N*N*4), dune=new Float32Array(N*N), rim=new Float32Array(N*N); {
     const rects=gap=>layout(gap).flatMap(o=>{const w=o.w, q=(p,x0,x1,z0,z1)=>{const c=Math.cos(p.h), s=Math.sin(p.h), P=[[x0,z0],[x1,z1]].map(([a,b])=>[p.x+c*a-s*b,p.z+s*a+c*b]); return [...[0,1].flatMap(i=>[(P[0][i]+P[1][i])/2]),...[0,1].map(i=>Math.abs(P[0][i]-P[1][i])/2)]}; return [...(w.id==='cube'?[]:[q(o,-W*w.n/2,W*w.n/2,W/2-W*w.d,W/2)]),...(o.c?[w.turn>0?q(o.c,0,W,-W,0):q(o.c,0,W*w.a,0,W)]:[])]});
     const A=rects(0), B=rects(GAP_OPEN), D=[...A,...land.map(([a,b,c,d])=>[ox+(a+b)/2,oz+(c+d)/2,(b-a)/2,(d-c)/2])], far=(Q,x,z)=>{let d=1e4; for(const [cx,cz,hx,hz] of Q){const a=Math.abs(x-cx)-hx, b=Math.abs(z-cz)-hz, e=Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0), h=Math.min(1,Math.max(0,.5+.5*(e-d)/14)); d=e+(d-e)*h-14*h*(1-h)} return d};
     const port=(x,z)=>1-ease(Math.min(Math.max(-2-x,x-38,118-z,z-300),Math.max(-130-x,x+62,202-z,z-296)),0,10);   // 水道和港口的岸是直的，不積沙
     const v=(x,z)=>{const h=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453; return s-Math.floor(s)}, i=Math.floor(x), j=Math.floor(z), f=x-i, g=z-j, u=f*f*(3-2*f), w=g*g*(3-2*g); return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-w)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*w};
-    for(let j=0;j<N;j++) for(let i=0;i<N;i++){const x=((i+.5)/N-.5)*2*S, z=((j+.5)/N-.5)*2*S, n=(j*N+i)*4; const e=far(D,x,z)+14*port(x-ox-BACK,z-oz), q=v(x*.03,z*.03)*15+v(x*.09+7,z*.09)*5-10; data[n]=half(far(A,x,z)); data[n+1]=half(far(B,x,z)); data[n+2]=half(e); data[n+3]=half(q); dune[n/4]=e<.3?9:e-q-4}}
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++){const x=((i+.5)/N-.5)*2*S, z=((j+.5)/N-.5)*2*S, n=(j*N+i)*4; const e=far(D,x,z)+14*port(x-ox-BACK,z-oz), q=v(x*.03,z*.03)*15+v(x*.09+7,z*.09)*5-10; data[n]=half(far(A,x,z)); data[n+1]=half(far(B,x,z)); data[n+2]=half(e); data[n+3]=half(q); rim[n/4]=e-q-4; dune[n/4]=e<.3?9:e-q-4}}
   const field=new THREE.DataTexture(data,N,N,THREE.RGBAFormat,THREE.HalfFloatType); field.minFilter=field.magFilter=THREE.LinearFilter; field.needsUpdate=true;
   const U={uField:{value:field},uMix:{value:new THREE.Vector3(1,0,1)},uCube:{value:new THREE.Vector2()}};   // uMix：海岸在不在、拆開多少、海在不在
   // ---- 世界的盡頭：孤城前面和左邊的海斷掉，海水沿著斷崖流進霧裡，地下的剖面才看得到。brink 是離斷崖多遠（孤城中心為原點，負的是斷崖裡面），JS 和著色器各一份，要一起改 ----
@@ -290,7 +290,7 @@ window.COAST=(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN})=>{
 
   const clamp=v=>Math.min(N-1,Math.max(0,Math.floor((v/2/S+.5)*N)));   // sand：海面上畫成沙灘的地方，走得上去
   let clock=0; const corners=land.flatMap(([a,b,c,d])=>[a,b].flatMap(x=>[c,d].map(z=>[ox+x,oz+z]))); life.shore(corners);
-  return {parts,ox,oz,land,water,TOWER:[TOWER[0]+BACK,TOWER[1]],sea,corners,SEA,sand:(x,z)=>dune[clamp(z)*N+clamp(x)]<-1.4,wade:(x,z)=>pools.some(([L,a,b,c,d])=>x>a&&x<b&&z>c&&z<d&&inside(L,x,z)),
+  return {parts,ox,oz,rim:{N,S,d:rim},land,water,TOWER:[TOWER[0]+BACK,TOWER[1]],sea,corners,SEA,sand:(x,z)=>dune[clamp(z)*N+clamp(x)]<-1.4,wade:(x,z)=>pools.some(([L,a,b,c,d])=>x>a&&x<b&&z>c&&z<d&&inside(L,x,z)),
     // k＝其他方塊縮到多少（選了作品時是 0），gap＝拆開的距離
     place(L,gap,k){const on=Math.max(0,1-gap/GAP_OPEN*1.6)*k; life.rise=on; for(const g of parts){g.scale.setScalar(Math.max(on,.01)); g.visible=on>.02} U.uMix.value.set(on,gap/GAP_OPEN,ease(k,0,.9)); sea.visible=k>.02; U.uCube.value.set(L[0].x,L[0].z); falls.position.set(L[0].x,0,L[0].z); falls.visible=sea.visible},
     step(dt,zoom){clock+=dt; for(const [m,p] of fleet){m.position.y=SEA+Math.sin(clock*1.1+p)*.09; m.rotation.x=Math.sin(clock*.9+p)*.035; m.rotation.z=Math.sin(clock*.7+p*2)*.018} beam.rotation.y=-clock*.55; glow.opacity=(life.beam?.opacity??0)*Math.min(1,(8/zoom)**.7)}};
