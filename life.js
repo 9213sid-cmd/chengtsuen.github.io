@@ -233,19 +233,9 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
       });
       c.m.instanceMatrix.needsUpdate=true; if(c.bow) c.bow.needsUpdate=true; if(c.twin) c.twin.instanceMatrix.needsUpdate=true; for(const q of c.mates) q.m.instanceMatrix.needsUpdate=true;
     }
-    shimmer(dt); swing(dt); life.kin?.(); act();
+    shimmer(dt); troop?.step(dt); life.kin?.(); act();
   }
-  // 立體機動：在孤城上空，一段鋼索盪過去、一段放開往前躍，繞著模型循環。座標是孤城方塊的
-  const TURN=[[-15,8.6,9.4],[-7,12.6,9.6],[1,9.6,10],[8.4,13.6,9.2],[15.2,10.4,6.4],[14.6,13.8,-5],[7,14.6,-14],[-4,12,-14.6],[-13.4,14,-10],[-15.6,11,0]], HOOK=[[-6,11.4,4],[5.6,12,4],[13.6,9.2,-9],[0,12,-8],[-9.6,11.2,-3]];   // 每兩個轉折點共用一個勾點
-  const fly={list:[0,3.4,6.9].map((s,i)=>({s,v:.62+i*.04,dy:i*.7}))}, fp=new V(), fq=new V(), fd=new V(), fa=new V(), X1=new V(1,0,0), qt=new THREE.Quaternion(), one=new V(1,1,1);
-  const arc=(s,o)=>{const n=TURN.length, i=Math.floor(s)%n, t=s-Math.floor(s), a=TURN[i], b=TURN[(i+1)%n], w=t*t*(3-2*t)*.35+t*.65, h=i%2?1.5:-3.4; return o.set(mix(a[0],b[0],w),mix(a[1],b[1],w)+h*4*t*(1-t),mix(a[2],b[2],w))};
-  function swing(dt){
-    if(!fly.m) return; fly.list.forEach((a,i)=>{
-      a.s=(a.s+dt*a.v)%TURN.length; const t=a.s%1, leg=Math.floor(a.s); arc(a.s,fp); arc((a.s+.04)%TURN.length,fq); fp.y+=a.dy; fq.y+=a.dy; fd.subVectors(fq,fp).normalize();
-      qt.setFromAxisAngle(fa.set(0,1,0),Math.atan2(-fd.z,fd.x)); const up=new THREE.Quaternion().setFromAxisAngle(fa.set(0,0,1),Math.asin(clamp(fd.y,-1,1))*.8); fly.m[i].setMatrixAt(0,mt.compose(fp,qt.multiply(up),one)); fly.m[i].instanceMatrix.needsUpdate=true;
-      const out=leg%2?0:Math.min(1,t/.12,(1-t)/.1), hook=fly.hook[leg/2|0]; for(const q of [0,1]){fq.set(q-.5,-.05,0).applyMatrix4(mt); fq.set(-.2,-.05,(q-.5)*.5).applyMatrix4(mt); fa.copy(hook[q]).sub(fq); const L=fa.length()*out; if(out<.02) fly.w.setMatrixAt(i*2+q,gone); else fly.w.setMatrixAt(i*2+q,ms.compose(fq.addScaledVector(fa.normalize(),L/2),qt.setFromUnitVectors(X1,fa),p1.set(L,.035,.035)))}
-    }); fly.w.instanceMatrix.needsUpdate=true;
-  }
+  let troop=null;                                              // 立體機動的五個人在 scouts.js
   let near=()=>false;                                          // 遶境的神轎經過天后宮時，白天也放鞭炮
   function people(){
     const spread=(len,gap,min)=>{const out=[]; let s=R(0,gap); while(s<len-1){out.push({s,rank:rnd()*.97}); s+=min+rnd()**2*gap*2.4} return out}, deal=(list,n)=>Array.from({length:n},(_,i)=>list.filter((_,j)=>j%n===i));
@@ -324,9 +314,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     // 鴿群：三群，沿著屋頂上方繞街區飛（深色，淺背景上才看得到）
     const roof=[...L0.map(o=>new V(o.x,(o.w.top??10)+22,o.z)),...L0.filter(o=>o.w.id==='agkon').map(o=>new V(o.x,70,o.z)),...[...L0].reverse().filter((_,i)=>i%2).map(o=>{const v=new V(0,0,W/2+34).applyMatrix4(frameOf(o)); v.y=26; return v})];
     const sky=loop(roof,-1), wing=skin({FLAP:1},null);
-    const free=skin({},null), home=segs[0].obj; fly.m=fly.list.map((_,i)=>{const m=new THREE.InstancedMesh(env.actor.flyer(HAIR[i]),free,1); m.frustumCulled=false; m.castShadow=true; home.add(m); return m}); const tips=[]; for(const o of home.children) if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position.count>99){const p=o.geometry.attributes.position; for(let i=0;i<p.count;i+=3){fp.fromBufferAttribute(p,i); if(fp.y>6) tips.push(fp.clone().add(o.position))}}
-    fly.hook=HOOK.map(h=>[-.7,.7].map(q=>{fp.set(h[0]+q,h[1],h[2]); return tips.reduce((a,b)=>b.distanceToSquared(fp)<a.distanceToSquared(fp)?b:a)}));   // 鋼索釘在模型或岩壁最近的地方
-    const cord=new THREE.BoxGeometry(1,1,1); fly.w=new THREE.InstancedMesh(cord,new THREE.MeshBasicMaterial({color:'#4b4a48'}),fly.list.length*2); fly.w.frustumCulled=false; home.add(fly.w);
+    const free=skin({},null); troop=life.troop=window.SCOUTS.troop(THREE,{home:segs[0].obj,parts:env.actor.scout(),skin,hair:HAIR.slice(0,5),dark:U.uNight});
     [[0,9],[.36,7],[.7,11]].forEach(([f,n],q)=>crew(env.actor.bird(),wing,sky,Array.from({length:n},(_,i)=>{const e=Math.ceil(i/2)*(i%2?1:-1); return {s:sky.len*f,off:e*1.5+R(-.5,.5),back:-Math.abs(e)*1.3+R(-.5,.5),y:R(-.8,.8)+q,rank:0,bank:1}}),{kind:'bird',v:8.5+q*.6,dir:1,axle:3,phase:true}));
     // 去海邊的路（coast.js 的 life.turn.port）：車從圓環過四草大橋到港口，繞一圈回來。shortcut: 自己繞圈，不和大街的車流匯流；要匯流得先做路口的讓車
     const port=loop(life.turn.port,-1), lit=beamM.clone(), night=()=>(lit.opacity=beamM.opacity,U.uNight.value>.02?1:0), there=()=>life.rise, along=(n,q)=>Array.from({length:n},(_,i)=>({s:port.len*((i+q)/n+R(-.03,.03)),off:q?1.5:-.25,bank:1,rank:i/n*.9})); lit.clippingPlanes=null; port.ring={hold:1,paths:[port]};

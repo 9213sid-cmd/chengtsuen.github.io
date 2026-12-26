@@ -165,7 +165,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,env,life,scene,cam,ctl,coast,groups,shop,layout
     stop(){if(!me) return; me=null; path=null; here=null; keys.clear(); Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.zoomToCursor=true; ctl.listenToKeyEvents(window)},
     step, ride, where(){const w=me?place():null; if(w===here) return false; here=w; return true},
     go(x,z,y=null,car){path=Object.assign([],{goal:[x,z,y,car]}); me.stuck=0; draw()}, tap(cx,cy){const p=hit(cx,cy,roam.first?eye:cam); if(p) roam.go(...p)},
-    turn(dx,dy){path=null; me.yaw-=dx*eye.fov/innerHeight*PI/180*1.5; tilt=clamp(tilt+dy*eye.fov/innerHeight*PI/180*1.5,-.9,.9); draw()},     // 第一人稱：拖曳就是轉頭，抓著畫面走
+    turn(dx,dy){path=null; me.yaw-=dx*eye.fov/innerHeight*PI/180*1.5; tilt=clamp(tilt-dy*eye.fov/innerHeight*PI/180*1.5,-.9,.9); draw()},     // 第一人稱：往哪邊拖就往哪邊看
     slide(){pan.copy(ctl.target).sub(focus)},                    // 使用者拖曳鏡頭：記住偏移多少
     pick(cx,cy,r){let best=null; if(roam.first) return null; for(const q of pets){if(q===me||!(q.a.visible||q.horse.visible)) continue; const h=TALL[q.k]*size(q); tmp.copy(q.p).setY(q.p.y+h*.5).project(cam); const d=Math.hypot((tmp.x+1)/2*innerWidth-cx,(1-tmp.y)/2*innerHeight-cy); if(d<Math.max(r,h*.8*cam.zoom)&&d<(best?.d??1e9)) best={q,d}} return best?.q??null},
     get pos(){return {k:me.k,x:me.p.x,z:me.p.z,y:me.p.y,yaw:me.yaw}}, survey:()=>survey(me.p.x,me.p.z,1e4), stand:(x,z,y,up,down)=>stand(x<gate(z)?BODY.horse:BODY[me.k],x,z,y,up,down), route:(x,z,y)=>route(now(),me.p,x,z,y), hit, jump(){leap=.15; draw()}, get me(){return me}, get path(){return path}};
