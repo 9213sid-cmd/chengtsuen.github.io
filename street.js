@@ -598,11 +598,13 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
       const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); g.setAttribute('hinge',new THREE.Float32BufferAttribute(hx,1)); return g}])),
     // 帶路的動物：pet 用四隻腳跑、背著圖筒；knight 是過了結界的樣子，披斗篷騎馬
     // 舞劍獅的人：弓步，雙手把真實大小的獅頭舉在臉前，布幔從獅頭披到腰後；另一個是孤城裡大家騎的馬
-    dancer:()=>geo(k=>{const B='#2f7f78', R='#c4242a', L='#ece7dc'; for(const [q,x] of [[1,.3],[-1,-.3]]){k.beam([.02,.9,q*.1],[x*.72+.05,.5,q*.17],.2,R); k.beam([x*.72+.05,.52,q*.17],[x,.1,q*.18],.14,L); for(const y of [.2,.32,.44]) k.put(G.cyl,x+(y-.1)*(q>0?-.1:.24),y,q*.18,.17,.03,.17,R); k.box(x+.05,0,q*.18,.28,.1,.12,'#1c1c20')}
+    dancer:walk=>(walk?rig:geo)((k,add)=>k.at(0,walk?KERB:0,0,0,1,()=>{const B='#2f7f78', R='#c4242a', L='#ece7dc'; if(walk) for(const q of [-1,1]) add(q*.8,.9+KERB,()=>{k.beam([.02,.92,q*.1],[.03,.5,q*.15],.2,R); k.beam([.03,.52,q*.15],[0,.1,q*.16],.14,L); for(const y of [.2,.32,.44]) k.put(G.cyl,.01,y,q*.16,.17,.03,.17,R); k.box(.05,0,q*.16,.28,.1,.12,'#1c1c20')});   // walk：從背後看他走路時用，兩隻腳會動
+      else for(const [q,x] of [[1,.3],[-1,-.3]]){k.beam([.02,.9,q*.1],[x*.72+.05,.5,q*.17],.2,R); k.beam([x*.72+.05,.52,q*.17],[x,.1,q*.18],.14,L); for(const y of [.2,.32,.44]) k.put(G.cyl,x+(y-.1)*(q>0?-.1:.24),y,q*.18,.17,.03,.17,R); k.box(x+.05,0,q*.18,.28,.1,.12,'#1c1c20')}
       k.beam([0,.84,0],[.13,1.42,0],.3,'#26262a'); k.put(G.cyl,.02,.92,0,.4,.1,.42,GOLD,{rz:-.22}); k.beam([-.1,.9,.12],[-.2,.5,.2],.07,GOLD); k.put(G.ico,.2,1.56,0,.12,.15,.12,'#d9b092');
       for(const q of [-1,1]){k.beam([.13,1.36,q*.17],[.24,1.16,q*.36],.11,'#26262a'); k.beam([.24,1.16,q*.36],[.45,1.42,q*.38],.095,'#d9b092'); k.put(G.ico,.46,1.44,q*.38,.055,.055,.055,'#d9b092')}
       const S=[[.3,1.62,.36,.36],[.02,1.66,.37,.4],[-.24,1.5,.33,.46],[-.46,1.24,.3,.5],[-.62,.94,.27,.46],[-.72,.66,.24,.36]], P=S.map(([x,y,w,h])=>Array.from({length:7},(_,i)=>{const t=(i-3)/3*1.75; return [x-(1-Math.cos(t))*.06,y+Math.cos(t)*h*.5-h*.28,Math.sin(t)*w]})); for(let i=0;i<5;i++) for(let j=0;j<6;j++) tri(k,[P[i][j],P[i][j+1],P[i+1][j+1],P[i+1][j]],j===0||j===5?GOLD:i%2?'#28716b':B);
-      for(let i=1;i<6;i++) k.put(G.ico,P[i][3][0],P[i][3][1]+.03,0,.09,.05,.05,i%2?R:GOLD); for(let j=0;j<7;j++) k.put(G.tip,P[5][j][0]-.05,P[5][j][1]-.12,P[5][j][2],.09,.26,.09,j%2?R:GOLD,{rx:PI,rz:.3}); k.at(.5,1.56,0,0,1.32,()=>swordlion(k))}),
+      for(let i=1;i<6;i++) k.put(G.ico,P[i][3][0],P[i][3][1]+.03,0,.09,.05,.05,i%2?R:GOLD); for(let j=0;j<7;j++) k.put(G.tip,P[5][j][0]-.05,P[5][j][1]-.12,P[5][j][2],.09,.26,.09,j%2?R:GOLD,{rx:PI,rz:.3}); k.at(.5,1.56,0,0,1.32,()=>swordlion(k))})),
+    knight:hair=>geo(k=>rides(k,hair)),
     mount:coat=>rig((k,add)=>k.at(0,KERB,0,0,1,()=>{horse(k,coat,(s,y,fn,x)=>add(s,y+KERB,fn,x)); k.box(-.04,1.5,0,.5,.1,.46,BOOT); for(const q of [-1,1]){k.beam([1.36,1.76,q*.08],[.3,1.62,q*.1],.025,BOOT); k.beam([-.02,1.5,q*.26],[.06,.86,q*.32],.03,BOOT)}})),
     // 立體機動的人，拆成關節（../scouts.js 接起來）：body 的原點在髖、head 在脖子、手腳各自在上面那個關節，往下垂
     scout:()=>({
