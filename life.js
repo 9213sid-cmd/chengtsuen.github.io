@@ -116,7 +116,7 @@ attribute float snow; varying float vSnow;
     for(let i=1;i<Q.length;i++){const [a,,ka]=Q[i-1],[b,s,kb]=Q[i], l=a.distanceTo(b); let t=left; for(;t<l;t+=STEP){X.push(mix(a.x,b.x,t/l)); Z.push(mix(a.z,b.z,t/l)); S.push(s); K.push(mix(ka,kb,t/l))} left=t-l}
     const span={}; S.forEach((s,i)=>{(span[s]??=[i*STEP,0])[1]=i*STEP}); return {X,Z,S,K,span,len:(X.length-1)*STEP};   // K＝車速倍率，進彎前減速
   }
-  const loop=(P,seg)=>{const c=new THREE.CatmullRomCurve3(P,true,'centripetal'), n=Math.floor(c.getLength()/STEP), q=c.getSpacedPoints(n); return {X:q.map(v=>v.x),Y:q.map(v=>v.y),Z:q.map(v=>v.z),S:q.map(()=>seg),len:n*STEP,loop:true}};
+  const loop=(P,seg)=>{const c=new THREE.CatmullRomCurve3(P,true,'centripetal'); c.arcLengthDivisions=Math.max(200,P.length*8); const n=Math.floor(c.getLength()/STEP), q=c.getSpacedPoints(n); return {X:q.map(v=>v.x),Y:q.map(v=>v.y),Z:q.map(v=>v.z),S:q.map(()=>seg),len:n*STEP,loop:true}};
   const spot=(P,s,o)=>{if(P.loop) s=(s%P.len+P.len)%P.len; const f=Math.min(s/STEP,P.X.length-1.001), i=Math.max(0,Math.floor(f)), t=f-i; return o.set(mix(P.X[i],P.X[i+1],t),P.Y?mix(P.Y[i],P.Y[i+1],t):0,mix(P.Z[i],P.Z[i+1],t)), P.S[i]};
 
   // 街道東端的圓環（coast.js 的 life.turn）：去程 B 的盡頭繞一圈接到回程 A，同一台車一直開下去；到孤城那頭出了結界再從去程回來。兩條路在接點各多留 8 公尺，換路時車身才不會跳
@@ -168,7 +168,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   const guest={on:false,x:0,z:0,twin:true,size:[1.3,2.7,0],list:[{lit:0,veil:0,z:0,hot:false}],touch(x,z,at){const a=this.list[0]; a.z=pm.set(x,0,z).applyMatrix4(segs[0].inv).z; if(at&&!a.hot){const r=veils[0].rings.reduce((p,q)=>q.z>p.z?q:p); r.set(a.z,1.2,0,1)} if(at) a.lit=1; a.hot=at}};
   function yieldTo(dt){
     for(const ring of new Set(crews.filter(c=>c.kind==='car').map(c=>c.path.ring))){let stop=false; for(const P of ring.paths){const on=f=>crews.some(c=>c.path.ring===ring&&c.list.some(a=>(a.path??c.path)===P&&f(a,c))); stop||=!!guest.hail&&on(a=>a===guest.hail); if(!guest.on) continue; let m=2.6,n=-1; for(let i=0;i<P.X.length;i++){const d=(P.X[i]-guest.x)**2+(P.Z[i]-guest.z)**2; if(d<m){m=d; n=i}}
-      if(n>=0) stop||=on((a,c)=>{const q=(n*STEP-a.s)*(a.dir??c.dir)-c.half; return q>-.6&&q<6.5})} ring.hold=mix(ring.hold,stop?0:1,1-Math.exp(-dt*(stop?9:2)))}   // 去程和回程首尾相接，要停一起停
+      if(n>=0) stop||=on((a,c)=>{let q=(n*STEP-a.s)*(a.dir??c.dir); if(P.loop) q-=Math.round(q/P.len)*P.len; q-=c.half; return q>-.6&&q<6.5})} ring.hold=mix(ring.hold,stop?0:1,1-Math.exp(-dt*(stop?9:2)))}   // 去程和回程首尾相接，要停一起停
   }
   function shimmer(dt){                                        // 有東西穿過才亮，過了收成一條線，往外盪出一圈
     const G=guest.list[0]; if(!G.hot) G.lit*=Math.exp(-dt*5);
@@ -193,7 +193,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
       const n=few[c.kind];
       c.list.forEach((a,i)=>{
         let P=a.path??c.path; const lead=c.twin?6:0; a.s+=dt*c.v*(a.dir??c.dir)*(P.ring?.hold??1)*(c.slow?P.K[clamp(Math.round(a.s/STEP),0,P.K.length-1)]*mix(c.slow,1,clamp((a.s-P.span[0][1]+8.5)/6,0,1)):1);
-        if(P.next){pass(a,P,c,lead); P=a.path??c.path} else if(!P.loop){const all=P.len+lead; a.s=((a.s+lead)%all+all)%all-lead}
+        if(P.next){pass(a,P,c,lead); P=a.path??c.path} else if(P.loop){if(P.ring) a.s=(a.s%P.len+P.len)%P.len} else{const all=P.len+lead; a.s=((a.s+lead)%all+all)%all-lead}
         const D=a.dir??c.dir, Q=c.depot&&P===c.path?c.depot:P, len=Q.len;   // 公車走回程車道，去程那段不出現；從調度站開出來
         spot(Q,a.s-c.axle*D,p0); spot(Q,a.s+c.axle*D,p1); const seg=spot(Q,a.s,pm), g=segs[seg]; if(c.bend) c.bow.setX(i,-((pm.x-(p0.x+p1.x)/2)*(p0.z-p1.z)+(pm.z-(p0.z+p1.z)/2)*(p1.x-p0.x))/(p0.distanceTo(p1)||1)/c.axle**2); else if(c.axle>1) pm.addVectors(p0,p1).multiplyScalar(.5);
         const want=n>a.rank?1:0; a.k=dt?clamp((a.k??want)+(want?dt:-dt)*1.5,0,1):want; let k=a.k*(c.kind==='bird'?life.wings:1); if(P.next&&!c.depot) k*=mix(clamp((P.base-a.s)/3,0,1),1,life.rise); else if(!P.loop) k*=clamp(Math.min(c.twin?3:a.s,len-a.s)/3,0,1); if(c.depot) k*=P===c.path?a.s>P.base?life.rise:1:0; const e=c.twin?a.s-P.span[0][1]:0, near=c.twin&&Math.abs(e)<c.half, edge=near||c.twin&&Math.abs(a.s)<c.half; if(g?.k<.05&&!near) k=0; if(c.show&&!(c.twin&&e<=c.half)) k*=c.show(a);   // 人車隨時段增減時漸大漸小，不會停在半大不小
@@ -301,6 +301,11 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     fly.hook=HOOK.map(h=>[-.7,.7].map(q=>{fp.set(h[0]+q,h[1],h[2]); return tips.reduce((a,b)=>b.distanceToSquared(fp)<a.distanceToSquared(fp)?b:a)}));   // 鋼索釘在模型或岩壁最近的地方
     const cord=new THREE.BoxGeometry(1,1,1); fly.w=new THREE.InstancedMesh(cord,new THREE.MeshBasicMaterial({color:'#4b4a48'}),fly.list.length*2); fly.w.frustumCulled=false; home.add(fly.w);
     [[0,9],[.36,7],[.7,11]].forEach(([f,n],q)=>crew(env.actor.bird(),wing,sky,Array.from({length:n},(_,i)=>{const e=Math.ceil(i/2)*(i%2?1:-1); return {s:sky.len*f,off:e*1.5+R(-.5,.5),back:-Math.abs(e)*1.3+R(-.5,.5),y:R(-.8,.8)+q,rank:0,bank:1}}),{kind:'bird',v:8.5+q*.6,dir:1,axle:3,phase:true}));
+    // 去海邊的路（coast.js 的 life.turn.port）：車從圓環過四草大橋到港口，繞一圈回來。shortcut: 自己繞圈，不和大街的車流匯流；要匯流得先做路口的讓車
+    const port=loop(life.turn.port,-1), lit=beamM.clone(), night=()=>(lit.opacity=beamM.opacity,U.uNight.value>.02?1:0), there=()=>life.rise, along=(n,q)=>Array.from({length:n},(_,i)=>({s:port.len*((i+q)/n+R(-.03,.03)),off:q?1.5:-.25,bank:1,rank:i/n*.9})); lit.clippingPlanes=null; port.ring={hold:1,paths:[port]};
+    deal(along(9,0),4).forEach((l,i)=>mate(crew(env.actor.car(['#f1efe9','#d6a93f','#4f7f86','#a34a3e'][i]),free,port,l,{kind:'car',deck:[[-1.3,1,.76,1.54],[1,2.1,.86,.94],[-2.1,-1.3,.86,.94]],v:7.6,dir:1,axle:1.35,half:2.3,show:there}),beam,lit,night));
+    deal(along(6,.5),2).forEach((l,i)=>{const c=crew(i?env.actor.bike():env.actor.moto(),free,port,l,{kind:'car',v:4.8,dir:1,axle:.55,half:1.7,show:there}); if(!i){const b=beam.clone(); b.scale(.55,1,.45); b.translate(-.4,0,0); mate(c,b,lit,night)}});
+    for(const [q,P] of life.turn.quay.entries()){const path=loop(P,-1); deal(spread(path.len,26,9),3).forEach((l,i)=>crew(env.actor.walker(...OUT[i*2+q]),skin({WALK:'6.6'},null),path,l.map(a=>({...a,bank:0})),{kind:'walk',v:1.2,dir:1,axle:.3,phase:true,show:there}))}
   }
 
   // ---- 光暈與雨 ----
@@ -391,7 +396,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   const PHASE=clamp((((Date.now()/864e5-10962.76)/29.530588)%1+1)%1,.05,.95)*2*PI, LUNE=(1-Math.cos(PHASE))/2; orb.moon.material.uniforms.uLit.value.set(Math.sin(PHASE)*.94,Math.sin(PHASE)*.34,-Math.cos(PHASE)); if(env.FEST==='moon') orb.moon.material.uniforms.uLit.value.set(0,0,1);   // 當天真正的月相（2000/1/6 是新月）。shortcut: 每晚都升起來，不照月相算月出月落；要天文準確時再改
   let seen='', horizon=0, mid=0, wide=1;
   function heaven(cam,eye){                                    // 依鏡頭把日月擺好，順便告訴海面：海平線在哪、倒影往哪邊
-    const e=cam.matrixWorld.elements, l=Math.hypot(e[8],e[10])||1, bx=-e[8]/l, bz=-e[10]/l, rx=-bz, rz=bx, {s,m}=orb, on=eye?1:life.rise, D=1200;
+    cam.updateMatrixWorld(); const e=cam.matrixWorld.elements, l=Math.hypot(e[8],e[10])||1, bx=-e[8]/l, bz=-e[10]/l, rx=-bz, rz=bx, {s,m}=orb, on=eye?1:life.rise, D=1200;
     const key=bx.toFixed(3)+bz.toFixed(3); if(!eye&&key!==seen&&life.rim){seen=key; let lo=1e9, hi=-1e9; horizon=-1e9; for(const [x,z] of life.rim){horizon=Math.max(horizon,x*bx+z*bz+15); const q=x*rx+z*rz; lo=Math.min(lo,q); hi=Math.max(hi,q)} mid=(lo+hi)/2; wide=(hi-lo)/2}
     const put=(o,R,x,y,deg,size)=>{const u=o.material.uniforms; u.uFar.value=eye?1:0; if(eye){const a=Math.atan2(SUN.z,SUN.x), q=THREE.MathUtils.degToRad(deg); u.uA.value.set(Math.cos(a)*Math.cos(q),Math.sin(q),Math.sin(a)*Math.cos(q)).multiplyScalar(D).add(eye.position); u.uAt.value.set(0,0); u.uR.value=D*Math.tan(THREE.MathUtils.degToRad(size)); u.uClip.value=-deg/size} else{u.uA.value.set(rx*x+bx*horizon,-2.6,rz*x+bz*horizon); u.uAt.value.set(0,y); u.uR.value=R; u.uClip.value=-y/R}
       o.visible=u.uO.value>.01; if(eye) U.uGl.value.set(eye.position.x,eye.position.z,Math.cos(Math.atan2(SUN.z,SUN.x)),Math.sin(Math.atan2(SUN.z,SUN.x))); else U.uGl.value.set(u.uA.value.x,u.uA.value.z,-bx,-bz); return ease(y,-1.2*R,-.2*R)*u.uO.value};
