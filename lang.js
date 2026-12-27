@@ -35,9 +35,11 @@
     plain:[0,'平常','平日','ふだん','평상시','Día normal'],xmas:[0,'聖誕節','圣诞节','クリスマス','크리스마스','Navidad'],eve:[0,'跨年','跨年','年越し','새해맞이','Nochevieja'],cny:[0,'農曆新年','农历新年','旧正月','설날','Año Nuevo Lunar'],
     yuan:[0,'元宵節','元宵节','元宵節','정월대보름','Faroles'],mazu:[0,'媽祖誕辰','妈祖诞辰','媽祖生誕祭','마조 탄신일','Natalicio de Mazu'],grad:[0,'畢業季','毕业季','卒業シーズン','졸업 시즌','Graduación'],duan:[0,'端午節','端午节','端午節','단오절','Barcos Dragón'],
     qixi:[0,'七夕','七夕','七夕','칠석',0],pudu:[0,'中元節','中元节','中元節','중원절','Fantasmas'],moon:[0,'中秋節','中秋节','中秋節','중추절','Medio Otoño'],kong:[0,'孔子誕辰','孔子诞辰','孔子生誕祭','공자 탄신일','Día de Confucio'],hallow:[0,'萬聖節','万圣节','ハロウィン','핼러윈',0],
-    // 案名，寫在英文小標題旁邊。ΑΓΚΩΝ 不翻，和大標題一樣的字、英文、繁中不重複
-    '孤城':[0,0,0,0,'외로운 성','Ciudad solitaria'],'从眾':[0,0,'从众','衆に従う','군중을 따르다','Seguir a la multitud'],'馬桶刷':[0,0,'马桶刷','トイレブラシ','변기 솔','Escobilla de baño'],
-    '有風的地方':[0,0,'有风的地方','風のある場所','바람이 있는 곳','Donde hay viento'],'棟如森與商':[0,0,'栋如森与商','森のような建築とビジネス','숲을 닮은 건물과 비즈니스','Edificio-bosque y negocios'],'零碳單元':[0,0,'零碳单元','ゼロカーボンユニット','탄소 제로 유닛','Unidad de carbono cero'],'街角':[0,0,0,'街角','길모퉁이','La esquina'],'嶼見前山':[0,0,'屿见前山','島で出会う前の山','섬에서 만난 앞산','Encuentro con la colina'],'壁上觀':[0,0,'壁上观','高みの見物','강 건너 불구경','Ver los toros desde la barrera'],
+    // 案名的譯名（使用者 2026-12-27 要求全部補齊）：小島左下角、圖片牆、選單、座標、內頁開頭都用這份。大標題本身不換；0＝和大標題或英文小標題一樣，不重複
+    '孤城':['Lone City',0,'孤独之城','孤立した城','외로운 성','Ciudad solitaria'],'从眾':['Following the Crowd',0,'从众','衆に従う','군중을 따르다','Seguir a la multitud'],'馬桶刷':[0,0,'马桶刷','トイレブラシ','변기 솔','Escobilla de baño'],
+    '有風的地方':['Where the Wind Is',0,'有风的地方','風のある場所','바람이 있는 곳','Donde hay viento'],'壁上觀':['Watching from the Wall',0,'壁上观','高みの見物','강 건너 불구경','Ver los toros desde la barrera'],'ΑΓΚΩΝ':['Elbow','手肘','手肘','肘','팔꿈치','Codo'],
+    'JELLY BOB':[0,'果凍鮑伯','果冻鲍勃','ジェリー・ボブ','젤리 밥',0],'嶼見前山':['Meeting the Front Hill',0,'屿见前山','島で出会う前の山','섬에서 만난 앞산','Encuentro con la colina'],'棟如森與商':['Forest Building and Business',0,'栋如森与商','森のような建築とビジネス','숲을 닮은 건물과 비즈니스','Edificio-bosque y negocios'],
+    '零碳單元':['Zero-Carbon Unit',0,'零碳单元','ゼロカーボンユニット','탄소 제로 유닛','Unidad de carbono cero'],'街角':['Street Corner',0,'街道转角','まちかど','길모퉁이','La esquina'],
     // 帶路的動物
     '安平劍獅':[0,0,'安平剑狮','安平の剣獅','칼을 문 안핑 사자','León de la espada'],'台灣黑狗':[0,0,'台湾黑狗','台湾犬','대만 검둥개','Perro de Formosa'],'橘貓':[0,0,'橘猫','茶トラ猫','치즈 고양이','Gato naranja'],'老鼠':[0,0,'老鼠','ネズミ','쥐','Ratón'],
     // 名片
