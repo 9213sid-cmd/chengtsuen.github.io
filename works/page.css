@@ -10,6 +10,8 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
 .tune,.langs{position:absolute;z-index:3;top:calc(var(--gut)/2);right:calc(var(--gut) - 10px);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;cursor:pointer}.tune svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #lang{right:calc(var(--gut) + 34px)}.langs{justify-items:end;width:auto;height:auto;top:calc(var(--gut)/2 + 54px);right:var(--gut);list-style:none;text-align:right;cursor:auto}.langs button{min-height:36px;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.langs button:is(:hover,[aria-pressed=true]){text-decoration:underline;text-underline-offset:6px}
 :is(.home,.tune):hover{opacity:.75}.home{margin-left:-12px;padding:0 12px}.logo{display:block;height:13.5px;overflow:visible}.logo path{stroke-width:26}.logo path+path{transform:scaleY(1.7);transform-origin:0 171px}   /* 和街區頁左上角的 logo 一樣 */
+/* 回主頁的房子：固定在右下角，電腦上放在頁邊的空白裡，不蓋到圖。白線外面有一圈細深邊，壓在深淺不一的圖上都看得到；白底的段落換成黑線 */
+.house{position:fixed;z-index:4;right:max(4px,(var(--gut) - 44px)/2);bottom:10px;width:44px;height:44px;display:grid;place-items:center;color:#fff}.house svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.house path:first-child{stroke:#0009;stroke-width:3.6}.house.ink{color:var(--dark)}.house.ink path:first-child{stroke:none}.house:hover{opacity:.75}
 
 .cover{min-height:100svh;display:grid;place-content:center;text-align:center;padding:80px var(--gut);position:relative}
 .cover h1{font-size:clamp(32px,5vw,62px);line-height:1.3;letter-spacing:.42em;margin-right:-.42em}
@@ -26,7 +28,7 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
 .name h1{font-size:clamp(34px,5vw,84px);line-height:1.3;letter-spacing:.3em;margin-right:-.3em}
 .name p{margin-top:10px;letter-spacing:.08em;line-height:1.8}
 .name small{display:block;margin-top:10px;font-size:13px;letter-spacing:.14em}
-.name .team{word-break:keep-all}
+.name .team{word-break:keep-all}.name small[data-k]{letter-spacing:.04em;line-height:1.65}
 /* 還沒往下滑時：左下角的小案名，大標快亮起來才淡掉；中間的箭頭慢慢閃，一滑就收。100vh - 100svh 是手機網址列會蓋住的高度 */
 .tag,.down{position:absolute;bottom:calc(100vh - 100svh + var(--gut));text-shadow:0 0 10px #000a}
 .tag{left:var(--gut);max-width:calc(50vw - var(--gut) - 44px);font-size:14px;line-height:1.7;letter-spacing:.04em;opacity:clamp(0,(.3 - var(--p))*12,1)}.tag b{display:block;font-size:18px;letter-spacing:.12em}
@@ -72,7 +74,7 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
 .street .scene img+img{mix-blend-mode:plus-lighter;opacity:clamp(.002,(var(--p) - var(--t))*14,1)}
 .street .scene .glow{inset:35.242% auto auto 0;width:56.987%;height:64.758%;transition:opacity .7s}
 .street .scene .road{opacity:1;--r:calc(-32% + 190%*max(0,var(--p) - .32));mask-image:radial-gradient(120% 120% at 34% 78%,#000 var(--r),#0000 calc(var(--r) + 32%))}
-.street .name{left:67.5%;right:4%;top:28%}.street .name::before{content:"";position:absolute;z-index:-1;inset:-22% -14%;background:radial-gradient(closest-side,#181818 45%,#18181800)}
+.street .name{left:67.5%;right:max(4%,var(--w) + var(--l) - 100vw + var(--gut));top:28%}.street .name::before{content:"";position:absolute;z-index:-1;inset:-22% -14%;background:radial-gradient(closest-side,#181818 45%,#18181800)}
 .street~main>.toc{background:linear-gradient(#161616,var(--dark) 50%)}
 /* JELLY BOB：直式的圖靠左，兩側淡進黑暗；燈先亮，光再往外散 */
 .bedside{--night:#0b0b0d;background:var(--night)}
@@ -84,7 +86,7 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
 .bedside~main>.toc{background:linear-gradient(#0b0b0d,var(--dark) 50%)}
 @media(max-aspect-ratio:4/3){
  .bedside .scene{--w:max(100vw,71.5vh);left:clamp(100vw - var(--w),50vw - .46*var(--w),0px)}
- .bedside .name{left:calc(var(--gut) - max(100vw - var(--w),50vw - .46*var(--w)));right:auto;width:calc(100vw - 2*var(--gut));top:auto;bottom:calc(100vh - 34vh);text-align:center}
+ .bedside .name{left:calc(var(--gut) - max(100vw - var(--w),50vw - .46*var(--w)));right:auto;width:calc(100vw - 2*var(--gut));top:max(72px,12vh);bottom:auto;text-align:center}
  .dawn .name{left:calc(var(--gut) - var(--l));right:calc(var(--w) + var(--l) - 100vw + var(--gut));text-align:center}
  :is(.dusk,.clearing,.rain,.rumble,.drip,.street) .name{left:calc(var(--gut) - var(--l));right:calc(var(--w) + var(--l) - 100vw + var(--gut));text-align:center}
  .dusk .name{top:14%}
@@ -155,7 +157,7 @@ dialog :is(.prev,.next){top:56px;bottom:56px;right:0;width:56px;height:auto}dial
 @media(orientation:portrait){dialog{padding:56px 12px}dialog :is(.prev,.next){top:auto;bottom:0;height:56px}}
 html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 
-footer{padding:clamp(56px,7vw,110px) var(--gut) 60px}
+footer{padding:clamp(56px,7vw,110px) var(--gut) 76px}
 footer nav{display:flex;justify-content:space-between;gap:24px}
 footer nav a{text-decoration:none;font-weight:700;font-size:clamp(18px,2.2vw,28px);line-height:1.5}
 footer nav a:last-child{text-align:right}

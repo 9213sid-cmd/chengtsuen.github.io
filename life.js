@@ -1,15 +1,15 @@
 // 街區的動態：行人、行車、飛鳥、時間、天氣、夜間燈光。座標單位是公尺
-window.LIFE=(THREE,{W,ROAD,KERB,WORKS,LAYOUT,scene,env,sun,hemi,SUN})=>{
+window.LIFE=(THREE,{W,ROAD,KERB,WORKS,LAYOUT,scene,env,sun,hemi,SUN,small})=>{
   const V=THREE.Vector3, M4=THREE.Matrix4, C=c=>new THREE.Color(c), clamp=THREE.MathUtils.clamp, mix=THREE.MathUtils.lerp, ease=THREE.MathUtils.smoothstep, PI=Math.PI;
   let seed=11; const rnd=()=>(seed=seed*16807%2147483647)/2147483647, R=(a,b)=>a+(b-a)*rnd(), pick=a=>a[Math.floor(rnd()*a.length)];
   const U=Object.fromEntries(['Night','Late','Wet','Mist','Cloud','Time'].map(k=>['u'+k,{value:0}])); U.uMistC={value:C('#ccc')}; U.uSkyC={value:C('#ccc')}; U.uPop={value:[0,1,2].map(()=>new THREE.Vector4())}; U.uBell={value:new V()}; U.uRing2={value:new THREE.Vector4()}; Object.assign(U,{uHor:{value:new THREE.Vector4()},uGl:{value:new THREE.Vector4()},uGlW:{value:new V(1,0,1)},uGlC:{value:new V()},uTint:{value:new THREE.Vector4()}});   // 後五個給海面用：海平線、日月的倒影、黃昏的顏色
 
   // ---- 光場：每塊方塊的燈先算成一個立體網格（亮度＋方向），畫面上每個點查一次就好，燈再多也不會變慢 ----
-  const vol=(d,n)=>{const t=new THREE.Data3DTexture(d,...n); t.format=THREE.RGBAFormat; t.minFilter=t.magFilter=THREE.LinearFilter; t.unpackAlignment=1; t.needsUpdate=true; return t}, NONE=vol(new Uint8Array(4),[1,1,1]), PEAK=6;
+  const vol=(d,n)=>{const t=new THREE.Data3DTexture(d,...n); t.format=THREE.RGBAFormat; t.minFilter=t.magFilter=THREE.LinearFilter; t.unpackAlignment=1; t.needsUpdate=true; if(d.length>4) t.onUpdate=()=>t.image.data=null; return t}, NONE=vol(new Uint8Array(4),[1,1,1]), PEAK=6;
   const tiles=[], tile=(obj,box)=>{const T={obj,box,lights:[],mats:new Map(),u:{uInv:{value:new M4()},uVol:{value:NONE},uDir:{value:NONE},uOrg:{value:new V()},uSize:{value:new V(1,1,1)}}}; tiles.push(T); return T};
   function bake(T){                                           // shortcut: 光不會被牆擋住，只靠距離、方向和面的朝向；要有真正的影子得先在 Blender 烘焙
     const L=T.lights, b=new THREE.Box3(), p=new V(); if(!L.length) return; for(const l of L){p.set(l[0],l[1],l[2]); b.expandByPoint(p.clone().subScalar(l[8])); b.expandByPoint(p.addScalar(l[8]))} b.intersect(T.box);
-    const s=b.getSize(new V()), c=Math.max(.4,Math.cbrt(s.x*s.y*s.z/420000)), n=s.toArray().map(v=>Math.ceil(v/c)+1), N=n[0]*n[1]*n[2], E=new Float32Array(N*6), o=b.min;
+    const s=b.getSize(new V()), c=Math.max(small?.55:.4,Math.cbrt(s.x*s.y*s.z/(small?160000:420000))), n=s.toArray().map(v=>Math.ceil(v/c)+1), N=n[0]*n[1]*n[2], E=new Float32Array(N*6), o=b.min;
     for(const [lx,ly,lz,dx,dy,dz,kind,cos,rad,r,g,bl] of L){
       const a=[lx-o.x,ly-o.y,lz-o.z], lo=a.map(v=>Math.max(0,Math.ceil((v-rad)/c))), hi=a.map((v,i)=>Math.min(n[i]-1,Math.floor((v+rad)/c))), lum=(r+g+bl)/3;
       for(let k=lo[2];k<=hi[2];k++) for(let j=lo[1];j<=hi[1];j++) for(let i=lo[0];i<=hi[0];i++){
@@ -55,10 +55,11 @@ ${env.FEST==='eve'?'{float d=distance(vW.xz,uBell.xy); vec2 r=d-uRing2.xz; vec2 
   if(uMist>.002){ float m=uMist*exp(-max(vW.y,0.)/13.)*(.32+1.*vn(vW.xz*.035+vec2(uTime*.05,uTime*.02)))*smoothstep(-9.,-.2,vW.y); outgoingLight=mix(outgoingLight,uMistC,clamp(m,0.,.9)); }
 }
 #include <opaque_fragment>`;
-  const wired=(m,u)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,u);
+  // 街景的面共用頂點，所以沒有自己的法線（只有護岸和東嶼坪嶼的地面有平滑的），在畫面上用位置的變化算出來；陰影的偏移也跟著改到這裡算
+  const FLAT='#ifdef FLAT\nvarying vec3 vF;\n#endif', wired=(m,u)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,u);
     s.vertexShader=`attribute vec4 glow; varying vec4 vGlow; varying vec3 vL,vW; uniform mat4 uInv; uniform float uTime;
 #ifdef WALK
-attribute vec2 swing; attribute float phase,hinge;
+attribute vec2 swing; attribute float phase,hinge; uniform float uWalk;
 #endif
 #ifdef FLAP
 attribute float phase;
@@ -72,12 +73,21 @@ attribute float bow;
 #ifdef SNOW
 attribute float snow; varying float vSnow;
 #endif
-`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+${FLAT}
+`+s.vertexShader.replace('#include <normal_vertex>',`#ifdef FLAT
+  vNormal=transformedNormal;
+#else
+  #include <normal_vertex>
+#endif`).replace('#include <shadowmap_vertex>',`#ifdef FLAT
+  #define inverseTransformDirection(d,m) (dot(d,d)<.1?vec3(0.):normalize((vec4(d,0.)*m).xyz))
+#endif
+#include <shadowmap_vertex>
+#undef inverseTransformDirection`).replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef SNOW
   vSnow=snow;
 #endif
 #ifdef WALK
-  {float a=sin(phase+uTime*WALK)*swing.x*.55, y=transformed.y-swing.y, x=transformed.x-hinge; if(swing.x!=0.) transformed.xy=vec2(hinge+x*cos(a)-y*sin(a),swing.y+x*sin(a)+y*cos(a)); transformed.y+=abs(cos(phase+uTime*WALK))*.035;}
+  {float a=sin(phase+uTime*uWalk)*swing.x*.55, y=transformed.y-swing.y, x=transformed.x-hinge; if(swing.x!=0.) transformed.xy=vec2(hinge+x*cos(a)-y*sin(a),swing.y+x*sin(a)+y*cos(a)); transformed.y+=abs(cos(phase+uTime*uWalk))*.035;}
 #endif
 #ifdef SWIM
   {float x=transformed.x, z0=transformed.z, w=3.4/SWIM, q=uTime*1.9+phase-x*w*-1., m=SWIM*.05*(.3+.7*smoothstep(.5,-.5,x/SWIM)); transformed.z+=bow*x*x+sin(q)*m; transformed.x-=z0*(2.*bow*x+cos(q)*m*w); transformed.y+=smoothstep(1.3,2.1,transformed.y)*sin(uTime*1.4+phase*2.+x*.4)*.08;}   // 魚身左右擺，過彎時沿路線彎
@@ -89,13 +99,35 @@ attribute float snow; varying float vSnow;
   #ifdef USE_INSTANCING
     w=instanceMatrix*w;
   #endif
-  w=modelMatrix*w; vW=w.xyz; vL=(uInv*w).xyz; vGlow=glow;}`);
+  w=modelMatrix*w; vW=w.xyz; vL=(uInv*w).xyz; vGlow=glow;}
+  #ifdef FLAT
+    vF=transformed;
+    #ifdef USE_INSTANCING
+      vF=mat3(instanceMatrix)*vF;
+    #endif
+    vF=mat3(modelMatrix)*vF;
+  #endif`);
     // 節日的薄雪：只落在朝上的面，邊緣用雜訊打散，草和瓦還看得到
-    s.fragmentShader=HEAD+'#ifdef SNOW\nvarying float vSnow;\n#endif\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    s.fragmentShader=HEAD+`#ifdef SNOW
+varying float vSnow;
+#endif
+${FLAT}
+`+s.fragmentShader.replace('#include <shadowmap_pars_fragment>',`#include <shadowmap_pars_fragment>
+#if defined(FLAT)&&defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+  uniform mat4 directionalShadowMatrix[NUM_DIR_LIGHT_SHADOWS]; vec4 vShade[NUM_DIR_LIGHT_SHADOWS];
+#endif`).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+#ifdef FLAT
+  {vec3 f=normalize(cross(dFdx(vF),dFdy(vF))); bool own=dot(vNormal,vNormal)<.1; if(own) normal=nonPerturbedNormal=normalize((viewMatrix*vec4(f,0.)).xyz);
+  #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+    for(int i=0;i<NUM_DIR_LIGHT_SHADOWS;i++) vShade[i]=vDirectionalShadowCoord[i]+(own?directionalShadowMatrix[i]*vec4(f*faceDirection*directionalLightShadows[i].shadowNormalBias,0.):vec4(0.));
+    #define vDirectionalShadowCoord vShade
+  #endif
+  }
+#endif`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 #ifdef SNOW
   {float f=inverseTransformDirection(normal,viewMatrix).y, n=vn(vW.xz*.9)*.6+vn(vW.xz*3.1+vW.y)*.4; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.92,.95),min(vSnow*4.,1.)*smoothstep(.42,1.05,f*(.25+n)-(1.-vSnow)*.2)*.7);}
 #endif`).replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=1.-.3*uWet;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directDiffuse*=1.-.72*uCloud*smoothstep(.42,.62,vn(vW.xz*.013+vec2(uTime*.045,uTime*.02))*.75+vn(vW.xz*.04+uTime*.06)*.25);').replace('#include <opaque_fragment>',BODY)}; return m};
-  const own=[], dress=(m,T)=>{if(Array.isArray(m)) return m.map(q=>dress(q,T)); if(!m.isMeshStandardMaterial) return m; if(!T.mats.has(m)){const c=m.clone(); if(m.userData.snow) c.defines={...c.defines,SNOW:1}; if(c.transparent&&c.opacity<1&&!c.userData.dense) c.defines={...c.defines,SHEER:1}; own.push([c,c.envMapIntensity]); T.mats.set(m,wired(c,T.u))} return T.mats.get(m)};
+  const own=[], dress=(m,T)=>{if(Array.isArray(m)) return m.map(q=>dress(q,T)); if(!m.isMeshStandardMaterial) return m; if(!T.mats.has(m)){const c=m.clone(); if(m.userData.snow) c.defines={...c.defines,SNOW:1}; if(m.userData.flat) c.defines={...c.defines,FLAT:1}; if(c.transparent&&c.opacity<1&&!c.userData.dense) c.defines={...c.defines,SHEER:1}; own.push([c,c.envMapIntensity]); T.mats.set(m,wired(c,T.u))} return T.mats.get(m)};
 
   // ---- 路線：沿整條街每半公尺取一點，記下在哪一塊方塊上；方塊拆開或縮小時跟著走 ----
   const L0=LAYOUT(0), STEP=.5, segs=[], frameOf=o=>new M4().makeRotationY(-o.h).setPosition(o.x,0,o.z);
@@ -139,9 +171,9 @@ attribute float snow; varying float vSnow;
   const solid=new Set();
   function survey(mesh,at,box){                                // 高度 15 公分到 1.7 公尺之間的東西才算擋路
     const near=survey.near??=(()=>{const s=new Set(), B=lane(7); B.X.forEach((x,i)=>{for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++) s.add((Math.round(x)+a)*20000+Math.round(B.Z[i])+b)}); return s})();
-    const p=mesh.geometry.attributes.position.array, m=at.clone().multiply(mesh.matrix), v=new V();
-    for(let i=0;i<p.length;i+=9){const y0=Math.min(p[i+1],p[i+4],p[i+7]), y1=Math.max(p[i+1],p[i+4],p[i+7]); if(y0>1.7||y1<.15) continue;
-      let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(let j=0;j<9;j+=3){v.set(p[i+j],0,p[i+j+2]).applyMatrix4(m); x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)}
+    const p=mesh.geometry.attributes.position.array, ix=mesh.geometry.index.array, m=at.clone().multiply(mesh.matrix), v=new V();
+    for(let i=0;i<ix.length;i+=3){const t=[ix[i]*3,ix[i+1]*3,ix[i+2]*3], a=p[t[0]+1], b=p[t[1]+1], c=p[t[2]+1], y0=Math.min(a,b,c), y1=Math.max(a,b,c); if(y0>1.7||y1<.15) continue;
+      let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const j of t){v.set(p[j],0,p[j+2]).applyMatrix4(m); x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)}
       if(x1-x0>4||z1-z0>4||!near.has(Math.round((x0+x1)/2)*20000+Math.round((z0+z1)/2))) continue;
       for(let a=Math.round(x0/.15);a<=Math.round(x1/.15);a++) for(let b=Math.round(z0/.15);b<=Math.round(z1/.15);b++) solid.add(a*20000+b)}
   }
@@ -151,7 +183,7 @@ attribute float snow; varying float vSnow;
   // 結界：孤城是另一個世界（進擊的巨人）。同一個位置同時放車和馬，各自只畫自己那一側，交界上才亮光。拆開方塊時兩側的光幕各跟著自己那一塊
   // shortcut: 孤城是第一塊、街道朝 +x，切面固定垂直 x 軸；作品換順序時要改
   const side=(...s)=>({planes:s.map(q=>new THREE.Plane(new V(q,0,0),0)),x:{value:new THREE.Vector2(1e6,1e6)}}), HERE=side(1), THERE=side(-1,1);   // THERE 有左右兩面：右邊是結界，左邊是孤城的盡頭
-  const skin=(d,at=HERE)=>{const m=base.clone(); m.defines={...m.defines,ACTOR:1,...d}; if(at){m.defines.GATE=1; m.clippingPlanes=at.planes; m.clipShadows=true} return wired(m,at?{...A.u,uGate:at.x}:A.u)};
+  const skin=(d,at=HERE)=>{const m=base.clone(); m.defines={...m.defines,ACTOR:1,...d,...d?.WALK&&{WALK:1}}; if(at){m.defines.GATE=1; m.clippingPlanes=at.planes; m.clipShadows=true} return wired(m,{...A.u,...at&&{uGate:at.x},...d?.WALK&&{uWalk:{value:+d.WALK}}})};   // 步伐快慢用變數傳，同一種著色器才只編譯一次
   const sheet=new THREE.PlaneGeometry(W,16); sheet.rotateY(PI/2); sheet.translate(0,8-KERB,0);
   const veils=[0,1].map(()=>{const hits=Array.from({length:10},()=>new THREE.Vector4()), glow=new Float32Array(10), rings=Array.from({length:8},()=>new THREE.Vector4(0,0,9,0));
     const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uHit:{value:hits},uGlow:{value:glow},uRing:{value:rings}},vertexShader:'varying vec2 p; void main(){p=vec2(position.z,position.y); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -470,6 +502,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     hour:15.4,weather:'clear',live:true,rain:0,wings:1.2,bg:{},tile,dress,survey:(m,s)=>survey(m,segs.find(q=>q.obj===s).at),
     start(){people(); smoke(); extras(); petals(); life.moved(); sky(0,true); walk(0)},
     light(T,list,halo=[]){T.lights.push(...list); halos(T,halo)},
+    relight(){for(const T of tiles) T.done=false},   // 顯示卡的資料掉了，網格要重算（算完只留在顯示卡上）
     bake(){const T=tiles.find(t=>!t.done); if(!T) return false; T.done=true; bake(T); return true},   // 一次算一塊，畫面才不會卡住
     moved(gap=0){for(const T of tiles){T.obj.updateMatrixWorld(); T.u.uInv.value.copy(T.obj.matrixWorld).invert()} for(const s of segs){s.d.multiplyMatrices(s.obj.matrixWorld,s.inv); s.k=s.obj.scale.x} const cut=gap>.3||segs.some(s=>s.k<.95); for(const s of segs) s.cut=cut; part(gap)},
     set(o){Object.assign(life,o); sky(0,o.snap)},

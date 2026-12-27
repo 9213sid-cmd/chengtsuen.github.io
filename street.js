@@ -4,11 +4,13 @@
 window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   const H=W/2, PI=Math.PI, V=THREE.Vector3, UP=new V(0,1,0), TRAD=FEST==='cny';   // TRAD：天后宮旁有繞廟的小隊伍；媽祖誕辰（mazu）是大隊伍走大街，不用這個
   let seed=1; const R=(a,b)=>{seed=seed*16807%2147483647; return a+(b-a)*seed/2147483647}, pick=a=>a[Math.floor(R(0,a.length-1e-6))];
-  const raw=g=>(g.index?g.toNonIndexed():g).attributes.position.array;
+  const raw=g=>(g.index?g.toNonIndexed():g).attributes.position.array, solo=g=>{const o=g.toNonIndexed(); o.computeVertexNormals(); return o};   // solo：給會動的東西用，每面自己有法線
   const G={box:raw(new THREE.BoxGeometry(1,1,1)),cyl:raw(new THREE.CylinderGeometry(.5,.5,1,10)),cone:raw(new THREE.CylinderGeometry(.3,.5,1,9)),tip:raw(new THREE.ConeGeometry(.5,1,9)),
     ico:raw(new THREE.IcosahedronGeometry(1,1)),ring:raw(new THREE.TorusGeometry(.5,.045,4,14)),rock:raw(new THREE.IcosahedronGeometry(1,0)),
     wedge:[[-1,0,1],[-1,0,-1],[-1,1,-1], [1,0,-1],[1,0,1],[1,1,-1], [1,0,-1],[1,1,-1],[-1,1,-1], [1,0,-1],[-1,1,-1],[-1,0,-1], [-1,0,1],[-1,1,-1],[1,1,-1], [-1,0,1],[1,1,-1],[1,0,1]].flatMap(([x,y,z])=>[x/2,y,z/2]),
     gable:[[-1,0,-1],[-1,0,1],[-1,1,0], [1,0,1],[1,0,-1],[1,1,0], [-1,0,1],[1,0,1],[1,1,0], [-1,0,1],[1,1,0],[-1,1,0], [1,0,-1],[-1,0,-1],[-1,1,0], [1,0,-1],[-1,1,0],[1,1,0], [-1,0,-1],[1,0,-1],[1,0,1], [-1,0,-1],[1,0,1],[-1,0,1]].flatMap(([x,y,z])=>[x/2,y,z/2])};
+  // 相鄰的面共用頂點（p 位置、i 面），資料量只剩五分之一；每面的法線在 life.js 的著色器裡算
+  for(const n in G){const a=G[n], at=new Map(), p=[], i=[]; for(let q=0;q<a.length;q+=3){const k=[a[q],a[q+1],a[q+2]].map(v=>Math.round(v*1e5)).join(); if(!at.has(k)){at.set(k,p.length/3); p.push(a[q],a[q+1],a[q+2])} i.push(at.get(k))} G[n]={p,i}}
   const C={walk:'#c3bbad',joint:'#aea696',kerb:'#dcd6ca',mark:'#d8d3c6',yellow:'#d9b452',pave:'#cfc6b5',brick:'#b98d72',lawn:'#94a474',lawn2:'#a5b182',earth:'#b8a88c',rock:'#a59c8f',rock2:'#8f877b',
     water:'#5aa19d',water2:'#7dbab3',trunk:'#77614d',wood:'#80604a',tile:'#b0644a',temple:'#c8803f',ridge:'#547d67',red:'#a5443a',asphalt:'#5e5a53',steel:'#949b9a',glass:'#64767a',dark:'#56514c'};
   const BARE=new Set([C.walk,C.joint,C.kerb,C.mark,C.yellow,C.pave,C.brick,C.water,C.water2,C.trunk,C.temple,C.ridge,C.red,C.asphalt,C.glass,'#64767c','#c9c2b4','#c9a78c','#d9b092','#e2d6c0','#d3c7b4','#3b4654','#3c3f42']);   // 不積雪：路面、水面、皮膚、廟和深色屋頂
@@ -17,16 +19,17 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   let seed2=5; const Q=()=>(seed2=seed2*16807%2147483647)/2147483647, WARM=['#ffcf8f','#ffdcae','#ffe9cc','#ffc37a','#dfe9ff'];   // 燈光用自己的亂數，才不會動到樹和房子的位置
   const PANE='#64767c';                                               // 不會亮的玻璃：車窗、停工的廠房
 
-  const v=new V(), tS=new V(), tQ=new THREE.Quaternion(), tE=new THREE.Euler(), tM=new THREE.Matrix4();   // put 要叫好幾萬次，共用同一組
+  const NIL=[0,0,0,0], v=new V(), tS=new V(), tQ=new THREE.Quaternion(), tE=new THREE.Euler(), tM=new THREE.Matrix4();   // put 要叫好幾萬次，共用同一組
   class Kit{
-    constructor(){this.s=[]; this.dry=FEST!=='xmas'; this.spots=[]; this.p=[]; this.c=[]; this.g=[]; this.lights=[]; this.halos=[]; this.off=false; this.m=new THREE.Matrix4()}
+    constructor(){this.i=[]; this.s=[]; this.dry=FEST!=='xmas'; this.spots=[]; this.p=[]; this.c=[]; this.g=[]; this.n=[]; this.lights=[]; this.halos=[]; this.off=false; this.m=new THREE.Matrix4()}
     at(x,y,z,r,s,fn){const old=this.m; this.m=old.clone().multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromAxisAngle(UP,r),new V(s,s,s))); fn(); this.m=old}
     put(a,x,y,z,sx,sy,sz,c,{rx=0,ry=0,rz=0,rough=0,grad=0,glow=0}={}){
       const k=col(c), t=R(.95,1.05), n=R(0,9); if(this.off) return; const m=tM.compose(v.set(x,y,z),tQ.setFromEuler(tE.set(rx,ry,rz)),tS.set(sx,sy,sz)).premultiply(this.m);
       const white=this.dry||glow||sy<.05||BARE.has(c)?0:255;
       const e=this.shine(c,glow,sx,sy,sz);
-      for(let i=0;i<a.length;i+=3){
-        v.set(a[i],a[i+1],a[i+2]); const g=t*(1+grad*v.y);
+      const P=a.p, b=this.p.length/3; for(const i of a.i) this.i.push(b+i);
+      for(let i=0;i<P.length;i+=3){
+        v.set(P[i],P[i+1],P[i+2]); const g=t*(1+grad*v.y);
         if(rough) v.multiplyScalar(1+rough*Math.sin(v.x*7+v.y*11+v.z*5+n));
         v.applyMatrix4(m); this.p.push(v.x,v.y,v.z); this.c.push(k.r*g,k.g*g,k.b*g); this.g.push(e[0],e[1],e[2],e[3]); this.s.push(white);
       }
@@ -46,13 +49,14 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
     gable(x,y,z,w,h,d,c,o){this.put(G.gable,x,y,z,w,h,d,c,o)}
     beam(a,b,t,c){const d=new V(...b).sub(new V(...a)), l=d.length(), e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(1,0,0),d.normalize())); this.put(G.box,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,l,t,t,c,{rx:e.x,ry:e.y,rz:e.z})}
     face([a,b,d],c){const k=col(c), up=(b[2]-a[2])*(d[0]-a[0])-(b[0]-a[0])*(d[2]-a[2])>=0; for(const q of up?[a,b,d]:[a,d,b])   // 面一律朝上，陰影才不會起雜點
-     {const v=new V(...q).applyMatrix4(this.m); this.p.push(v.x,v.y,v.z); this.c.push(k.r,k.g,k.b); this.g.push(0,0,0,0); this.s.push(!this.dry&&(c===C.lawn||c===C.lawn2||c===C.earth)?110:0)}}
+      this.dot(v.set(...q).applyMatrix4(this.m),k,!this.dry&&(c===C.lawn||c===C.lawn2||c===C.earth)?110:0)}
+    dot(v,k,snow=0,e=NIL,n){this.i.push(this.p.length/3); this.p.push(v.x,v.y,v.z); this.c.push(k.r,k.g,k.b); this.g.push(e[0],e[1],e[2],e[3]); this.s.push(snow); if(n) this.n.push(n.x,n.y,n.z)}   // 不共用的頂點；n 是平滑的法線，要在其他東西之前先放
     // 平面或台地：top 是上緣，bot 是下緣（可外擴成斜坡）
     area(top,y,c,h=0,side=c,bot=top,hole=[]){
       const two=P=>P.map(([x,z])=>new THREE.Vector2(x,z)), all=[...top,...hole]; for(const f of THREE.ShapeUtils.triangulateShape(two(top),hole.length?[two(hole)]:[])) this.face(f.map(i=>[all[i][0],y+h,all[i][1]]),c);
       if(h) top.forEach(([x,z],i)=>{const j=(i+1)%top.length, a=[x,y+h,z], b=[top[j][0],y+h,top[j][1]], e=[bot[i][0],y,bot[i][1]], f=[bot[j][0],y,bot[j][1]], s=side; this.face([a,e,f],s); this.face([a,f,b],s)});
     }
-    mesh(mat){const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3)); g.setAttribute('glow',new THREE.Uint8BufferAttribute(this.g,4,true)); if(FEST==='xmas') g.setAttribute('snow',new THREE.Uint8BufferAttribute(this.s,1,true)); g.computeVertexNormals(); const o=new THREE.Mesh(g,mat); o.castShadow=o.receiveShadow=true; Object.assign(o.userData,{lights:this.lights,halos:this.halos}); return o}
+    mesh(mat){const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3)); g.setAttribute('glow',new THREE.Uint8BufferAttribute(this.g,4,true)); if(FEST==='xmas') g.setAttribute('snow',new THREE.Uint8BufferAttribute(this.s,1,true)); g.setIndex(this.i); if(this.n.length){const n=new Float32Array(this.p.length); n.set(this.n); g.setAttribute('normal',new THREE.BufferAttribute(n,3))} const o=new THREE.Mesh(g,mat); o.castShadow=o.receiveShadow=true; Object.assign(o.userData,{lights:this.lights,halos:this.halos}); return o}
   }
   const clamp=v=>Math.max(-H,Math.min(H,v)), mix=(a,b,t)=>a+(b-a)*t;
   const smooth=P=>new THREE.CatmullRomCurve3(P.map(([x,z])=>new V(x,0,z)),true,'centripetal').getPoints(P.length*7).slice(0,-1).map(v=>[clamp(v.x),clamp(v.z)]);
@@ -60,11 +64,11 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   // ---- 零件（公尺） ----
   const blob=(k,x,y,z,r,c,f=.8)=>k.put(G.ico,x,y,z,r,r*f,r,c,{rough:.09,grad:.2,ry:R(0,6)});
   const tree=(k,x,z,s=1,y=0,big=false)=>k.at(x,y,z,R(0,6),s*R(.88,1.12),()=>{
-    const spot={t:'tree',m:k.m,from:k.p.length}; k.spots.push(spot);
+    const spot={t:'tree',m:k.m,from:k.p.length,face:k.i.length}; k.spots.push(spot);
     const c=pick(LEAF), h=big?3.2:2.6; k.put(G.cone,0,h/2,0,big?1.1:.42,h,big?1.1:.42,C.trunk);
     if(big){for(let i=0;i<4;i++){const a=i*1.6; k.beam([0,h*.7,0],[Math.cos(a)*2.2,h+1,Math.sin(a)*2.2],.28,C.trunk)} for(let i=0;i<9;i++){const a=i*.75,q=i<8?R(1.8,3.1):0; blob(k,Math.cos(a)*q,h+R(1,2.1)+(i<8?0:.9),Math.sin(a)*q,R(1.4,2),c,.68)}}
     else{blob(k,0,h+1,0,1.55,c,.95); for(let i=0;i<4;i++){const a=i*1.57+R(0,1); blob(k,Math.cos(a)*.95,h+R(.3,1.3),Math.sin(a)*.95,R(.85,1.2),c)}}
-    spot.to=k.p.length;
+    spot.to=k.p.length; spot.end=k.i.length;
   });
   const bush=(k,x,z,s=1,y=0)=>{for(let i=0;i<3;i++) blob(k,x+R(-.5,.5)*s,y+.3*s,z+R(-.5,.5)*s,R(.4,.62)*s,pick(LEAF))};
   const rock=(k,x,z,r,y=0)=>k.put(G.rock,x,y+r*.25,z,r*R(.9,1.3),r*R(.6,.95),r*R(.8,1.1),pick([C.rock,C.rock2,C.rock]),{rough:.12,ry:R(0,6)});
@@ -476,9 +480,9 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
     }
 
   };
-  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide}); mat.userData.snow=FEST==='xmas';
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide}); Object.assign(mat.userData,{snow:FEST==='xmas',flat:true});
   // 徽州魚燈：竹篾糊紙的大鯉魚，照歙縣瞻淇的實物——大圓眼、額頭寫「王」、紅鱗白邊、綠嘴、肚子下掛白布。長 L 公尺，頭朝 +x
-  const tri=(k,P,c,glow=0)=>{const q=col(c), e=k.shine(c,glow,1,1,1); for(let i=2;i<P.length;i++) for(const w of [P[0],P[i-1],P[i]]){const v=new V(...w).applyMatrix4(k.m); k.p.push(v.x,v.y,v.z); k.c.push(q.r,q.g,q.b); k.g.push(...e); k.s.push(0)}};
+  const tri=(k,P,c,glow=0)=>{const q=col(c), e=k.shine(c,glow,1,1,1); for(let i=2;i<P.length;i++) for(const w of [P[0],P[i-1],P[i]]){k.dot(v.set(...w).applyMatrix4(k.m),q,0,e)}};
   const redlamp=(k,x,y,z,r=.2,halo=true,c='#d8332a')=>{k.put(G.ico,x,y,z,r,r*.88,r,c,{glow:1.15}); for(const q of [-1,1]) k.box(x,y+q*r*.86-.02,z,r*.9,.05,r*.9,GOLD); k.box(x,y-r*1.75,z,.035,r*.85,.035,GOLD); if(halo) k.halo(x,y,z,'#ff6a3a',r*3.2)};
   // 普濟殿燈會的手繪圓燈籠：底色和花樣照順序輪流，每顆不同，下面掛一張紙籤
   const DYE=[['#f4ead2','#d8332a','#2f6fb5'],['#f2c33c','#d8332a','#f7f0df'],['#d8332a','#f2c33c','#f7f0df'],['#4f5fc4','#f7f0df','#f2c33c'],['#4fae5a','#f2e06a','#f7f0df'],['#8fd0e4','#f7f0df','#e2699a'],['#f7f0df','#e58a2c','#2a2622'],['#e27fa6','#f7f0df','#4fae5a'],['#f4ead2','#4fae5a','#e58a2c']];
@@ -519,14 +523,14 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
       for(const x of [.55,-.8]) add(q*(x>0?1:-1),.78,()=>{k.box(x,.12,q*.14,.2,.66,.2,c); for(const y of [.2,.45]) k.box(x,y,q*.14,.25,.1,.25,W2); k.box(x+.05,0,q*.14,.32,.12,.2,GOLD)},x)}
     k.put(G.ico,-1.42,1.22,0,.2,.16,.14,W2,{rough:.15})};
   const rig=fn=>{const k=new Kit(), sw=[], hx=[], fill=(s,y,x)=>{while(hx.length<k.p.length/3){sw.push(s,y); hx.push(x)}}; k.at(0,-KERB,0,0,1,()=>fn(k,(s,y,draw,x=0)=>{fill(0,0,0); draw(); fill(s,y-KERB,x)})); fill(0,0,0);
-    const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); g.setAttribute('hinge',new THREE.Float32BufferAttribute(hx,1)); return g};
+    const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); g.setAttribute('hinge',new THREE.Float32BufferAttribute(hx,1)); return solo(g)};
   // 釋奠的人：清代服制，長袍、黑馬褂、黑帽（照臺南孔廟春祭的新聞照片）
   const robe=(k,c,coat='#24252b')=>{k.put(G.cone,0,.43,0,.5,.86,.44,c); k.box(0,.74,0,.25,.58,.4,coat); k.put(G.ico,.01,1.46,0,.12,.15,.12,'#d9b092'); k.put(G.cyl,-.01,1.58,0,.29,.13,.29,'#1c1c20'); k.put(G.ico,-.01,1.67,0,.05,.05,.05,'#d8332a')};
   // 做十六歲的孩子：狀元袍、狀元帽
   const crown=(k,x,y)=>{k.put(G.cyl,x,y,0,.29,.14,.29,'#1c1c20'); k.box(x-.07,y+.05,0,.13,.17,.22,'#1c1c20'); k.put(G.ico,x+.13,y+.05,0,.045,.045,.045,'#d8332a'); for(const q of [-1,1]){k.box(x-.07,y+.03,q*.27,.07,.03,.32,'#1c1c20'); k.box(x-.07,y+.025,q*.42,.075,.04,.06,GOLD)}};
   const scholar=(k,add,c)=>{k.put(G.cone,0,.43,0,.5,.86,.46,c); k.box(0,.76,0,.25,.6,.4,c); k.box(0,.86,0,.28,.09,.43,GOLD); k.put(G.ico,.14,1.14,0,.05,.1,.1,GOLD); k.put(G.ico,.01,1.47,0,.12,.15,.12,'#d9b092'); crown(k,-.01,1.6); for(const q of [-1,1]) add(q*.8,1.26,()=>k.box(0,.72,q*.25,.13,.58,.11,c))};
   // 會動的東西，都朝 +x、原點在地面；walker 的 swing 是手腳擺動的方向和關節高度
-  const geo=fn=>{const k=new Kit(); fn(k); return k.mesh(mat).geometry};
+  const geo=fn=>{const k=new Kit(); fn(k); return solo(k.mesh(mat).geometry)};
   const join=(...L)=>{const g=new THREE.BufferGeometry(); for(const n in L[0].attributes){const p=L[0].attributes[n], r=new p.array.constructor(L.reduce((a,q)=>a+q.attributes[n].array.length,0)); let o=0; for(const q of L){r.set(q.attributes[n].array,o); o+=q.attributes[n].array.length} g.setAttribute(n,new THREE.BufferAttribute(r,p.itemSize,p.normalized))} return g};
   // 安平劍獅的面具，朝 +x、原點在頭的中心：咬劍由左而右是祈福，額頭寫王
   const swordlion=k=>{const c2='#f0d9a0'; k.put(G.ico,0,0,0,.29,.26,.29,'#2f7f78'); for(const q of [-1,1]) k.put(G.ico,.25,.06,q*.13,.045,.055,.045,'#1d1a18');
@@ -538,7 +542,7 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
       add(0,0,()=>{k.box(0,.78,0,.2,.6,.36,top); k.put(G.ico,.01,1.56,0,.12,.15,.12,'#d9b092'); k.put(G.ico,-.03,1.62,0,.13,.13,.135,hair);
         if(fest==='hat'){k.put(G.tip,-.05,1.86,0,.28,.36,.28,RED,{rz:.2}); k.put(G.cyl,-.02,1.7,0,.31,.08,.31,'#f1ede2'); k.put(G.ico,-.09,2,0,.055,.055,.055,'#f1ede2')} if(fest==='scarf'){k.put(G.cyl,0,1.4,0,.3,.11,.32,'#b3262b'); k.box(.12,1.02,.08,.05,.36,.1,'#b3262b'); k.box(.125,1.1,.08,.05,.07,.105,'#f1ede2')} if(fest?.long){k.box(-.09,1.32,0,.09,.32,.25,hair); k.put(G.cone,0,.6,0,.38,.6,.46,top)} if(fest?.[0]==='#'){k.beam([.08,1.05,.24],[-.12,2.35,.26],.014,'#d8d3c6'); k.put(G.ico,-.15,2.62,.26,.2,.25,.2,fest,{glow:.35})}});
       for(const q of [-1,1]){add(q,.82,()=>{k.box(0,0,q*.09,.15,.84,.15,leg); k.box(.05,0,q*.09,.25,.07,.14,'#3d3b39')}); if(fest?.side===q) add(0,0,()=>k.beam([0,1.32,q*.22],[.03,.87,q*.37],.09,top)); else if(fest?.bunch) add(0,0,()=>{k.beam([0,1.32,q*.23],[.05,1.05,q*.26],.09,top); k.beam([.05,1.05,q*.26],[.24,1.12,q*.2],.08,'#d9b092'); k.put(G.cone,.27,1.14,q*.2,.22,.3,.22,'#f3ead8',{rx:PI}); for(let i=0;i<6;i++) k.put(G.ico,.27+Math.cos(i*1.05)*.09*(i?1:0),1.34+(i?0:.05),q*.2+Math.sin(i*1.05)*.09*(i?1:0),.065,.065,.065,fest.bunch[i%fest.bunch.length])}); else if(fest?.lantern&&q>0) add(0,0,()=>{k.beam([0,1.32,.22],[.24,1.12,.24],.09,top); k.beam([.2,1.1,.24],[.72,1.42,.24],.025,'#c9a57c'); k.box(.72,1.18,.24,.012,.24,.012,'#4c4a48'); k.put(G.ico,.72,1.02,.24,.17,.19,.17,fest.lantern,{glow:1.35}); for(const y of [.84,1.18]) k.cyl(.72,y,.24,.07,.03,GOLD); k.box(.72,.66,.24,.05,.18,.05,'#d8332a')}); else if(fest?.stick&&q>0) add(1.1,1.34,()=>{k.beam([0,1.34,.23],[.13,1.76,.27],.1,top); k.put(G.box,.19,1.98,.28,.05,.46,.05,fest.stick,{rz:-.25,glow:1.6})}); else add(-q*.8,1.34,()=>k.box(0,.8,q*.23,.1,.56,.09,run?'#d9b092':top))}
-      const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); return g},
+      const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); return solo(g)},
     // 七夕：牽手的情侶（一個拿花）、鑽神桌和繞圈的孩子、旁邊的家人
     couple(i){const [a,b,f]=[[['#4f6f86','#3f4448','#2f2b28'],['#d9808c','#d9b092','#3a2c22'],['#d8332a','#e2699a','#c4242a']],[['#e6e1d6','#4c5b68','#26221f'],['#8c6f9c','#e6e1d6','#4b3a2e'],['#f2b92c','#f7f0df','#e2943a']],[['#74806a','#33363a','#3a2c22'],['#f1e6d2','#b8483c','#26221f'],['#f7f0df','#e2699a','#f7f0df']]][i], B=actor.walker(...b,false,{side:-1,long:true,bunch:f}).translate(0,0,.35); const w=B.attributes.swing.array; for(let j=0;j<w.length;j+=2) w[j]*=-1; return join(actor.walker(...a,false,{side:1}).translate(0,0,-.35),B)},
     // 中秋：大人帶兩個提燈籠的小孩
@@ -596,7 +600,7 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
     // 孤城這一側的人馬，跟結界另一邊的車和行人一一對應
     ...Object.fromEntries(Object.entries({rider:(k,l,coat,hair)=>k.at(0,-KERB,0,0,1,()=>{horse(k,coat,l); rides(k,hair)}), wagon:(k,l)=>k.at(0,-KERB,0,0,1,()=>wagon(k,l)), trooper:(k,l,hair)=>trooper(k,hair,l), folk:(k,l,c,w)=>folk(k,c,w,l)}).map(([n,fn])=>[n,(...a)=>{
       const k=new Kit(), sw=[], hx=[], fill=(s,y,x)=>{while(hx.length<k.p.length/3){sw.push(s,y); hx.push(x)}}; fn(k,(s,y,draw,x=0)=>{fill(0,0,0); draw(); fill(s,y-(n==='rider'||n==='wagon'?KERB:0),x)},...a); fill(0,0,0);
-      const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); g.setAttribute('hinge',new THREE.Float32BufferAttribute(hx,1)); return g}])),
+      const g=k.mesh(mat).geometry; g.setAttribute('swing',new THREE.Float32BufferAttribute(sw,2)); g.setAttribute('hinge',new THREE.Float32BufferAttribute(hx,1)); return solo(g)}])),
     // 帶路的動物：pet 用四隻腳跑、背著圖筒；knight 是過了結界的樣子，披斗篷騎馬
     // 舞劍獅的人：弓步，雙手把真實大小的獅頭舉在臉前，布幔從獅頭披到腰後；另一個是孤城裡大家騎的馬
     dancer:walk=>(walk?rig:geo)((k,add)=>k.at(0,walk?KERB:0,0,0,1,()=>{const B='#2f7f78', R='#c4242a', L='#ece7dc'; if(walk) for(const q of [-1,1]) add(q*.8,.9+KERB,()=>{k.beam([.02,.92,q*.1],[.03,.5,q*.15],.2,R); k.beam([.03,.52,q*.15],[0,.1,q*.16],.14,L); for(const y of [.2,.32,.44]) k.put(G.cyl,.01,y,q*.16,.17,.03,.17,R); k.box(.05,0,q*.16,.28,.1,.12,'#1c1c20')});   // walk：從背後看他走路時用，兩隻腳會動
@@ -645,7 +649,7 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   const altar=(k,x,z,y=0)=>k.at(x,y,z,0,1,()=>{k.box(0,.72,0,1.5,.06,.7,'#8a4a3a'); k.box(0,.06,.34,1.5,.66,.03,'#c4242a'); k.box(0,.5,.36,1.5,.16,.02,GOLD); k.put(G.cyl,0,.34,.36,.3,.03,.3,GOLD,{rx:PI/2}); for(const q of [-1,1]){k.box(q*.74,.06,0,.03,.66,.68,'#a81f25'); k.cyl(q*.55,.78,-.1,.03,.26,'#d8332a'); k.put(G.tip,q*.55,1.08,-.1,.05,.09,.05,'#ffd58a',{glow:1.3}); k.cyl(q*.36,.78,-.18,.05,.16,'#dfe7ea'); for(let i=0;i<3;i++) k.put(G.ico,q*.36+(i-1)*.07,1+(i%2)*.05,-.18,.06,.06,.06,i%2?'#e2699a':GOLD); for(let i=0;i<4;i++) k.put(G.ico,q*.42+(i%2)*.12-.06,.84+(i>2?.09:0),.14+(i>>1)*.09-.04,.065,.065,.065,q<0?'#cf7d3a':'#a9443a')}
     k.cyl(0,.78,.02,.13,.12,GOLD); for(const q of [-.04,0,.04]) k.box(q,.9,.02,.01,.26,.01,'#8a4a3a'); k.lamp(0,1.3,.2,'#ffb070',1.4,3.4); for(const q of [-1,1]) if(q<0||R(0,1)<.6) k.at(q*1.05,0,-.05,0,1,()=>{person(k,0,0,1,0,0,'pray'); k.box(.02,1.12,.27,.01,.3,.01,'#8a4a3a')})});
   // 人行道靠房子那側，找前後沒東西擋的位置放香案；左右各留 1.2 公尺
-  const tables=(k,gap=13)=>{const X=[]; let lo=1e9, hi=-1e9; for(let i=0;i<k.p.length;i+=9){const a=k.p, z0=Math.min(a[i+2],a[i+5],a[i+8]), z1=Math.max(a[i+2],a[i+5],a[i+8]), x0=Math.min(a[i],a[i+3],a[i+6]), x1=Math.max(a[i],a[i+3],a[i+6]); if(z0>12&&z0<17.1){lo=Math.min(lo,x0); hi=Math.max(hi,x1)} if(z1>8.8&&z0<10.2&&Math.max(a[i+1],a[i+4],a[i+7])>.2&&Math.min(a[i+1],a[i+4],a[i+7])<2.2) X.push([x0,x1])}
+  const tables=(k,gap=13)=>{const X=[]; let lo=1e9, hi=-1e9; for(let i=0;i<k.i.length;i+=3){const [a,b,c]=[0,1,2].map(q=>[0,1,2].map(j=>k.p[k.i[i+j]*3+q])), z0=Math.min(...c), z1=Math.max(...c), x0=Math.min(...a), x1=Math.max(...a); if(z0>12&&z0<17.1){lo=Math.min(lo,x0); hi=Math.max(hi,x1)} if(z1>8.8&&z0<10.2&&Math.max(...b)>.2&&Math.min(...b)<2.2) X.push([x0,x1])}
     for(let g=lo+4;g<hi-4;g+=gap) for(let i=0;i<14;i++){const x=g+(i%2?-1:1)*Math.ceil(i/2)*.7; if(x>lo+2&&x<hi-2&&!X.some(([a,b])=>b>x-1.2&&a<x+1.2)){altar(k,x,9.35); break}}};
   // 野台戲：彩繪的框、布景和台裙，正面朝 +z，原點在台前緣下方的地面
   const theatre=k=>{const P=['#d8332a',GOLD,'#3f8a5c','#2f6fb5','#e2699a','#f1ece0'], Z=-4.6;
@@ -703,7 +707,7 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   const feast=(k,X,Y,r)=>{const [x,z]=plaza(X,Y); k.at(x,.2,z,r,1,()=>{k.box(0,.68,0,3.8,.05,.85,'#f1ece0'); k.box(0,.735,0,3.8,.006,.3,'#c4242a'); for(const q of [-1,1]) k.box(q*1.6,0,0,.08,.68,.6,'#8a6748'); for(let i=0;i<4;i++) for(const w of [-1,1]) k.at((i-1.5)*.92,0,w*.78,w>0?0:PI,1,()=>stool(k,0,0,0,R(0,1)<.85));
     for(let i=0;i<9;i++){const u=-1.7+i*.425; if(i%3===1){pomelo(k,u-.07,.74,.05); pomelo(k,u+.1,.74,-.06)} else if(i%3===0){k.put(G.cyl,u,.75,0,.36,.025,.36,'#e8e4da'); for(let j=0;j<4;j++) k.put(G.cyl,u+(j%2-.5)*.13,.785,((j>>1)-.5)*.13,.11,.05,.11,'#b0712f')} else{k.put(G.cyl,u,.75,.05,.34,.025,.34,'#e8e4da'); for(let j=0;j<4;j++) k.box(u+(j-1.5)*.07,.76,.05+(j%2)*.05,.06,.04,.12,'#94452f'); k.cyl(u+.12,.74,-.24,.035,.2,'#e2943a')}} k.lamp(0,2.2,0,'#ffd9a6',4,4.5)})};
   // 只在某段時間出現的人（h＝幾點到幾點，下雨不出來）：cast 是停著的一群，troupe 是同一個人擺好幾個、手腳會動；life.js 負責出現和收起
-  const CAST=[], cast=(k,set,id,h,fn)=>{const q=new Kit(); q.m=k.m.clone(); fn(q); CAST.push({id,c:set===corner,h,g:q.mesh(mat).geometry,at:[new THREE.Matrix4()]})}, spin=(k,x,y,z,r,s=1)=>k.m.clone().multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromAxisAngle(UP,r),new V(s,s,s)));
+  const CAST=[], cast=(k,set,id,h,fn)=>{const q=new Kit(); q.m=k.m.clone(); fn(q); CAST.push({id,c:set===corner,h,g:solo(q.mesh(mat).geometry),at:[new THREE.Matrix4()]})}, spin=(k,x,y,z,r,s=1)=>k.m.clone().multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromAxisAngle(UP,r),new V(s,s,s)));
   const troupe=(k,set,id,h,walk,g,L)=>CAST.push({id,c:set===corner,h,walk,g,at:L.map(([x,y,z,f=0,s=1])=>spin(k,x,y+KERB*s,z,f-PI/2,s))}), puff=(k,set,id,x,y,z)=>SMOKE.push({id,c:set===corner,p:new V(x,y,z).applyMatrix4(k.m).toArray()});
   const lift=g=>{g.translate(0,KERB,0); const w=g.attributes.swing.array; for(let j=1;j<w.length;j+=2) w[j]+=KERB; return g};   // 走人行道的隊伍，不走馬路
   // 南瓜燈，臉朝 +z
@@ -756,7 +760,8 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   // ---- 畢業季 ----
   // 鳳凰木：把街邊的樹冠壓扁撐開，換成橘紅色；PETAL 是花瓣掉落的位置，life.js 用
   const PETAL=[], FLAME=['#e2491c','#ee6426','#d63a1a','#f58436','#e2491c'], kerbside=(s,set,id)=>s.t==='tree'&&(s.m.elements[14]>=6.5||id==='agkon'&&set===corner&&s.m.elements[12]>9.8);
-  const bloom=(k,s,set,id)=>{const e=s.m.elements, X=e[12], Z=e[14], a=s.from+G.cone.length, g=s.m.getMaxScaleOnAxis(); let top=-1e9; for(let i=a+1;i<s.to;i+=3) top=Math.max(top,k.p[i]); for(let i=a;i<s.to;i+=9){const c=col(R(0,1)<.5-.48*Math.min(1,(1-(top-(k.p[i+1]+k.p[i+4]+k.p[i+7])/3)/(3.2*g))*1.6)?pick(LEAF):pick(FLAME)); for(let j=i;j<i+9;j+=3){const f=.8+.28*(1-(top-k.p[j+1])/(3.2*g)); k.c[j]=c.r*f; k.c[j+1]=c.g*f; k.c[j+2]=c.b*f; k.p[j]=X+(k.p[j]-X)*1.28; k.p[j+1]=top-(top-k.p[j+1])*.6; k.p[j+2]=Z+(k.p[j+2]-Z)*1.28}}
+  const bloom=(k,s,set,id)=>{const e=s.m.elements, X=e[12], Z=e[14], a=s.from+G.cone.p.length, g=s.m.getMaxScaleOnAxis(); let top=-1e9; for(let i=a+1;i<s.to;i+=3) top=Math.max(top,k.p[i]); for(let i=s.face+G.cone.i.length;i<s.end;i+=3){const t=[0,1,2].map(q=>k.i[i+q]*3), c=col(R(0,1)<.5-.48*Math.min(1,(1-(top-(k.p[t[0]+1]+k.p[t[1]+1]+k.p[t[2]+1])/3)/(3.2*g))*1.6)?pick(LEAF):pick(FLAME)); t.forEach((j,q)=>{const f=.8+.28*(1-(top-k.p[j+1])/(3.2*g)); k.dot(v.set(X+(k.p[j]-X)*1.28,top-(top-k.p[j+1])*.6,Z+(k.p[j+2]-Z)*1.28),{r:c.r*f,g:c.g*f,b:c.b*f}); k.i[i+q]=k.i.pop()})}   // 每一面自己一個顏色，所以頂點不共用
+   
     at(k,s.m,()=>{for(let i=0;i<5;i++){const b=i*1.257; k.beam([0,2.3,0],[Math.cos(b)*1.3,3.5,Math.sin(b)*1.3],.14,C.trunk)}}); PETAL.push({id,c:set===corner,p:[X,top-1.5*g,Z],r:3*g});
     for(let i=0;i<60;i++){const b=R(0,6.28), q=3.6*g*Math.sqrt(R(0,1)), x=X+Math.cos(b)*q, z=Z+Math.sin(b)*q, u=R(0,6), w=R(.09,.15); if(z<11&&!(set===corner&&x>11)) tri(k,[[x+Math.cos(u)*w,e[13]+.065,z+Math.sin(u)*w],[x+Math.cos(u+2.3)*w,e[13]+.065,z+Math.sin(u+2.3)*w],[x+Math.cos(u+3.9)*w,e[13]+.065,z+Math.sin(u+3.9)*w]],pick(FLAME))}};
   // 展台上的模型：扭轉的塔、合院、連排斜屋頂、構架、台地、弧牆

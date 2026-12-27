@@ -24,14 +24,14 @@ window.SHORE=({THREE,env,part,SEA,rects,sand,fall,noise,cut=()=>9,soft=0})=>{
   const LAWN=[col(C.lawn),col(C.lawn2)], SOIL=[[[-122,-57,108,296],col('#b7a78c')],[[-40,-10,140,353],col('#a9ab7c')],[[-6,33,-46,0],col(C.earth)]], SCREE=col('#968c7c'), DRY=new THREE.Color(.8,.7,.52), WET=new THREE.Color(.66,.58,.44), tone=new THREE.Color();   // DRY、WET 和海面著色器裡的沙同一組
   const paint=(p,x,z)=>{const soil=SOIL.find(s=>out(s[0],x,z)<=0)?.[1]; tone.copy(soil??LAWN[0]); if(!soil) tone.lerp(LAWN[1],ease(Math.sin(x*.13+2)+Math.cos(z*.11+x*.05),.4,.6)); tone.lerp(SCREE,ease(p.d-p.crest,-.35,.25)); const wet=ease(sand(x,z),0,2.5); return tone.lerp(p.sandy?DRY.clone().lerp(WET,1-wet):DRY,p.sandy)};
   for(const [key,list] of cells){
-    const xs=list.map(c=>X[c[0]]), zs=list.map(c=>Z[c[1]]), box=[Math.min(...xs),Math.max(...xs)+CELL,Math.min(...zs),Math.max(...zs)+CELL]; let count=0; const normals=[];
-    const g=part(...box,300+key%997,k=>{
+    const xs=list.map(c=>X[c[0]]), zs=list.map(c=>Z[c[1]]), box=[Math.min(...xs),Math.max(...xs)+CELL,Math.min(...zs),Math.max(...zs)+CELL];
+    part(...box,300+key%997,k=>{
       for(const [i,j] of list){const c=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]], q=c.map(([a,b])=>[X[a],P(a,b),Z[b]]), T=Math.abs(q[0][1].y-q[2][1].y)<Math.abs(q[1][1].y-q[3][1].y)?[0,1,2,0,2,3]:[0,1,3,1,2,3];
-        for(const n of T){const [x,p,z]=q[n], v=new THREE.Vector3(x,p.y,z).applyMatrix4(k.m), h=paint(p,x,z), [a,b]=c[n], L=P(Math.max(0,a-1),b), M=P(Math.min(X.length-1,a+1),b), U=P(a,Math.max(0,b-1)), D=P(a,Math.min(Z.length-1,b+1)), g=(A,B,l)=>A&&B&&A.d&&B.d?(B.y-A.y)/l:A&&A.d?(p.y-A.y)/CELL:B&&B.d?(B.y-p.y)/CELL:0; k.p.push(v.x,v.y,v.z); k.c.push(h.r,h.g,h.b); k.g.push(0,0,0,0); k.s.push(k.dry||p.sandy>.5?0:110); const N=new THREE.Vector3(-g(L,M,2*CELL),1,-g(U,D,2*CELL)).normalize(); normals.push(N.x,N.y,N.z); count++}}
+        for(const n of T){const [x,p,z]=q[n], v=new THREE.Vector3(x,p.y,z).applyMatrix4(k.m), h=paint(p,x,z), [a,b]=c[n], L=P(Math.max(0,a-1),b), M=P(Math.min(X.length-1,a+1),b), U=P(a,Math.max(0,b-1)), D=P(a,Math.min(Z.length-1,b+1)), g=(A,B,l)=>A&&B&&A.d&&B.d?(B.y-A.y)/l:A&&A.d?(p.y-A.y)/CELL:B&&B.d?(B.y-p.y)/CELL:0; k.dot(v,h,k.dry||p.sandy>.5?0:110,undefined,new THREE.Vector3(-g(L,M,2*CELL),1,-g(U,D,2*CELL)).normalize())}}
       // ---- 石頭：先鋪大的，縫裡塞小的；越靠近水越大 ----
       for(const [step,lo,hi] of [[1.75,.85,1.25],[1.35,.38,.68]]) for(let x=box[0];x<box[1];x+=step) for(let z=box[2];z<box[3];z+=step){const a=x+R(-.4,.4)*step, b=z+R(-.4,.4)*step, r=R(lo,hi), ry=R(0,6), sx=R(.9,1.25), sy=R(.55,.8), c=pick([C.rock,C.rock2,'#b4ab9c','#bdb5a7']), lone=R(0,1), d=dist(a,b), p=d>0&&zone(a,b)===key&&at(a,b,d); if(!p||p.w>.45||p.dune>.5||d<r*.55||Math.abs(a-STAIR[0])<STAIR[2]+r+.2&&b<STAIR[1]||[-r,0,r].some(e=>[-r,0,r].some(f=>cut(a+e,b+f)<9))) continue;
         const u=(d-p.crest)/(p.toe-p.crest); if(u<-.06||u>1.12&&(lone>.05||u>1.7)) continue; k.put(G.rock,a,p.y+r*.12,b,r*sx,r*sy,r,c,{rough:.14,ry,rx:(lone-.5)*.5})}
-    },6); g.children[0].geometry.attributes.normal.array.set(normals); g.children[0].geometry.attributes.normal.needsUpdate=true; console.assert(count*3===normals.length,'護岸的法線數量不對');
+    },6);
   }
   return (x,z)=>{const p=at(x,z); return p?p.y:null};
 };

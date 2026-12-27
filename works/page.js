@@ -34,6 +34,12 @@ if(rain&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   };
   new IntersectionObserver(([e])=>{if(on!==e.isIntersecting){on=!on;if(on)requestAnimationFrame(t=>{last=t;tick(t)})}}).observe(sky);
 }
+// 回主頁的房子：選過節日就帶著回去；後面是白底的段落（不是圖）時用黑線
+const house=document.querySelector('.house');
+for(const e of [house,document.querySelector('footer nav')])say(e,e.getAttribute('aria-label'));   // lang.js 先跑，那時這兩個還沒出現
+try{house.href+=sessionStorage.view??''}catch{}
+const ink=()=>{const r=house.getBoundingClientRect(),L=document.elementsFromPoint(r.x+22,r.y+22).filter(e=>!house.contains(e));house.classList.toggle('ink',!!L[0]?.closest('.paper')&&!L.some(e=>e.matches('img,video')))};
+addEventListener('scroll',ink,{passive:true});addEventListener('resize',ink);ink();
 // 推桿：拖曳或方向鍵改變分界；有多個視角時用上方按鈕切換
 for(const box of document.querySelectorAll('.cmp')){
   box.querySelector('input').oninput=e=>box.style.setProperty('--x',e.target.value+'%');
