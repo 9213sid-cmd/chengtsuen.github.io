@@ -1,6 +1,6 @@
 // 瀏覽統計（Google Analytics 4），街區和作品內頁共用。ID 空白就什麼都不做，也只在正式網址上計算。歐洲時區的訪客先問過，同意才載入；名片最下面隨時可以關掉
 {
-  const ID='', HOST='9213sid-cmd.github.io', EU=/^(Europe|Atlantic)\/|^(Asia\/(Nicosia|Famagusta)|Arctic\/Longyearbyen)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const ID='G-MSXDR4XB7X', HOST='9213sid-cmd.github.io', EU=/^(Europe|Atlantic)\/|^(Asia\/(Nicosia|Famagusta)|Arctic\/Longyearbyen)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const card=document.querySelector('#me dl+p'), line=document.createElement('p'), ask=document.createElement('div'); let said; try{said=localStorage.stat}catch{}
   const on=()=>said==='yes'||!EU&&said!=='no', key=(k,tag='span')=>`<${tag} data-k="${k}">${k}</${tag}>`;
   const face=()=>{ask.hidden=!EU||!!said; line.innerHTML=key('Visits are counted with Google Analytics.')+' <a href="https://policies.google.com/technologies/partner-sites">'+key('How Google uses this data')+'</a> '+key(on()?'Turn off':'Turn on','button'); line.querySelector('button').onclick=()=>set(on()?'no':'yes'); speak()};
