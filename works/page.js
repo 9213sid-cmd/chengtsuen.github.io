@@ -1,7 +1,8 @@
 // 開頭的光：把捲動進度交給 CSS
 const sky=document.querySelector('.sky');let p=0;
 if(sky){
-  const f=()=>sky.style.setProperty('--p',p=Math.min(1,Math.max(0,scrollY/(sky.offsetHeight-innerHeight))));
+  const f=()=>{sky.style.setProperty('--p',p=Math.min(1,Math.max(0,scrollY/(sky.offsetHeight-innerHeight)))); sky.classList.toggle('moved',p>.03)};
+  sky.querySelector('.down').onclick=()=>scrollTo(0,sky.offsetHeight-innerHeight);   // 帶到整張亮起來、看得到大標的地方
   addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
 }
 // 零碳單元的雨：座標是算圖的 1439×810；雨絲的長短、疏密照原圖，捲得越下面越大，屋簷的水從一滴一滴變成一道

@@ -27,6 +27,13 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
 .name p{margin-top:10px;letter-spacing:.08em;line-height:1.8}
 .name small{display:block;margin-top:10px;font-size:13px;letter-spacing:.14em}
 .name .team{word-break:keep-all}
+/* 還沒往下滑時：左下角的小案名，大標快亮起來才淡掉；中間的箭頭慢慢閃，一滑就收。100vh - 100svh 是手機網址列會蓋住的高度 */
+.tag,.down{position:absolute;bottom:calc(100vh - 100svh + var(--gut));text-shadow:0 0 10px #000a}
+.tag{left:var(--gut);max-width:calc(50vw - var(--gut) - 44px);font-size:14px;line-height:1.7;letter-spacing:.04em;opacity:clamp(0,(.3 - var(--p))*12,1)}.tag b{display:block;font-size:18px;letter-spacing:.12em}
+.down{left:calc(50% - 22px);width:44px;height:44px;margin-bottom:-10px;padding:10px;background:none;border:0;color:inherit;cursor:pointer;transition:opacity .5s,visibility .5s}.down svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 2px #000a) drop-shadow(0 0 5px #0008)}.down path{animation:blink 2.8s ease-in-out infinite}.down circle{opacity:0;stroke-width:1.2;transform-origin:12px 12px;pointer-events:none;animation:ring 2.8s ease-out infinite}.down circle+circle{animation-delay:.45s}
+.moved .down{opacity:0;visibility:hidden}@keyframes blink{0%,25%,100%{opacity:1}65%{opacity:.1}}@keyframes ring{0%{transform:scale(.3);opacity:0}8%{opacity:.85}65%,100%{transform:none;opacity:0}}
+:is(.drip,.rumble) .tag,.rumble .down{color:#16181b;text-shadow:none}.rumble .down svg{filter:none}.rumble .tag{--w:max(100vw,177.78vh);bottom:max(10px,calc((100vh - .5625*var(--w))*.5 + .042*var(--w)))}   /* 孤城的案名放在地面那條灰色裡 */
+@media(max-width:760px){.sky:not(.rumble) .tag{bottom:calc(100vh - 100svh + var(--gut) + 44px)}.tag{max-width:calc(100vw - 2*var(--gut))}.drip .down{color:#16181b}.drip .down svg{filter:none}}
 .lamps~main>.toc{background:linear-gradient(#080403,var(--dark) 50%)}
 .dawn,.dusk,.clearing,.rain,.rumble,.bedside,.drip,.street{height:280vh;background:var(--dark)}
 .dawn :is(.home,.tune){color:var(--dark)}.dawn :is(.logo,.tune){filter:drop-shadow(0 0 5px #fffa)}
@@ -91,8 +98,8 @@ a{color:inherit}img{display:block;width:100%;height:auto}figure,p,h1,h2,h3,ol,ul
  .lamps .name{left:calc(var(--gut) - var(--l));right:calc(var(--w) + var(--l) - 100vw + var(--gut));top:calc(14vh - 100vh + .5625*var(--w));text-align:center}
 }
 @media(max-height:500px){.rumble .name{left:35%}}
-@media(scripting:none){.sky{--p:1;height:100vh}}
-@media(prefers-reduced-motion:reduce){.scene i,.scene img,.name{transition:none!important}.rumble .scene img{transform:none!important}}
+@media(scripting:none){.sky{--p:1;height:100vh}.down{display:none}}
+@media(prefers-reduced-motion:reduce){.down svg *{animation:none}.scene i,.scene img,.name{transition:none!important}.rumble .scene img{transform:none!important}}
 .toc{min-height:72svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:80px var(--gut)}
 .toc>div{text-align:center;text-wrap:balance;justify-self:center;max-width:34ch;font-style:italic}
 .toc>div:lang(zh-Hant),.toc span:lang(zh-Hant){font-style:normal}

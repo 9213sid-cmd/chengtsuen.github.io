@@ -18,7 +18,7 @@ window.LIFE=(THREE,{W,ROAD,KERB,WORKS,LAYOUT,scene,env,sun,hemi,SUN})=>{
         const m=((k*n[1]+j)*n[0]+i)*6; E[m]+=r*e; E[m+1]+=g*e; E[m+2]+=bl*e; const h=lum*e/d; E[m+3]+=x*h; E[m+4]+=y*h; E[m+5]+=z*h;
       }
     }
-    const A=new Uint8Array(N*4), D=new Uint8Array(N*4); for(let i=0;i<N;i++){const m=i*6, l=(E[m]+E[m+1]+E[m+2])/3||1; for(let k=0;k<3;k++){A[i*4+k]=Math.sqrt(Math.min(1,E[m+k]/PEAK))*255; D[i*4+k]=(clamp(E[m+3+k]/l,-1,1)*.5+.5)*255}}
+    const A=new Uint8Array(N*4), D=new Uint8Array(N*4); for(let i=0;i<N;i++){const m=i*6, l=(E[m]+E[m+1]+E[m+2])/3, q=i*4; if(!l){D[q]=D[q+1]=D[q+2]=127; continue} for(let k=0;k<3;k++){A[i*4+k]=Math.sqrt(Math.min(1,E[m+k]/PEAK))*255; D[i*4+k]=(clamp(E[m+3+k]/l,-1,1)*.5+.5)*255}}
     T.u.uVol.value=vol(A,n); T.u.uDir.value=vol(D,n); T.u.uOrg.value.copy(o).subScalar(c/2); T.u.uSize.value.set(...n).multiplyScalar(c);
   }
 
@@ -415,18 +415,18 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   let isle=null, islets=[];   // 本島的外接圓 [x,z,半徑]：海平線切著這個圓，轉的時候才不會跟島忽近忽遠
   const skyline=(bx,bz,t)=>isle?Math.max(isle[0]*bx+isle[1]*bz+isle[2],...islets.map(p=>p[0]*bx+p[1]*bz+15))+110*clamp(t,0,9)**5:0;   // 海平線在鏡頭前方多遠；越往下俯視退得越遠，最後整個畫面都是海
   function heaven(cam,eye){                                    // 依鏡頭把日月擺好，順便告訴海面：海平線在哪、倒影往哪邊
-    cam.updateMatrixWorld(); const e=cam.matrixWorld.elements, l=Math.hypot(e[8],e[10])||1, bx=-e[8]/l, bz=-e[10]/l, rx=-bz, rz=bx, {s,m}=orb, on=eye?1:life.rise, D=1200;
-    const [cx,cz,wide]=isle??[0,0,1], mid=cx*rx+cz*rz, show=eye?0:on*(s.sun?s.low:1), horizon=skyline(bx,bz,e[9]/l)+5000*(1-ease(show,0,.6))**2;   // 白天海平線退到畫面外，整片都是海；黃昏才降下來。不能用淡入淡出，天上會留一塊海的顏色
+    cam.updateMatrixWorld(); const e=cam.matrixWorld.elements, l=Math.hypot(e[8],e[10])||1, bx=-e[8]/l, bz=-e[10]/l, rx=-bz, rz=bx, {s,m}=orb, on=eye?1:life.sea, D=1200;
+    const [cx,cz,wide]=isle??[0,0,1], mid=cx*rx+cz*rz, horizon=skyline(bx,bz,e[9]/l)+(eye?0:60*(1-life.rise));   // 海平線只看鏡頭的角度，不看時間：白天也看得到天，黃昏才不會突然冒出一片天空（使用者 2026-12-27 指正）；拆開方塊時島比較大，退遠一點，畫面上緣才不會只露出一條細邊
     const put=(o,R,x,y,deg,size)=>{const u=o.material.uniforms; u.uFar.value=eye?1:0; if(eye){const a=Math.atan2(SUN.z,SUN.x), q=THREE.MathUtils.degToRad(deg); u.uA.value.set(Math.cos(a)*Math.cos(q),Math.sin(q),Math.sin(a)*Math.cos(q)).multiplyScalar(D).add(eye.position); u.uAt.value.set(0,0); u.uR.value=D*Math.tan(THREE.MathUtils.degToRad(size)); u.uClip.value=-deg/size} else{u.uA.value.set(rx*x+bx*horizon,-2.6,rz*x+bz*horizon); u.uAt.value.set(0,y); u.uR.value=R; u.uClip.value=-y/R}
       o.visible=u.uO.value>.01; if(eye) U.uGl.value.set(eye.position.x,eye.position.z,Math.cos(Math.atan2(SUN.z,SUN.x)),Math.sin(Math.atan2(SUN.z,SUN.x))); else U.uGl.value.set(u.uA.value.x,u.uA.value.z,-bx,-bz); return ease(y,-1.2*R,-.2*R)*u.uO.value};
     U.uGlC.value.setScalar(0); if(eye) U.uGlW.value.set(1.5,.06,320); else U.uGlW.value.set(11,.2,75); orb.sun.visible=orb.moon.visible=false;
-    if(s.sun){const u=orb.sun.material.uniforms; u.uO.value=s.up*on; u.uLow.value=s.low; u.uC.value.copy(S[3]).convertLinearToSRGB(); const g=put(orb.sun,13,mid+wide*(life.hour<12?-.5:.5),-16+s.alt*145,-3+55*s.alt,2.2); U.uGlC.value.set(S[3].r,S[3].g,S[3].b).multiplyScalar(1.5*g*s.low)}
+    if(s.sun){const u=orb.sun.material.uniforms; u.uO.value=s.up*on; u.uLow.value=s.low; u.uC.value.copy(S[3]).convertLinearToSRGB(); const g=put(orb.sun,13,mid+wide*mix(-.5,.5,ease((life.hour-5.5)/13.1,.25,.75)),-16+s.alt*145,-3+55*s.alt,2.2); U.uGlC.value.set(S[3].r,S[3].g,S[3].b).multiplyScalar(1.5*g*s.low)}
     else if(m.up>.01){const u=orb.moon.material.uniforms, big=!!full, a=Math.sin(PI*m.f); u.uO.value=m.up*on; u.uLow.value=1-ease(a,.05,.5); const g=put(orb.moon,big?22:10,mid+wide*mix(-.45,.45,m.f),big?-26+42*a**.6:-12+36*a**.6,5+20*a,big?3:1.9); U.uGlC.value.set(.42,.5,.66).multiplyScalar(.75*g*(big?1:.35+.65*LUNE))}
     if(full) full.visible=!eye&&full.material.uniforms.uO.value>.01; U.uHor.value.set(bx,bz,horizon,eye?0:1);
   }
-  // 中秋的滿月大一號。看全景時從海平線升起；選了作品或拆開方塊、沒有海平線時，從壁上觀後方升起、落到 ΑΓΚΩΝ 後方
+  // 中秋的滿月大一號。看全景時從海平線升起；選了作品、沒有海平線時，從壁上觀後方升起、落到 ΑΓΚΩΝ 後方
   const full=env.FEST==='moon'?moonOf(22):null, night5=h=>{const H=h>12?h-24:h, f=clamp((H+5.9)/11.5,0,1); return {f,up:ease(H,-5.9,-5.4)*(1-ease(H,5,5.6))*(1-now.over)*(1-now.mist*.5)}};
-  const rise=({f,up})=>{const u=full.material.uniforms; segs.find(s=>s.w.id==='bench'&&!s.c).obj.getWorldPosition(u.uA.value); u.uAt.value.set(mix(-30,80,f),mix(-20,55,life.rise)+Math.sin(PI*f)**.7*mix(125,78,life.rise)); u.uO.value=up*(1-life.rise); u.uLow.value=1-ease(Math.sin(PI*f),.05,.6)};
+  const rise=({f,up})=>{const u=full.material.uniforms; segs.find(s=>s.w.id==='bench'&&!s.c).obj.getWorldPosition(u.uA.value); u.uAt.value.set(mix(-30,80,f),mix(-20,55,life.sea)+Math.sin(PI*f)**.7*mix(125,78,life.sea)); u.uO.value=up*(1-life.sea); u.uLow.value=1-ease(Math.sin(PI*f),.05,.6)};
   // 烤肉的煙；SMOKE 要等街景建好才有，所以在 start 才做
   const smoke=()=>env.SMOKE.forEach(s=>{const g=segs.find(q=>q.w.id===s.id&&!!q.c===s.c), N=16, b=new THREE.BufferGeometry(), o=s.c?[g.w.a*W-W/2,0,-g.w.turn*W/2]:[0,0,0]; b.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:N},()=>s.p.map((v,i)=>v+o[i])).flat(),3)); b.setAttribute('r',new THREE.Float32BufferAttribute(Array.from({length:N*2},(_,i)=>i%2?rnd():(i/2+rnd())/N),2));
     const m=new THREE.Points(b,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{uTime:U.uTime,uNight:U.uNight,uWet:U.uWet,uZoom:view},vertexShader:`attribute vec2 r; uniform float uTime,uNight,uWet,uZoom; varying vec4 c; void main(){float t=fract(uTime*.2+r.x), a=r.y*6.283; vec3 p=position+vec3(cos(a+t*2.)*.3*t+.7*t*t,3.4*t,sin(a+t*2.)*.3*t-.3*t*t); float o=.55*smoothstep(0.,.1,t)*pow(1.-t,1.3)*(1.-uWet); vec3 k=mix(vec3(.93,.92,.9),mix(vec3(.46,.48,.56),vec3(.86,.55,.36),exp(-t*3.)),uNight); c=vec4(k*o,o); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_PointSize=max((.3+1.5*t)*uZoom/gl_Position.w,1.);}`,
@@ -439,7 +439,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
   const petals=()=>{for(const g of segs){const L=env.PETAL.filter(q=>q.id===g.w.id&&q.c===!!g.c); if(!L.length) continue; const N=26, o=g.c?[g.w.a*W-W/2,0,-g.w.turn*W/2]:[0,0,0], b=new THREE.BufferGeometry(); b.setAttribute('position',new THREE.Float32BufferAttribute(L.flatMap(q=>Array.from({length:N},()=>{const a=rnd()*6.28, d=q.r*Math.sqrt(rnd()); return [q.p[0]+o[0]+Math.cos(a)*d,q.p[1],q.p[2]+o[2]+Math.sin(a)*d]})).flat(),3)); b.setAttribute('r',new THREE.Float32BufferAttribute(Array.from({length:L.length*N*2},()=>rnd()),2));
     const m=new THREE.Points(b,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:U.uTime,uNight:U.uNight,uWet:U.uWet,uZoom:view},vertexShader:`attribute vec2 r; uniform float uTime,uNight,uWet,uZoom; varying vec4 c; void main(){float t=fract(uTime*(.09+.04*r.y)+r.x), q=uTime*1.7+r.x*40.; vec3 p=vec3(position.x+sin(q)*.35+t*.6,mix(position.y,.1,t),position.z+cos(q*.8)*.3); c=vec4(mix(vec3(.72,.07,.02),vec3(.92,.24,.05),r.y)*mix(1.,.22,uNight),smoothstep(0.,.05,t)*smoothstep(1.,.96,t)*(1.-uWet*.6)*min(1.,uZoom*.09)); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_PointSize=max(.17*uZoom/gl_Position.w*(.65+.35*abs(sin(q*1.6))),1.5);}`,
       fragmentShader:'varying vec4 c; void main(){vec2 q=gl_PointCoord-.5; if(length(q*vec2(1.,1.5))>.5) discard; gl_FragColor=c;\n#include <colorspace_fragment>\n}'})); m.frustumCulled=false; m.renderOrder=5; g.obj.add(m)}};
-  const tmpV=new V();
+  const tmpV=new V(), AIR=[C('#a3c5d6'),C('#e6eeee')];
   function sky(dt,snap){
     const h=life.hour, w=WEATHER[life.weather]; for(const k in now){const to=w[k]??0; now[k]=snap?to:mix(now[k],to,1-Math.exp(-dt*(k==='wet'&&to<now[k]?.35:1.4)))}   // 地面乾得比較慢
     let i=0; while(KEY[i+1][0]<h&&i<KEY.length-2) i++; const a=KEY[i], b=KEY[i+1], t=clamp((h-a[0])/(b[0]-a[0]),0,1); a.forEach((v,j)=>{if(v.isColor) S[j].lerpColors(v,b[j],t); else S[j]=mix(v,b[j],t)});
@@ -447,13 +447,13 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
     grey.set('#a3adb6').multiplyScalar(mix(.62,.05,night)); S[1].lerp(grey,o*.8); S[2].lerp(tmp.copy(grey).multiplyScalar(1.12),o*.72); S[5].lerp(tmp.set('#c4d0da').multiplyScalar(lum),o*.7);
     sun.color.copy(S[3]); sun.intensity=S[4]*(1-.86*o); hemi.color.copy(S[5]); hemi.groundColor.copy(S[6]); hemi.intensity=S[7]*(1-.12*o);
     // 太陽從左後方的海面升起、繞過正面、落到右後方的海面，中間幾小時照著作品的正面；日落後換成月光，從島後面照過來
-    const f=(h-5.5)/13.1, day=f>0&&f<1, M=orb.m=night5(h), alt=day?Math.sin(PI*f):0; orb.s={sun:day,alt,low:day?1-ease(alt,.3,.62):0,up:day?(1-now.over*.96)*(1-now.mist*.6)*(1-ease(alt,.55,.75)):0}; if(full) rise(M);
-    if(day){const q=THREE.MathUtils.degToRad(mix(196,36,f)+66*(1-ease(f,0,.25))-41*ease(f,.75,1)), e=THREE.MathUtils.degToRad(5+47*alt**.85); SUN.set(Math.cos(q)*Math.cos(e),Math.sin(e),Math.sin(q)*Math.cos(e)); hemi.intensity*=1+.3*orb.s.low}
+    const f=(h-5.5)/13.1, day=f>0&&f<1, M=orb.m=night5(h), alt=day?Math.sin(PI*f):0; orb.s={sun:day,alt,low:day?1-ease(alt,.3,.62):0,up:day?(1-now.over*.96)*(1-now.mist*.6):0}; const edge=ease(f,0,.07)*(1-ease(f,.93,1)); if(full) rise(M);   // edge：日出日落那一刻，海面的霞光慢慢亮、慢慢暗，不要跳
+    if(day){const q=THREE.MathUtils.degToRad(mix(196,36,f)+66*(1-ease(f,0,.25))-41*ease(f,.75,1)), e=THREE.MathUtils.degToRad(5+47*alt**.85); SUN.set(Math.cos(q)*Math.cos(e),Math.sin(e),Math.sin(q)*Math.cos(e)); hemi.intensity*=1+.3*orb.s.low*edge}
     else{SUN.set(.82*.5,.8,-.57*.5).add(tmpV.set(.57,0,.82).multiplyScalar(mix(-.45,.5,M.f))).normalize(); const k=full?1:.35*LUNE; sun.intensity*=1+1.1*k*M.up; hemi.intensity*=1+.35*Math.max(k,.5)*M.up} SUN.multiplyScalar(420);
-    U.uTint.value.set(S[2].r,S[2].g,S[2].b,day?orb.s.low*(1-night*.6)*(1-o*.8):0);
-    const u=back.material.uniforms; u.a.value.copy(S[1]); u.b.value.copy(S[2]);
+    U.uTint.value.set(S[2].r,S[2].g,S[2].b,orb.s.low*(1-night*.6)*(1-o*.8)*edge);
     U.uNight.value=Math.max(night,now.wet*.42,o*.2); U.uLate.value=EVE&&h<4?.85*ease(h,1.2,2.8):h>12?(EVE?0:ease(h,22.6,24)*.5):h<4?.5+.35*ease(h,0,2.5):.85*(1-ease(h,4,5.4)); U.uWet.value=now.wet; U.uMist.value=now.mist*(1-.25*night); U.uCloud.value=now.cloud*(1-night*.6);
     U.uMistC.value.copy(S[1]).lerp(S[2],.55).lerp(tmp.set('#dfe5ea').multiplyScalar(mix(.9,.12,night)),.55); U.uSkyC.value.copy(S[1]).lerp(tmp.set('#dfe5ea').multiplyScalar(mix(.7,.16,night)),.5);
+    const u=back.material.uniforms, blue=life.sea*ease(h,6.2,8.6)*(1-ease(h,15,17.1))*(1-o*.9)*(1-now.mist); u.a.value.copy(S[1]).lerp(AIR[0],blue); u.b.value.copy(S[2]).lerp(AIR[1],blue); for(const c of [u.a.value,u.b.value]) c.lerp(U.uMistC.value,life.sea*Math.min(now.mist,1));   // 看全景和走在島上時，白天的天是淡藍色；起霧時跟霧同色；選了作品是展示用的素色背景
     rainM.uniforms.uA.value=now.rain*mix(.62,.34,night); rain.visible=now.rain>.01; life.rain=now.rain; if(flakes){flakes.material.uniforms.uA.value=(1-now.rain)*.95; flakes.visible=now.rain<.98} life.beam.opacity=clamp(U.uNight.value*1.15-.1,0,1);
     const late=EVE&&(h>22||h<3)?(h>22?1:1-ease(h,1.4,3)*.7):h>22?1-ease(h,22,24)*.7:h<6.5?.3+.7*ease(h,5,6.5):1; few.car=late*(1-.2*now.wet); few.walk=late*(1-.45*now.rain)*(1-night*.25); few.bird=(1-ease(night,.1,.5))*(1-ease(now.rain,.1,.5));
     for(const [m,e] of own) m.envMapIntensity=e*mix(1,.16,night)*(1-.3*o);
@@ -466,7 +466,7 @@ void main(){ float a=0.; for(int i=0;i<10;i++){ float g=uGlow[i]; if(g<.01) cont
 
   const life={
     decks(x,z){const out=[]; for(const c of crews) if(c.deck) for(const a of c.list) if(a.at&&a.at.k>.6&&(a.at.x-x)**2+(a.at.z-z)**2<196) out.push(a.at); return out},   // 附近的車在哪：貓可以跳上車頂
-    rise:0,rim:null,guest,time:()=>U.uTime.value,dark:()=>U.uNight.value,gate:()=>HERE.x.value.x,skin:(d,away)=>skin(d,away===null?null:away?THERE:HERE),   // rise：島在的時候月亮要升到樹林後面更高的地方，才不會被擋住；rim：島的外圍，算海平線用
+    rise:0,sea:0,rim:null,guest,time:()=>U.uTime.value,dark:()=>U.uNight.value,gate:()=>HERE.x.value.x,skin:(d,away)=>skin(d,away===null?null:away?THERE:HERE),   // rise：島在的時候月亮要升到樹林後面更高的地方，才不會被擋住；sea：看得到海和天的程度，選了作品是 0；rim：島的外圍，算海平線用
     hour:15.4,weather:'clear',live:true,rain:0,wings:1.2,bg:{},tile,dress,survey:(m,s)=>survey(m,segs.find(q=>q.obj===s).at),
     start(){people(); smoke(); extras(); petals(); life.moved(); sky(0,true); walk(0)},
     light(T,list,halo=[]){T.lights.push(...list); halos(T,halo)},

@@ -17,17 +17,18 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   let seed2=5; const Q=()=>(seed2=seed2*16807%2147483647)/2147483647, WARM=['#ffcf8f','#ffdcae','#ffe9cc','#ffc37a','#dfe9ff'];   // 燈光用自己的亂數，才不會動到樹和房子的位置
   const PANE='#64767c';                                               // 不會亮的玻璃：車窗、停工的廠房
 
+  const v=new V(), tS=new V(), tQ=new THREE.Quaternion(), tE=new THREE.Euler(), tM=new THREE.Matrix4();   // put 要叫好幾萬次，共用同一組
   class Kit{
     constructor(){this.s=[]; this.dry=FEST!=='xmas'; this.spots=[]; this.p=[]; this.c=[]; this.g=[]; this.lights=[]; this.halos=[]; this.off=false; this.m=new THREE.Matrix4()}
     at(x,y,z,r,s,fn){const old=this.m; this.m=old.clone().multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromAxisAngle(UP,r),new V(s,s,s))); fn(); this.m=old}
     put(a,x,y,z,sx,sy,sz,c,{rx=0,ry=0,rz=0,rough=0,grad=0,glow=0}={}){
-      const m=new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new V(sx,sy,sz)).premultiply(this.m), k=col(c), t=R(.95,1.05), n=R(0,9), v=new V(); if(this.off) return;
+      const k=col(c), t=R(.95,1.05), n=R(0,9); if(this.off) return; const m=tM.compose(v.set(x,y,z),tQ.setFromEuler(tE.set(rx,ry,rz)),tS.set(sx,sy,sz)).premultiply(this.m);
       const white=this.dry||glow||sy<.05||BARE.has(c)?0:255;
       const e=this.shine(c,glow,sx,sy,sz);
       for(let i=0;i<a.length;i+=3){
         v.set(a[i],a[i+1],a[i+2]); const g=t*(1+grad*v.y);
         if(rough) v.multiplyScalar(1+rough*Math.sin(v.x*7+v.y*11+v.z*5+n));
-        v.applyMatrix4(m); this.p.push(v.x,v.y,v.z); this.c.push(k.r*g,k.g*g,k.b*g); this.g.push(...e); this.s.push(white);
+        v.applyMatrix4(m); this.p.push(v.x,v.y,v.z); this.c.push(k.r*g,k.g*g,k.b*g); this.g.push(e[0],e[1],e[2],e[3]); this.s.push(white);
       }
     }
     // 第四個數：0–.78 是開燈的早晚，.8 以上是高樓的直條窗，逐層決定亮不亮

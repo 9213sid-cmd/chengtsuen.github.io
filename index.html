@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="Zutc91feFe5eeWD0WbW_T0lKf7FDhaNO18v7K3IffU4">
 <meta name="description" content="Architecture portfolio of CHENG, TSU-EN. Eleven projects across five islands.">
-<meta property="og:title" content="Aaron Portfolio"><meta property="og:description" content="Architecture portfolio of CHENG, TSU-EN. Eleven projects across five islands."><meta property="og:type" content="website"><meta property="og:url" content="https://9213sid-cmd.github.io/chengtsuen.github.io/"><meta property="og:image" content="https://9213sid-cmd.github.io/chengtsuen.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Aaron Portfolio"><meta property="og:description" content="Architecture portfolio of CHENG, TSU-EN. Eleven projects across five islands."><meta property="og:type" content="website"><meta property="og:url" content="https://9213sid-cmd.github.io/chengtsuen.github.io/"><meta property="og:image" content="https://9213sid-cmd.github.io/chengtsuen.github.io/share.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -27,6 +27,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 #list button{display:flex;align-items:center;gap:14px;width:100%;min-width:168px;text-align:left}#list small{font-size:13px;color:var(--soft)}
 #list button:hover{opacity:.6}
 #fest{display:grid;grid-template-columns:repeat(2,max-content);column-gap:12px}#fest button{min-width:0;gap:10px;font-size:14px}@media(pointer:fine){#list button{min-height:32px}#fest{column-gap:24px}}
+@media(max-width:760px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){#works:not([hidden]){display:grid;grid-template-columns:repeat(2,max-content);column-gap:20px}#works button{min-width:0;gap:10px}}   /* 手機：作品排兩欄，才留得住街區 */
 @media(max-height:560px) and (orientation:landscape){#list{max-height:calc(100dvh - 2*var(--gut) - 96px);display:grid;grid-template:34px 34px 1fr/auto auto;column-gap:24px}#list button{min-height:34px}#list>button{min-width:0}#list>:is(ol,ul){grid-area:1/2/4}#list:not([hidden])~#card{display:none}}   /* 手機橫放：分類在左、內容在右 */
 #tune,#lang{position:absolute;top:0;right:48px}#lang{right:96px}#langs{list-style:none;margin:18px 10px 0 0;padding:0}#langs button{width:100%;text-align:right}@media(pointer:fine){#langs button{min-height:32px}}@media(max-height:560px) and (orientation:landscape){#langs{position:absolute;top:0;right:150px;margin:0;display:flex;gap:16px;font-size:14px}#langs button{min-height:44px;white-space:nowrap}}
 #set{margin:18px 10px 0 0}#set div{display:flex;align-items:center;justify-content:space-between}
@@ -37,7 +38,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 #hint{left:var(--gut);max-width:calc(100vw - 2*var(--gut) - 40px);font-size:14px;line-height:21px;pointer-events:none}#hint p{margin:0;display:none}#hint span{display:inline-block;margin-right:1.4em}#hint:not([data-who=lion]) .tab{display:none}#hint[data-at=keys] :is([data-k=keys],[data-k=esc]),#hint[data-at=free] [data-k=free],#hint[data-at=thumb] [data-k=thumb]{display:block}#hint :is([data-k=keys],[data-k=thumb]){animation:gone 1s 14s forwards}@keyframes gone{to{opacity:0}}   /* 進入角色後的操作說明，放在比例尺的位置；14 秒後淡掉，只留怎麼叫出游標 */
 #card{left:var(--gut);margin-bottom:46px;display:flex;gap:10px}#card.peek{pointer-events:none}#card.peek .i,#card.peek svg:not(.north),#card.roam .i{visibility:hidden}.north{width:36px;height:36px}
 #card h2{margin:0;font-size:clamp(26px,2.6vw,38px);line-height:1.15;display:flex;align-items:center;gap:14px}#card p{margin:4px 0 0;color:var(--soft);font-size:15px}#en span{position:absolute;margin-left:1.2em;white-space:nowrap}@media(max-width:720px) and (orientation:portrait){#card{max-width:calc(100vw - 2*var(--gut) - 40px)}#en span{display:block;position:static;margin:0}}
-#more{color:inherit;text-decoration:none}#more svg{transition:translate .2s}#more:hover svg{translate:6px}
+#more{color:inherit;text-decoration:none}#more svg{transition:translate .2s}#more:hover svg{translate:6px}#more circle{opacity:0;stroke-width:1.2;transform-origin:12px 12px;pointer-events:none}#card:not(.peek) #more svg:last-of-type{overflow:visible;& path{animation:blink 2.8s ease-in-out infinite}& circle{animation:ring 2.8s ease-out infinite}& circle+circle{animation-delay:.45s}}#more:is(:hover,:focus-visible) svg *{animation:none!important}@keyframes blink{0%,25%,100%{opacity:1}65%{opacity:.1}}@keyframes ring{0%{transform:scale(.3);opacity:0}8%{opacity:.85}65%,100%{transform:none;opacity:0}}   /* 選了作品，箭頭慢慢閃、漣漪往外擴散，看得出能點進去 */
 #tools{right:calc(var(--gut) - 10px)}
 #map{position:fixed;z-index:1;right:calc(var(--gut) + 48px);bottom:max(var(--gut),env(safe-area-inset-bottom))}#map>*{position:absolute;top:0;left:0}#map>svg:first-child{width:100%;height:100%;stroke-width:1.25;overflow:visible}#here{width:18px;height:18px;margin:-9px}#here path{fill:#1d1c1b;stroke:#fff;paint-order:stroke;stroke-width:2.5}#map,#here{pointer-events:none}
 #map button{width:24px;height:24px;min-height:0;display:grid;place-items:center;pointer-events:auto}#map button::before{content:'';width:12px;height:12px;rotate:45deg;background:#fff;border:2px solid #1d1c1b;transition:scale .2s}#map .pier::before{width:9px;height:9px;border-radius:50%}#map button:hover::before{scale:1.3}#map button:active::before{background:#1d1c1b;border-color:#fff}
@@ -73,7 +74,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 @keyframes ray{0%,38%,84%,to{opacity:.5;transform:scaleX(.5)}8%{opacity:1;transform:scaleX(1)}16%{opacity:.62;transform:scaleX(.6)}23%{opacity:.92;transform:scaleX(.82)}58%{opacity:.6;transform:scaleX(.6)}66%{opacity:1;transform:scaleX(.92)}}
 @keyframes up{0%,5%,13%,61%,73%,to{opacity:0;transform:scaleX(.2)}8%{opacity:.95;transform:scaleX(1)}66%{opacity:.7;transform:scaleX(.8)}}
 @keyframes core{0%,38%,84%,to{opacity:.45;transform:scale(.55)}8%{opacity:1;transform:scale(1.15)}16%{opacity:.6;transform:scale(.7)}23%{opacity:.9;transform:scale(.95)}58%{opacity:.55;transform:scale(.65)}66%{opacity:1;transform:scale(1.05)}}
-@media(prefers-reduced-motion:reduce){.spark :is(svg+svg,i){animation:none}.spark .up{opacity:0}}
+@media(prefers-reduced-motion:reduce){#more svg *{animation:none!important}.spark :is(svg+svg,i){animation:none}.spark .up{opacity:0}}
 [hidden]{display:none!important}
 </style></head><body ontouchstart>
 <header><button id="menu" class="i" data-i="menu" aria-label="選單" aria-expanded="false" aria-controls="list"></button><h1><button id="home" aria-haspopup="dialog" aria-label="鄭祖恩"><svg class="logo" viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/><path fill="currentColor" stroke="none" d="M-205 171C-150 170.6-95 169.2-60 167.6C-38 166.6-22 162.5 0 162.5S38 166.6 60 167.6C95 169.2 150 170.6 205 171C150 171.4 95 172.8 60 174.4C38 175.4 22 179.5 0 179.5S-38 175.4-60 174.4C-95 172.8-150 171.4-205 171Z"/></svg></button></h1></header>
@@ -102,7 +103,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{p
 <nav id="map" aria-label="小地圖" hidden></nav>
 <div id="tools"><button id="fit" class="i" data-i="fit" aria-label="看全部" hidden></button><button id="in" class="i" data-i="plus" aria-label="放大"></button><button id="out" class="i" data-i="minus" aria-label="縮小"></button><button id="join" class="i" data-i="split" aria-label="拆開方塊"></button></div>
 
-<script src="lang.js?v=15d27877"></script><script src="song.js?v=5a7b8b10"></script><script src="three.js?v=56886163"></script><script src="models.js?v=a5a6c71b"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=9df356ee"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=0093b747"></script><script src="lanes.js?v=ee7a5a9d"></script><script src="shore.js?v=1c94ec74"></script><script src="jelly.js?v=400e981d"></script><script src="isle.js?v=5f746977"></script><script src="yu-land.js?v=78638e56"></script><script src="yu.js?v=ed724da4"></script><script src="solids.js?v=0004e8ec"></script><script src="bar.js?v=02ea8155"></script><script src="camp.js?v=6e6c1423"></script><script src="ferry.js?v=b629cd4b"></script><script src="coast.js?v=0e1babc0"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=2a38c014"></script><script src="map.js?v=c9d2013a"></script>
+<script src="lang.js?v=edc72c0f"></script><script src="song.js?v=37e2abb3"></script><script src="three.js?v=56886163"></script><script src="models.js?v=52df43b2"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=2ab83984"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=708059dd"></script><script src="lanes.js?v=ee7a5a9d"></script><script src="shore.js?v=2637f84b"></script><script src="jelly.js?v=400e981d"></script><script src="isle.js?v=5f746977"></script><script src="yu-land.js?v=78638e56"></script><script src="yu.js?v=c1fbcaf5"></script><script src="solids.js?v=0004e8ec"></script><script src="bar.js?v=02ea8155"></script><script src="camp.js?v=6e6c1423"></script><script src="ferry.js?v=b629cd4b"></script><script src="coast.js?v=0699a44d"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=7a44ffcd"></script><script src="roam.js?v=2a38c014"></script><script src="map.js?v=c9d2013a"></script>
 <script type="module">
 // 方塊規格：全部作品同一比例，1 單位＝1 公尺，一塊方塊 34 公尺見方。街道固定在前緣，建築靠後，模型不裁切
 const W=34, T=6, ROAD=6, WALK=2, KERB=.25, GAP=0, GAP_OPEN=14;
@@ -121,7 +122,7 @@ const $=s=>document.querySelector(s), msg=$('#msg'), card=$('#card');
 const ICON={menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5L5 19',plus:'M12 4v16M4 12h16',minus:'M4 12h16',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',split:'M2 8h8v8H2zM14 8h8v8h-8z',joined:'M4 8h8v8H4zM12 8h8v8h-8z',go:'M3 12h18M14 5l7 7-7 7',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
   play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',clear:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',night:'M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z',
   cloud:'M7 18h10a4 4 0 000-8 6 6 0 00-11.4 1.6A3.3 3.3 0 007 18z',rain:'M7 14h10a3.6 3.6 0 000-7.2A5.5 5.5 0 006.5 8 3 3 0 007 14zM8 18l-1 3M12.5 18l-1 3M17 18l-1 3',fog:'M7 13h10a3.4 3.4 0 000-6.8A5.3 5.3 0 006.6 7.4 2.8 2.8 0 007 13zM4 17h16M7 21h10',plain:'M4 20.5V10l8-6.5 8 6.5v10.5zM10 20.5v-6h4v6',xmas:'M12 2.5l4.5 6H14l4 5h-3l3.5 5h-13l3.5-5H6l4-5H7.5zM12 18.5v3',cny:'M2.5 12C5.5 7 11.5 6 16 10.4L21 6.5c-1 3.6-1 7.4 0 11L16 13.6C11.5 18 5.5 17 2.5 12zM10.6 7.9c1.5 2.4 1.5 5.8 0 8.2M6.8 11.2h.01',yuan:'M5 21v-5h14v5zM12 12.5V3M8.5 12.5L5.5 5.5M15.5 12.5l3-7M4.5 13L2.5 10.5M19.5 13l2-2.5',mazu:'M12 5V2.5M4.5 10L12 5l7.5 5zM7 10v9M17 10v9M7 19h10M1.5 15.5h21M10.5 15.5v-2.5h3v2.5',eve:'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 12V6.5M12 12l-1.7-4.2',qixi:'M12 19.5C4.5 14.5 3 11.5 3 8.7A4.4 4.4 0 0112 7a4.4 4.4 0 019 1.7c0 2.8-1.5 5.8-9 10.8zM12 19.5c1.5 1.7 4 1.8 6.5.6',moon:'M12 3a6.8 6.8 0 100 13.6A6.8 6.8 0 0012 3zM4 20.5h16M9.2 7.6h.01M14 11.4h.01M14.6 7h.01',grad:'M12 5.5L1.5 10.5 12 15.5l10.5-5zM6 12.8v4.4c3.2 2.4 8.8 2.4 12 0v-4.4M20.5 11.6v6.4',duan:'M12 3.5L3 19.5h18zM12 3.5L8.6 19.5M6.4 13.4l10.9-.6',pudu:'M4.5 12.5h15c0 4.2-2.8 6.5-7.5 6.5s-7.5-2.3-7.5-6.5zM12 12.5V3M8.4 12.5L7.2 5M15.6 12.5l1.2-7.5M8.5 18.6v2.4M15.5 18.6v2.4',hallow:'M12 7.6C6 5 2.8 8.6 2.8 13.4S6 21.6 12 20c6 1.6 9.2-1.8 9.2-6.6S18 5 12 7.6zM12 7.6c0-2.3.8-3.6 2.8-4.4M7.2 13l1.6-2.4 1.6 2.4zM13.6 13l1.6-2.4 1.6 2.4zM7.6 16.2c2.7 1.7 6.1 1.7 8.8 0',kong:'M12 6.5C10 4.9 7 4.5 3 4.5v13.5c4 0 7 .4 9 2 2-1.6 5-2 9-2V4.5c-4 0-7 .4-9 2zM12 6.5V20'};
-const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`, icon=(b,k,name=b.dataset.say)=>{b.innerHTML=svg(k); say(b,name)};
+const RING='<circle cx="12" cy="12" r="24"/>'.repeat(2), svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`, icon=(b,k,name=b.dataset.say)=>{b.innerHTML=svg(k); say(b,name)};
 for(const b of document.querySelectorAll('[data-i]')) icon(b,b.dataset.i);
 $('#works').append(...ALL.map(w=>{
   const li=document.createElement('li'), b=w.btn=document.createElement('button'), s=document.createElement('small');
@@ -155,10 +156,11 @@ try{
   const mat=(color,o)=>new THREE.MeshStandardMaterial({color,roughness:.95,...o});
   const M={base:mat('#c9c6c1'),road:mat('#5e5d5b',{stencilWrite:true,stencilRef:2,stencilZPass:THREE.ReplaceStencilOp,stencilZFail:THREE.ReplaceStencilOp}),soil:mat('#a8956f'),seam:mat('#98938b')};
   const add=(g,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,g.userData.T?life.dress(m,g.userData.T):m); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; g.add(o); return o};
-  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-  const mesh=d=>{const geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(new Int16Array(bytes(d.v)),n=>n*d.s),3));
-    geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.f)),1)); if(d.a){const a=new Uint8Array(bytes(d.a)); geo.setAttribute('color',new THREE.BufferAttribute(Uint8Array.from({length:a.length*3},(_,i)=>84+a[i/3|0]*171/255),3,true))} geo.computeBoundingBox(); return geo};
+  const bytes=s=>{s=atob(s); const b=new Uint8Array(s.length); for(let i=0;i<b.length;i++) b[i]=s.charCodeAt(i); return b};
+  const mesh=d=>{const geo=new THREE.BufferGeometry(), v=bytes(d.v), f=bytes(d.f), V=v.length/2, F=f.length/2, n=V/3, m=F/3, p=new Float32Array(V), t=new Uint16Array(F);   // 格式見 tools/squeeze.py：頂點存和前一個的差，三角形存往回數第幾個頂點、0 是下一個新的
+    for(let c=0;c<3;c++) for(let i=0,a=0,k=c*n;i<n;i++,k++){a=a+v[k]+(v[V+k]<<8)<<16>>16; p[i*3+c]=a*d.s}
+    for(let i=0,top=0;i<F;i++){const k=i%3*m+(i/3|0), e=f[k]+(f[F+k]<<8); t[i]=top-e; if(!e) top++}
+    geo.setAttribute('position',new THREE.BufferAttribute(p,3)); geo.setIndex(new THREE.BufferAttribute(t,1)); if(d.a){const a=bytes(d.a); geo.setAttribute('color',new THREE.BufferAttribute(Uint8Array.from({length:a.length*3},(_,i)=>84+a[i/3|0]*171/255),3,true))} geo.computeBoundingBox(); return geo};
   const plain=new THREE.Shape([[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>new THREE.Vector2(x*800,y*800))); plain.holes.push(new THREE.Path([[-1,-1],[-1,1],[1,1],[1,-1]].map(([x,y])=>new THREE.Vector2(x*W/2,y*W/2))));   // 孤城的地下比桌面深，在它的位置留洞
   const ground=new THREE.Mesh(new THREE.ShapeGeometry(plain),new THREE.ShadowMaterial({opacity:.16}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
@@ -260,7 +262,7 @@ try{
       }
       scenery(c,env.corner(w.id,w.turn,w.a));
     }
-    // shortcut: 模型以 base64 內嵌（約 7 MB），雙擊就能開；要更快載入時，改用 .glb 並需要網站伺服器
+    // shortcut: 模型以 base64 內嵌（約 8 MB，傳輸時壓到 2.4 MB），雙擊就能開；要更快載入時，改用 .glb 並需要網站伺服器
     const b=new THREE.Box3();
     for(const [key,d] of Object.entries(window.MODELS[w.id].parts)){
       const n=key.split(':')[0], geo=plaster[n]?toCreasedNormals(boxUV(mesh(d),MAP[n][1]),n==='crumb'?.9:.45):MAP[n]?boxUV(mesh(d),MAP[n][1]):SHEET[n]?sheetUV(mesh(d),SHEET[n][1],SHEET[n][2]):n==='cast'||n==='titan'?toCreasedNormals(mesh(d),.7):w.id==='cube'&&n==='log'?grain(mesh(d)):mesh(d), o=add(g,geo,SKIN[n],0,w.n>1?.1:.03,0); geo.computeBoundingBox(); if(geo.boundingBox.max.y>-1) b.union(geo.boundingBox);
@@ -339,8 +341,8 @@ try{
     if(!sel&&to.gap===GAP){const l=Math.hypot(f.x,f.z), bx=-f.x/l, bz=-f.z/l; flat.max.y=Math.max(flat.max.y,p.set(bx,0,bz).multiplyScalar(life.skyline(bx,bz,Math.min(1,f.y/l))).dot(u))}   // 上面留一點天空，看得到日月
     const c=flat.getCenter(new THREE.Vector2()), hw=(flat.max.x-flat.min.x)/2, hh=(flat.max.y-flat.min.y)/2;
     box.getCenter(to.t); to.t.addScaledVector(r,c.x-to.t.dot(r)).addScaledVector(u,c.y-to.t.dot(u));
-    const small=innerWidth<=760, padX=small?8:40, padY=small?sel?120:80:sel?96:64, side=innerWidth>innerHeight, m=small||innerHeight<=560?$('#list').getBoundingClientRect():{};   // 手機打開選單時街區讓開（直放往下、橫放往右），字才不會疊在房子上
-    const left=side&&m.right?m.right+16:padX, top=!side&&m.bottom?m.bottom+8:padY;
+    const small=innerWidth<=760, padX=small?8:40, padY=small?sel?120:80:sel?96:64, side=innerWidth>innerHeight, m=small||innerHeight<=560?$('#list').getBoundingClientRect():{};   // 手機打開選單時街區讓開（直放往下、橫放往右），字才不會疊在房子上；最多讓到六成，矮的手機才不會縮成一點
+    const left=side&&m.right?m.right+16:padX, top=!side&&m.bottom?Math.min(m.bottom+8,innerHeight*.6):padY;
     to.zoom=Math.min((innerWidth-left-padX)/2/hw,(innerHeight-top-padY)/2/hh); to.t.addScaledVector(r,(padX-left)/2/to.zoom).addScaledVector(u,(top-padY)/2/to.zoom);
     fit=to.zoom; ctl.minZoom=fit*.6; ctl.maxZoom=sel?.box?1600:240;   /* 1 公尺＝240 像素，看得到接頭的螺帽 */ bounds.copy(box).expandByPoint(to.t); moved(false); wake();
   }
@@ -392,8 +394,8 @@ try{
     }
   }
   function shade(){                                           // 陰影範圍跟著畫面縮小，放大時才清楚
-    const e=fly?roam.eye:null, v=roam.view, z=roam.px, all=Math.min(420,Math.hypot(innerWidth,innerHeight)/2/z*1.6+Math.min(35,4200/z)), R=e?Math.max(70,all):all, s=sun.shadow; s.normalBias=R*.0004; const f=cam.position.clone().sub(ctl.target), g=e?v.at.clone().addScaledVector(v.dir.clone().setY(0).normalize(),-Math.max(0,42-v.D*.5)).setY(0):ctl.target.clone().addScaledVector(f,-ctl.target.y/f.y), aloft=e&&v.D>40;   // 貼近地面時看的是前面，陰影和雨就往前鋪
-    const same=Math.abs(R/s.camera.right-1)<.15&&sun.target.position.distanceTo(g)<R*.2; life.frame(e?innerHeight/2/Math.tan(e.fov*Math.PI/360):cam.zoom,e&&!aloft?e.position:g,e&&!aloft?26:R,renderer.getPixelRatio(),e,e??cam);
+    const e=fly?roam.eye:null, v=roam.view, z=roam.px, all=Math.max(e?70:0,Math.hypot(innerWidth,innerHeight)/2/z*1.6+Math.min(35,4200/z)), R=Math.min(420,all), s=sun.shadow; s.normalBias=R*.0004; const f=cam.position.clone().sub(ctl.target), g=e?v.at.clone().addScaledVector(v.dir.clone().setY(0).normalize(),-Math.max(0,42-v.D*.5)).setY(0):ctl.target.clone().addScaledVector(f,-ctl.target.y/f.y), aloft=e&&v.D>40;   // 貼近地面時看的是前面，陰影和雨就往前鋪
+    const same=Math.abs(R/s.camera.right-1)<.15&&sun.target.position.distanceTo(g)<R*.2; life.frame(e?innerHeight/2/Math.tan(e.fov*Math.PI/360):cam.zoom,e&&!aloft?e.position:g,e&&!aloft?26:all,renderer.getPixelRatio(),e,e??cam);
     if(!same){sun.target.position.copy(g); sun.target.updateMatrixWorld(); Object.assign(s.camera,{left:-R,right:R,top:R,bottom:-R}); s.camera.updateProjectionMatrix()}
     s.normalBias=s.camera.right/1500; sun.position.copy(sun.target.position).add(SUN); if(!same||moving||level<2||tick++%4===0) renderer.shadowMap.needsUpdate=true;
   }
@@ -410,7 +412,7 @@ try{
   speak(); if(/[?&]fest=/.test(location.search)) cats[1].click();   // 選過節日的話，再打開選單就停在節日
   const weather=k=>{life.weather=k; for(const b of $('#wx').children) b.setAttribute('aria-pressed',b.dataset.k===k); face(); draw()};
   $('#wx').append(...Object.entries(WX).map(([k,v])=>{const b=document.createElement('button'); b.className='i'; icon(b,k,v); b.dataset.k=k; b.onclick=()=>weather(k); return b}));
-  function title(){const at=spot?null:roam?.at, w=sel??spot??at??hover; card.hidden=!w; card.classList.toggle('peek',!sel&&!at); card.classList.toggle('roam',!!at); if(!w) return; card.querySelector('h2').innerHTML=w.zh+(w.az==null?'':'<svg class="north" viewBox="-18 -18 36 36" aria-hidden="true"><ellipse rx="16"/><path/></svg>')+svg('go'); north(); const name=tr(w.zh,''), own=document.createElement('span'); own.textContent=name; own.lang=tr.lang; const one=w===sel&&stop>=0; $('#en').replaceChildren(one?`ACT ${stop+1}. ${w.names[stop]}`:w.en,...name&&!one?[own]:[]); $('#more').href=w.sheet??(w.id?`works/${w.id}.html`:'#')}   // 滑過先看到作品名，點下去才有內頁的連結
+  function title(){const at=spot?null:roam?.at, w=sel??spot??at??hover; card.hidden=!w; card.classList.toggle('peek',!sel&&!at); card.classList.toggle('roam',!!at); if(!w) return; card.querySelector('h2').innerHTML=w.zh+(w.az==null?'':'<svg class="north" viewBox="-18 -18 36 36" aria-hidden="true"><ellipse rx="16"/><path/></svg>')+svg('go').replace('</svg>',RING+'</svg>'); north(); const name=tr(w.zh,''), own=document.createElement('span'); own.textContent=name; own.lang=tr.lang; const one=w===sel&&stop>=0; $('#en').replaceChildren(one?`ACT ${stop+1}. ${w.names[stop]}`:w.en,...name&&!one?[own]:[]); $('#more').href=w.sheet??(w.id?`works/${w.id}.html`:'#')}   // 滑過先看到作品名，點下去才有內頁的連結
   // 帶路的動物：點了鏡頭就下去跟著牠；「看全部」或 Esc 回到全景
   function follow(q,...at){open(menu,false); if(sel) select(null); hover=null; roam.start(q,...at); mask.shut(); document.activeElement?.blur(); $('#scale').style.display='none'; tip(); $('#map').hidden=false; moved(true); title(); wake()}
   function leave(){roam.stop(); tip(); spot=null; $('#map').hidden=true; $('#scale').style.display=''; title(); aim(); to.dir=DIR.clone()}
@@ -493,7 +495,7 @@ try{
   const ask=new URLSearchParams(location.search), at=parseFloat(ask.get('t')); if(at>=0&&at<24) life.hour=at; else life.hour=OPEN[PICK]??life.hour;   // 網址可指定時間和天氣：?t=20&w=rain
   place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...ISLES.map(w=>w.g),...coast.parts]}); map=window.MAP({W,isles:ISLES,coast,layout,dir:DIR,visit,land,peek:w=>{spot=w; title(); draw()}}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
   resize(); const from=ALL.find(w=>'#'+w.id===location.hash); let back=null; try{back=JSON.parse(sessionStorage.roam); sessionStorage.removeItem('roam')}catch{} if(from&&!back){select(from); for(const w of ALL) w.k=size(w)} else if(from){history.replaceState(null,'',location.pathname+location.search); follow(back.k,back.x,back.z,back.y,back.yaw); if(back.third) roam.flip(); fly=1}
-  now.zoom=to.zoom; now.t.copy(to.t); wake(); requestAnimationFrame(()=>requestAnimationFrame(()=>{msg.classList.add('done'); setTimeout(()=>msg.hidden=true,900)}));   // 第一張畫好才收
+  now.zoom=to.zoom; now.t.copy(to.t); wake(); requestAnimationFrame(()=>requestAnimationFrame(()=>{msg.classList.add('done'); dispatchEvent(new Event('ready')); setTimeout(()=>msg.hidden=true,900)}));   // 第一張畫好才收
 }catch(err){
   console.error(err); msg.removeAttribute('aria-label'); msg.textContent=tr('載入失敗，請重新整理或換瀏覽器。');
 }

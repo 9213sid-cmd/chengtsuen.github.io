@@ -6,7 +6,7 @@ window.YUISLE=({THREE,env,part,hut,noise,SEA})=>{
   const RUBBLE=['#6f6c68','#7f7b75','#918c84','#5f5d5a','#a29c92'], CORAL=['#c9c2b4','#b9b1a3','#d6cfc0','#aaa294'], WIRE='#b4b8b8', FIR='#b98352', RUST='#7a4a36', CONC='#cdc7bb', BOTTOM=SEA-2.4;
 
   // ---- 地面的高度 ----
-  const P=D.poly, H=Uint8Array.from(atob(D.h),c=>c.charCodeAt(0)), seg=(L,x,z,closed)=>{let best=[1e9]; for(let i=closed?0:1,n=0;i<L.length;i++){const [a,b]=L.at(i-1), [c,d]=L[i], u=c-a, v=d-b, l=u*u+v*v, t=clamp(((x-a)*u+(z-b)*v)/(l||1),0,1), X=a+u*t, Z=b+v*t, q=Math.hypot(x-X,z-Z); if(q<best[0]) best=[q,X,Z,n+Math.sqrt(l)*t]; n+=Math.sqrt(l)} return best};   // 離折線多遠、最近點、沿線走了多遠
+  const P=D.poly, H=Uint8Array.from(atob(D.h),c=>c.charCodeAt(0)), seg=(L,x,z,closed)=>{let q=1e18, U=0, V=0, N=0; for(let i=closed?0:1,n=0;i<L.length;i++){const A=L[i?i-1:L.length-1], B=L[i], a=A[0], b=A[1], u=B[0]-a, v=B[1]-b, l=u*u+v*v, t=clamp(((x-a)*u+(z-b)*v)/(l||1),0,1), X=a+u*t, Z=b+v*t, k=(x-X)*(x-X)+(z-Z)*(z-Z), s=Math.sqrt(l); if(k<q){q=k; U=X; V=Z; N=n+s*t} n+=s} return [Math.sqrt(q),U,V,N]};   // 離折線多遠、最近點、沿線走了多遠
   const inside=(x,z)=>{let on=false; for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i], [c,d]=P[j]; if(b>z!==d>z&&x<(c-a)*(z-b)/(d-b)+a) on=!on} return on}, shore=(x,z)=>{const s=seg(P,x,z,true); return [inside(x,z)?s[0]:-s[0],s[1],s[2]]};   // 正的在島上
   const raw=(x,z)=>{const u=clamp((x-D.x0)/D.st,0,D.nx-1.001), v=clamp((z-D.z0)/D.st,0,D.nz-1.001), i=u|0, j=v|0, f=u-i, g=v-j, h=(a,b)=>H[b*D.nx+a]/4-2; return (h(i,j)*(1-f)+h(i+1,j)*f)*(1-g)+(h(i,j+1)*(1-f)+h(i+1,j+1)*f)*g};
   const BAY=[[56,4],[46,18],[38,30],[36,40],[40,52],[52,60]], beach=(x,z)=>1-ease(seg(BAY,x,z)[0],6,11), RISE=.235, wild=(x,z)=>SEA+1.15+RISE*Math.max(0,raw(x,z)-2)+.35*(noise(x*.14+5,z*.14)-.5);
