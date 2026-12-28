@@ -2,7 +2,7 @@
 // P：到自己那座離島（gates[1]）來回一圈的航線 [x,z]，第一點是本島的泊位；berth：離島的泊位。gate：x,z 是上船的地方、land 是下船站的地方、y 是碼頭面的高度、to 是目的地的名字
 // 去別座島：各取一圈裡進出港的那幾點，中間接 ways（'p0>1' 是第 0 座棧橋到第 1 座離島、'0>1' 是離島到離島）。cut：一圈裡 出本島、進離島、出離島、進本島 各切在第幾點
 window.FERRY=({THREE,life,ship,SEA,sea,ways})=>{
-  const V=THREE.Vector3, TOP=14, SEAT=new V(2.55,.62,0), all=[], legs=new Map();
+  const V=THREE.Vector3, TOP=14, SEAT=new V(2.55,.62,.32), all=[], legs=new Map();
   function leg(from,to){                                       // 一趟航線：多放起點前、終點後各一點，停靠時船頭的方向才和一整圈時一樣
     const [i,j]=[from,to].map(g=>all.findIndex(l=>l.gates.includes(g))), A=all[i], B=all[j], out=from===A.gates[0], back=to===B.gates[0], key=(out?'p':'')+i+'>'+(back?'p':'')+j; if(legs.has(key)) return legs.get(key);
     const own=i===j, Q=[...out?[A.P.at(-1),...A.P.slice(0,own?A.n:A.cut[0])]:A.P.slice(A.n-1,own?undefined:A.cut[2]),...own?[]:ways[key],...back?[...own?[]:B.P.slice(B.cut[3]),B.P[0],B.P[1]]:B.P.slice(own?B.n:B.cut[1],B.n+2)];
