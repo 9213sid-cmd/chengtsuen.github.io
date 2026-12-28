@@ -1,6 +1,6 @@
 // 背景音樂，街區和作品內頁共用。一進來就播（街區頁等畫面準備好，才不會和模型搶網路）；瀏覽器擋下來的話，第一次點擊或按鍵就開始。換頁時從同一個位置接下去
 {
-  const tune=document.querySelector('#tune'), song=new Audio(), SRC=new URL('water-lily.mp3',document.currentScript.src), LOUD=.35, GO=['pointerdown','pointerup','click','keydown'];
+  const tune=document.querySelector('#tune'), song=new Audio(), SRC=new URL('water-lily.mp3',document.currentScript.src), LOUD=.55, GO=['pointerdown','pointerup','click','keydown'];
   const keep=(k,v)=>{try{return v===undefined?sessionStorage[k]:sessionStorage[k]=v}catch{}};
   const face=v=>{const name=v?'關掉音樂':'播放音樂'; tune.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5H7L11.5 5.5v13L7 14.5H3.5z${v?'M15 9.2a4.2 4.2 0 010 5.6M17.8 6.5a8 8 0 010 11':'M15.5 9.5l5 5M20.5 9.5l-5 5'}"/></svg>`; say(tune,name)};
   let on=false, level=0, fade;
