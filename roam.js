@@ -54,7 +54,8 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     lion:{r:.2,tall:1.8,step:.36,auto:.55,J:.6,drop:1.3,v:1.2,fast:3.4,acc:14,brake:20,turn:2.5,spin:8,lat:10,side:16,cam:[1.75,4.6]},
     dog:{r:.18,tall:.7,step:.3,auto:.75,J:.95,drop:1.6,v:1.4,fast:6.5,acc:15,brake:22,turn:3,spin:9,lat:16,side:9,cam:[.8,3.4]},   // 跑快時過彎會滑
     cat:{r:.14,tall:.4,step:.22,auto:.85,J:1.75,drop:3,v:1,fast:5,acc:18,brake:26,turn:4.8,spin:12,lat:25,side:18,cam:[.52,2.5],dry:true},  // 說停就停，跳得最高；怕水，淺池要繞過去
-    horse:{r:.35,tall:2.3,step:.45,auto:.8,J:.8,drop:1.4,v:1.7,fast:5,acc:9,brake:14,turn:1.9,spin:4.5,lat:11,side:12,cam:[2.3,6.5]}};
+    horse:{r:.35,tall:2.3,step:.45,auto:.8,J:.8,drop:1.4,v:1.7,fast:5,acc:9,brake:14,turn:1.9,spin:4.5,lat:11,side:12,cam:[2.3,6.5]},
+    bike:{r:.3,tall:1.9,step:.3,auto:.3,J:.3,drop:.8,v:5.6,fast:8.3,acc:4.5,brake:9,turn:1.9,spin:2.6,lat:8,side:14,cam:[1.8,5.4]}};   // 時速 20、Shift 30（使用者選的）；上不了樓梯
   const NAMES={lion:['安平劍獅','Sword Lion'],dog:['台灣黑狗','Formosan Dog'],cat:['橘貓','Ginger Cat']}, FLAT={lion:'#2f7f78',dog:'#2c2826',cat:'#d08a45'}, TALL={lion:2.2,dog:.7,cat:.34}, SEEN={lion:56,dog:36,cat:28}, COAT={lion:'#d9cdbb',dog:'#7d5a40',cat:'#4a3a31'};
   const HOME=new V(coast.ox+24,.18,coast.oz+114.8), SEAT=1.6, body=window.PETS(THREE), near=life.skin({}), bare=life.skin({},null), far=life.skin({},true), trot=life.skin({WALK:'1.'},true), stroll=life.skin({WALK:'1.'}), plain=life.skin({WALK:'1.'},null);
   const mesh=(g,m)=>{const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.castShadow=o.receiveShadow=true; o.renderOrder=2; o.matrixAutoUpdate=false; scene.add(o); return o};
@@ -63,7 +64,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     const ghost=new THREE.Mesh(walk?.geometry??A.geo,new THREE.MeshBasicMaterial({color:FLAT[k],depthFunc:THREE.GreaterDepth,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,opacity:.5,stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilRef:7,stencilZPass:THREE.ReplaceStencilOp})); ghost.renderOrder=1; ghost.frustumCulled=false; ghost.visible=false; ghost.matrixAutoUpdate=false; scene.add(ghost);   // 被房子或樹擋住時，看得到淡淡的影子
     return {k,zh:NAMES[k][0],en:NAMES[k][1],pet:true,i,A,B,a,b,horse,walk,ghost,p:new V(),yaw:0,v:0,s:0,w:0,vy:0,air:false,beat:i*1.7+2}});
   const M=new THREE.Matrix4(), N=new THREE.Matrix4(), Q=new THREE.Quaternion(), UP=new V(0,1,0), S=new V(), tmp=new V(), eye=new THREE.PerspectiveCamera(66,1,.06,1600), RAD=PI/360, pad={x:0,y:0};   // pad：手機搖桿，往右、往下是正
-  let third=false, me=null, path=null, clock=0, here=null, tilt=0, step0=0, leap=0, was=false; const keys=new Set(), gate=p=>p.z<coast.oz+17&&p.x>coast.ox-80?life.gate():-1e6, mounted=()=>me.p.x<gate(me.p), now=()=>mounted()?BODY.horse:BODY[me.k], masked=(q=me)=>q?.k==='lion'&&!third;   // third：劍獅按 Tab 改成從背後看
+  let third=false, me=null, path=null, clock=0, here=null, tilt=0, step0=0, leap=0, was=false; const keys=new Set(), gate=p=>p.z<coast.oz+17&&p.x>coast.ox-80?life.gate():-1e6, mounted=()=>me.p.x<gate(me.p), cyc=()=>!!me?.bike&&!mounted(), now=()=>mounted()?BODY.horse:me.bike?BODY.bike:BODY[me.k], masked=(q=me)=>q?.k==='lion'&&!third;   // third：劍獅按 Tab 改成從背後看
   // ---- 鏡頭：shown 是跟著角色的畫面，view 是現在真的畫出來的（飛過去的途中和全景混在一起）；at 看著哪裡、dir 鏡頭在它的哪一邊、D 離多遠、fov 垂直視角 ----
   let shown=null, view=null, from=null, past=0; const high=p=>2*p.D*Math.tan(p.fov*RAD), px=()=>view?innerHeight/high(view):cam.zoom;   // 看著的地方，1 公尺是幾個像素
   const blend=(a,b,e)=>{const h0=high(a), h1=high(b), h=h0*(h1/h0)**e, fov=a.fov*(b.fov/a.fov)**e, w=Math.abs(h0/h1-1)<.1?e:(h0-h)/(h0-h1); return {at:a.at.clone().lerp(b.at,w), dir:a.dir.clone().lerp(b.dir,e).normalize(), D:h/2/Math.tan(fov*RAD), fov}};   // 邊飛邊拉近時，要去的地方才會一直在畫面裡
@@ -73,10 +74,10 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
 
   const pace=(q,m,k,dt)=>{m.gait+=q.v*dt*k; if(Math.abs(q.v)<.05) m.gait+=(Math.round(m.gait/PI)*PI-m.gait)*(1-Math.exp(-dt*9)); m.phase.setX(0,m.gait-life.time()); m.phase.needsUpdate=true; m.setMatrixAt(0,M); m.instanceMatrix.needsUpdate=true};   // 腳步照走過的距離擺，停下來就站直
   function put(q,dt,s,o){                                      // o：動作的狀態
-    M.compose(tmp.copy(q.p).setY(q.p.y+(o.y??0)*s),Q.setFromAxisAngle(UP,q.yaw),S.setScalar(s)); const at=gate(q.p), out=q.p.x>at-3, over=q.p.x<at+3, first=q===me&&masked(), afoot=q.walk&&q===me&&!first;
-    if(q.walk&&(q.walk.visible=out&&afoot)){q.walk.material=at<-1e5?plain:stroll; pace(q,q.walk,3.3,dt)} q.a.visible=out&&!first&&!afoot; q.a.material=at<-1e5?bare:near; q.a.matrix.copy(M); q.a.matrixWorldNeedsUpdate=true; if(q.A&&out) q.A.step(dt,o);
+    M.compose(tmp.copy(q.p).setY(q.p.y+(o.y??0)*s),Q.setFromAxisAngle(UP,q.yaw),S.setScalar(s)); const at=gate(q.p), out=q.p.x>at-3, over=q.p.x<at+3, first=q===me&&masked(), biking=q===me&&!!q.bike, afoot=q.walk&&q===me&&!first&&!biking;
+    if(q.walk&&(q.walk.visible=out&&afoot)){q.walk.material=at<-1e5?plain:stroll; pace(q,q.walk,3.3,dt)} q.a.visible=out&&!first&&!afoot&&!biking; if(biking&&out) bikes.ride(M,dt,{v:q.v,w:q.w,push:q.push,ground:o.under,first,clip:at>-1e5}); q.a.material=at<-1e5?bare:near; q.a.matrix.copy(M); q.a.matrixWorldNeedsUpdate=true; if(q.A&&out) q.A.step(dt,o);
     q.horse.visible=over; q.b.visible=over&&!first; if(over){pace(q,q.horse,1.9,dt); const up=Math.abs(Math.cos(q.horse.gait))*.035, k=q.B?clamp(seen(q)/s,1,4):1; q.B?.step(dt,{...o,ride:true}); q.b.matrix.copy(M).multiply(N.makeTranslation(q.B?-.06:0,(q.B?SEAT:0)+up,0)).multiply(N.makeScale(k,k,k)); q.b.matrixWorldNeedsUpdate=true}
-    q.ghost.visible=q===me&&!first&&out&&q.p.x>at; q.ghost.matrix.copy(M); q.ghost.matrixWorldNeedsUpdate=true;
+    q.ghost.visible=q===me&&!first&&!biking&&out&&q.p.x>at; q.ghost.matrix.copy(M); q.ghost.matrixWorldNeedsUpdate=true;
   }
   const face=Math.atan2(-.7,-1), tilted=innerWidth<innerHeight?.2:.7, front=new V(-1,0,tilted).normalize(), off=new V(tilted,0,1).normalize(), SPOT={lion:[-.55,-.3],dog:[.5,-.3],cat:[0,.42]}, home=(q,gap)=>{const [u,v]=SPOT[q.k]; q.p.copy(HOME).addScaledVector(off,u*gap).addScaledVector(front,v*gap); q.yaw=face+.2*(1-q.i)};   // 在圓環上站兩排：off 是畫面右邊、front 是鏡頭那一側（同 index.html 的 DIR）
   function wait(q,dt){                                         // 等著被點：輪流做自己的動作
@@ -91,7 +92,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
   const ledge=(b,p,q)=>q&&q[2]-p[2]>b.step&&Math.hypot(q[0]-p[0],q[1]-p[1])<.7;   // 下一點要用跳的：先走到定位
   function drive(dt,b,ready){
-    const k=(...c)=>c.some(c=>keys.has(c))?1:0, shift=k('ShiftLeft','ShiftRight'); let x=k('ArrowRight','KeyD')-k('ArrowLeft','KeyA')+pad.x, y=k('ArrowUp','KeyW')-k('ArrowDown','KeyS')-pad.y, want=0, slip=0, spin=0; const on=Math.min(1,Math.hypot(x,y));
+    const k=(...c)=>c.some(c=>keys.has(c))?1:0, shift=k('ShiftLeft','ShiftRight'); let x=k('ArrowRight','KeyD')-k('ArrowLeft','KeyA')+pad.x, y=k('ArrowUp','KeyW')-k('ArrowDown','KeyS')-pad.y, want=0, slip=0, spin=0; const on=Math.min(1,Math.hypot(x,y)), cy=cyc(); if(me.halt) path=null; me.push=false;
     if(on) path=null;
     life.guest.hail=path?.to?.[3]; if(life.guest.hail){const d=decks.find(d=>d.ref===path.to[3]); if(me.deck===d||!d) path=null; else if(Math.hypot(d.x-path.to[0],d.z-path.to[1])>.5) path=Object.assign([],{goal:[d.x,d.z,path.to[2],d.ref]})}   // 要跳上去的車會停下來等
     if(path&&ready&&!me.air){
@@ -101,10 +102,13 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     }
     if(path&&path.length){const [x,z]=path[0], d=Math.hypot(x-me.p.x,z-me.p.z), e=wrap(Math.atan2(-(z-me.p.z),x-me.p.x)-me.yaw), next=ledge(b,...path)?null:path[1], bend=next?Math.abs(wrap(Math.atan2(-(next[1]-z),next[0]-x)-Math.atan2(-(z-me.p.z),x-me.p.x))):0;
       spin=clamp(e*8,-b.turn*1.3,b.turn*1.3); const max=shift?b.fast:b.v; const aim=clamp(1.35-Math.abs(e)*1.1,0,1); want=next?Math.min(max*aim,max*Math.max(.3,1-bend*.55)+d*2.4):Math.min(max,Math.sqrt(b.brake*.9*d)+.12)*aim}   // 快到時沒對準就再慢一點，才不會繞著終點打轉
+    else if(cy){                                               // 騎車：前後是踩和煞車，左右是轉龍頭（畫面一起轉），車子慢慢轉到看的方向
+      const go=me.halt?0:y<-.3?y:Math.max(y,Math.abs(x)*.4), t=on||Math.abs(me.v)>.3?Math.min(b.spin,b.lat/Math.max(.01,Math.abs(me.v))):0; want=go<0?(me.v>.3?0:-1.3):go*(shift?b.fast:b.v); me.look-=x*t*dt; spin=clamp(wrap(me.look-me.yaw)*5,-t,t); if(on&&me.gaze) turnaway()}
     else if(on){const max=(shift?b.fast:b.v)*on, l=Math.hypot(x,y); if(masked()){want=y/l*max; slip=x/l*max} else{const e=wrap(Math.atan2(-x,y)+me.look-me.yaw), t=Math.min(b.spin,b.lat*1.6/Math.max(.01,Math.abs(me.v))); spin=clamp(e*9,-t,t); want=max*clamp(1.35-Math.abs(e)*1.1,0,1)}}
+    if(cy){me.push=want>.2; const X=me.p.x+Math.cos(me.yaw)*.85, Z=me.p.z-Math.sin(me.yaw)*.85; if((want>0||me.v>0)&&!clear(X,Z,me.p.y,b.step,1.3)){want=Math.min(want,0); me.v*=Math.exp(-dt*16); me.jam=(me.jam??0)+dt; if(path&&me.jam>.8) path=null} else me.jam=0}   // 前輪快碰到牆就停，轉開才能再走
     if(!ready) want=slip=0; if(me.air) spin*=.45;
     me.w+=(spin-me.w)*(1-Math.exp(-dt*(path?18:25))); const a=me.w*dt; me.yaw+=a; {const v=me.v, s=me.s; me.v=v*Math.cos(a)-s*Math.sin(a); me.s=s*Math.cos(a)+v*Math.sin(a)}   // 身體轉了，衝勁還在原來的方向；s 是往右滑的速度
-    if(!me.air||on){const g=me.air?.35:1, to=(v,w)=>v+clamp(w-v,-(v>0?b.brake:b.acc)*g*dt,(v<0?b.brake:b.acc)*g*dt); me.v=to(me.v,want); if(masked()) me.s=to(me.s,slip); else me.s*=Math.exp(-dt*b.side*g)}   // 跳起來還能稍微改方向
+    if(!me.air||on){const g=me.air?.35:1, soft=cy&&!path&&!me.halt&&y>-.3?2.2:b.brake, to=(v,w)=>v+clamp(w-v,-(v>0?soft:b.acc)*g*dt,(v<0?b.brake:b.acc)*g*dt); me.v=to(me.v,want); if(masked()&&!cy) me.s=to(me.s,slip); else me.s*=Math.exp(-dt*b.side*g)}   // 跳起來還能稍微改方向
     return on>0||Math.abs(want)>0;
   }
   const jump=h=>{me.vy=Math.sqrt(2*G*h); me.air=true; me.from=me.p.y; me.deck=null};
@@ -137,10 +141,10 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   }
 
   // ---- 渡船（ferry.js）：在碼頭盡頭按 F（或點船）跳上船，選了要去哪座島才開，靠岸自己跳下來。quay：腳邊有船可以上；ask：按了 F；hail：點了船、正走過去；sail.wait：坐在船上還沒選 ----
-  const LINES=coast.ferries, spot=new V(), toGate=F=>{const q=F.dock; return Math.hypot(me.p.x-q.x,me.p.z-q.z)}, docked=F=>{const g=F.dock, [a,b]=g.land, l=Math.hypot(g.x-a,g.z-b), u=(g.x-a)/l, v=(g.z-b)/l, x=me.p.x-g.x, z=me.p.z-g.z, d=x*u+z*v; return d>-1&&d<2.5&&Math.abs(z*u-x*v)<2.4&&Math.abs(me.p.y-(g.y??.04))<=.6}; let F=LINES[0], sail=null, quay=false, ask=false, hail=false;     // docked：碼頭盡頭那一公尺，整個寬度都能上船；下船站的地方（land）在這範圍外，所以轉身走回來就能再搭
+  const LINES=coast.ferries, spot=new V(), toGate=F=>{const q=F.dock; return Math.hypot(me.p.x-q.x,me.p.z-q.z)}, docked=F=>{const g=F.dock, [a,b]=g.land, l=Math.hypot(g.x-a,g.z-b), u=(g.x-a)/l, v=(g.z-b)/l, x=me.p.x-g.x, z=me.p.z-g.z, d=x*u+z*v; return d>-1&&d<2.5&&Math.abs(z*u-x*v)<2.4&&Math.abs(me.p.y-(g.y??.04))<=.6}; let F=LINES[0], sail=null, quay=false, ask=false, hail=null;     // docked：碼頭盡頭那一公尺，整個寬度都能上船；下船站的地方（land）在這範圍外，所以轉身走回來就能再搭
   const heed=(yaw,q)=>{me.yaw+=wrap(yaw-me.yaw)*q; me.look+=wrap(yaw-me.look)*q};   // 上船看船頭、下船看岸上，視角一起轉過去
   function aboard(dt){
-    if(!sail){F=LINES.reduce((a,b)=>toGate(b)<toGate(a)?b:a); quay=docked(F)&&!me.air&&!F.busy&&!mounted(); hail&&=!!path; const go=quay&&(ask||hail); ask=false; if(!go) return false; sail={t:0,from:me.p.clone(),yaw:F.yaw}}
+    if(!sail){F=LINES.reduce((a,b)=>toGate(b)<toGate(a)?b:a); quay=docked(F)&&!me.air&&!F.busy&&!me.bike&&!mounted(); hail=path&&hail; const go=quay&&(ask||hail==='boat'); ask=false; if(!go) return false; sail={t:0,from:me.p.clone(),yaw:F.yaw}}
     path=null; quay=hail=false; leap=0; me.v=me.s=me.w=0; me.air=false; me.deck=null; const T=.6, hop=(a,b,f)=>me.p.lerpVectors(a,b,f).setY(mix(a.y,b.y,f)+4*f*(1-f)*.7); sail.t+=dt; F.seat(spot);
     if(sail.t<T){hop(sail.from,spot,sail.t/T); heed(F.yaw,1-Math.exp(-dt*6))}
     else if(!sail.gone){me.p.copy(spot); sail.wait=!F.busy; if(F.busy||ask) sail.gone=true, sail.wait=false}
@@ -149,23 +153,45 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     ask=false; sail.yaw=F.yaw; return true;
   }
 
+  // ---- 租借腳踏車（bikes.js）：在租借點按 F（或點車）騎上去，哪裡都能按 F 下車，只有劍獅能騎。過了結界變成騎馬，出來還是腳踏車 ----
+  // rent：腳邊的租借點；taken：車是從哪個租借點騎走的；left：停在路邊的車；swing：正在跨上車或跳下來
+  const RENTS=coast.rents, bikes=window.BIKES({THREE,env,scene,near,bare,rents:RENTS}), local=(s,x,z)=>{const c=Math.cos(s.r), q=Math.sin(s.r), a=x-s.x, b=z-s.z; return [a*c-b*q,a*q+b*c]}, at=(s,u,v)=>new V(s.x+Math.cos(s.r)*u+Math.sin(s.r)*v,s.y,s.z-Math.sin(s.r)*u+Math.cos(s.r)*v);   // local：在那一排的哪裡，u 沿著整排、v 往車尾
+  const stall=(x,z,y,deep)=>RENTS.find(s=>{const [u,v]=local(s,x,z); return u>s.lo-.9&&u<.9&&v>-1.4&&v<deep&&Math.abs(y-s.y)<.8})??null, giveback=()=>{rent=taken=left=swing=null; bikes.park()}; let rent=null, taken=null, left=null, swing=null; bikes.park();
+  function cycle(dt){
+    if(left&&!swing){const x=left.x-me.p.x, z=left.z-me.p.z, d=Math.hypot(x,z); if(d>70||d>25&&x*Math.cos(me.look)-z*Math.sin(me.look)<0){left=taken=null; bikes.park()}}   // 走遠了、沒在看，車就回到租借點
+    if(!swing){
+      if(cyc()){rent=null; if(ask) me.halt=true; if(!me.halt||me.air||Math.abs(me.v)>.8) return false;      // 先煞車再下來，站到車子旁邊空著的地方
+        const c=Math.cos(me.yaw), s=Math.sin(me.yaw), to=[[0,-.75],[0,.75],[-1.3,0],[1.4,0]].map(([u,v])=>[me.p.x+u*c+v*s,me.p.z-u*s+v*c]).map(([x,z])=>[x,z,stand(BODY.lion,x,z,me.p.y)]).find(q=>q[2]!==null)??[me.p.x,me.p.z,me.p.y];
+        left={x:me.p.x,y:me.p.y,z:me.p.z,yaw:me.yaw,s:me.bike}; me.bike=null; me.halt=false; if(masked()) me.yaw=me.look; bikes.park(taken,left); swing={t:0,from:me.p.clone(),to:new V(to[0],to[2],to[1]),T:.35}}
+      else{
+        rent=me.k==='lion'&&!me.bike&&!sail&&!me.air&&!mounted()?stall(me.p.x,me.p.z,me.p.y,2.9):null; if(!rent||!ask&&!(path&&hail==='bike')) return false;
+        const own=left&&Math.hypot(left.x-me.p.x,left.z-me.p.z)<6, o=own?left:{...at(rent,0,0),yaw:rent.r+PI/2}; swing={t:0,from:me.p.clone(),to:new V(o.x,o.y,o.z),T:.45,yaw:o.yaw,bike:own?left.s:rent,out:!own}}   // 自己剛停在旁邊的就騎那台
+      ask=false; hail=null; path=null; leap=0; me.v=me.s=me.w=0; me.deck=null}
+    const w=swing, f=Math.min(1,(w.t+=dt)/w.T);
+    if(!me.bike){me.p.lerpVectors(w.from,w.to,f).setY(mix(w.from.y,w.to.y,f)+4*f*(1-f)*(w.bike?.45:.2)); if(w.bike) heed(w.yaw,1-Math.exp(-dt*9)); if(f<1) return true;
+      if(!w.bike) return land(w.to.y); me.bike=w.bike; taken=w.bike; left=null; bikes.park(taken); me.yaw=me.look=w.yaw; me.rode=clock; if(!w.out) return land(w.to.y);
+      Object.assign(w,{t:0,T:1,from:w.to,to:at(w.bike,0,1.6),y0:w.yaw,out:w.bike.out??1}); return true}
+    const e=ease(f,0,1), yaw=w.y0-PI/2*w.out*e; me.v=-1.6*6*f*(1-f)/w.T; me.p.lerpVectors(w.from,w.to,e); me.look+=wrap(yaw-me.yaw); me.yaw=yaw; if(f<1) return true; return land(stand(BODY.bike,me.p.x,me.p.z,me.p.y,.4,.4)??me.p.y);   // 倒車出來，車頭轉到前面空著的那一頭
+  }
+  const land=y=>{swing=null; me.h=me.from=me.p.y=y; me.v=me.s=me.w=0; return true};
+
   function step(dt,show,settled){
-    clock+=dt; for(const q of pets) for(const m of [q.a,q.b,q.horse,q.walk,q.ghost]) if(m) m.visible=false;
+    clock+=dt; bikes.hide(); bikes.spare.visible=show; for(const q of pets) for(const m of [q.a,q.b,q.horse,q.walk,q.ghost]) if(m) m.visible=false;
     if(!show) return; for(const q of pets) if(q!==me) wait(q,dt);
     if(!me) return;
-    const ready=settled&&survey(me.p.x,me.p.z,Math.abs(me.v)>.1?5:10), b=now(), afloat=ready&&aboard(dt); let live=afloat||drive(dt,b,ready), x=me.p.x, z=me.p.z;
+    const ready=settled&&survey(me.p.x,me.p.z,Math.abs(me.v)>.1?5:10), b=now(), afloat=ready&&(cycle(dt)||aboard(dt)); let live=afloat||drive(dt,b,ready), x=me.p.x, z=me.p.z;
     if(ready&&!afloat){if(leap>0&&!me.air){jump(b.J); leap=0} leap-=dt; const n=move(dt,b), want=Math.hypot(me.v,me.s)*dt; if(want>.002&&n<want*.2&&!me.air){me.v*=1-Math.min(1,dt*9); me.stuck+=dt; if(path&&me.stuck>.45){if(path.to&&!(path.again&&Math.hypot(path.again[0]-me.p.x,path.again[1]-me.p.z)<1)){path=Object.assign([],{goal:path.to,again:[me.p.x,me.p.z]})} else path=null; me.stuck=0}} else me.stuck=0}
     live||=me.air||Math.abs(me.v)>.02||Math.abs(me.w)>.02||!!me.deck; if(!me.air&&!live) me.v=me.s=0;
-    const s=size(me), c=Math.cos(me.yaw), q=Math.sin(me.yaw); put(me,dt,s,{v:me.v,w:me.w,vy:me.vy,air:me.air,ground:s>1.01||me.air||sail?null:(u,v)=>{const X=me.p.x+u*c+v*q, Z=me.p.z-u*q+v*c, h=top(X,Z,me.p.y,.14,.14,0); return h===null?0:h-me.p.y}});
-    const g=life.guest; Object.assign(g,{on:me.p.y<KERB+.2&&!me.deck&&!sail,x:me.p.x,z:me.p.z}); const edge=Math.abs(me.p.x-gate(me.p))<.75; g.touch(me.p.x,me.p.z,edge); const m=mounted(); if(m!==was){was=m; roam.swap=true}
-    if(masked()){me.look=me.yaw; look(dt,Math.hypot(me.v,me.s),m)} else chase(dt,m);
+    const s=size(me), c=Math.cos(me.yaw), q=Math.sin(me.yaw); put(me,dt,s,{v:me.v,w:me.w,vy:me.vy,air:me.air,ground:s>1.01||me.air||sail?null:(u,v)=>{const X=me.p.x+u*c+v*q, Z=me.p.z-u*q+v*c, h=top(X,Z,me.p.y,.14,.14,0); return h===null?0:h-me.p.y},under:me.air||s>1.01?null:u=>(top(me.p.x+u*c,me.p.z-u*q,me.p.y,.32,.32,0)??me.p.y)-me.p.y});
+    const g=life.guest; Object.assign(g,{on:me.p.y<KERB+.2&&!me.deck&&!sail,x:me.p.x,z:me.p.z}); const edge=Math.abs(me.p.x-gate(me.p))<.75; g.touch(me.p.x,me.p.z,edge); const m=mounted(); if(m!==was){was=m; roam.swap=true; if(me.bike&&masked()) me.yaw=me.look}
+    if(masked()){if(!cyc()||path) me.look=me.yaw; look(dt,Math.hypot(me.v,me.s),m)} else chase(dt,m);
     return true;
   }
   // 第三人稱：鏡頭跟在背後，轉視角不會帶著身體轉；被牆擋住就往前靠；細的東西（燈柱、樹幹）只是經過就不管，擋著不走才慢慢繞到前面。gaze 是剛抵達時看著整件作品的畫面，一走動或轉視角就回到背後
   const thick=(x,y,z)=>{if(y<coast.SEA+.15) return true; const n=cell(x,z), l=Math.round((y-LOW)*10); return n>=0&&(has(n,l)||has(n,l+1))};
   const cast=new THREE.Raycaster();
   function chase(dt,m){
-    const [h0,D]=(m?BODY.horse:BODY[me.k]).cam, h=h0+(sail&&me.k==='lion'?.2:0), q=1-Math.exp(-dt*6), c=Math.cos(tilt), fov=2*Math.atan(Math.tan(29*2*RAD)*Math.max(1,.65*innerHeight/innerWidth))/(2*RAD);
+    const [h0,D]=now().cam, h=h0+(sail&&me.k==='lion'?.2:0), q=1-Math.exp(-dt*6), c=Math.cos(tilt), fov=2*Math.atan(Math.tan(29*2*RAD)*Math.max(1,.65*innerHeight/innerWidth))/(2*RAD);
     if(path?.length&&clock-me.turned>1.2) me.look+=wrap(me.yaw-me.look)*(1-Math.exp(-dt*1.6));   // 自己走路時，鏡頭慢慢轉到背後
     me.up=mix(me.up??h,h,q); me.D=mix(me.D??D,D*me.far,q); me.y=Math.abs(me.y-me.p.y)<3?mix(me.y,me.p.y,1-Math.exp(-dt*14)):me.p.y;
     const at=new V(me.p.x,me.y+me.up,me.p.z), dir=new V(-Math.cos(me.look)*c,-Math.sin(tilt),Math.sin(me.look)*c), sx=Math.sin(me.look)*.4, sz=Math.cos(me.look)*.4; let d=0, thin=1e9;
@@ -173,14 +199,14 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     if(sail){cast.far=me.D; const back=[0,.25,-.25].map(o=>{cast.set(tmp.set(at.x+sx*o*2.5,at.y,at.z+sz*o*2.5),dir); return cast.intersectObject(F.boat)[0]?.distance??1e9}), l=Math.max(...back)-.25; if(l<d) d=Math.max(.8,l)}   // 船上：駕駛艙擋在背後就靠近一點；三條線都碰到才算，纜繩不管
     me.hid=thin<d?me.hid+dt:0; const D1=me.hid>.35?thin:d; me.near=d<me.near?d:mix(me.near??d,D1,1-Math.exp(-dt*(D1<me.near?9:4))); if(me.gaze&&Math.hypot(me.p.x-me.gaze.x,me.p.z-me.gaze.z)>.3) turnaway();
     const goal=me.gaze??{at,dir,D:Math.max(.05,me.near),fov}; if(from){past+=dt/1.1; shown=past<1&&!calm.matches?blend(from,goal,ease(past,0,1)):goal; if(shown===goal) from=null} else shown=goal;
-    tmp.copy(shown.at).addScaledVector(shown.dir,shown.D); for(const q of pets) if(q===me?shown.D<.75:Math.hypot(tmp.x-q.p.x,tmp.z-q.p.z)<1.1&&tmp.y<q.p.y+3) for(const m of [q.a,q.horse,q.walk]) if(m) m.visible=false;   // 鏡頭貼到誰身上就先不畫，才不會塞滿畫面
+    tmp.copy(shown.at).addScaledVector(shown.dir,shown.D); for(const q of pets) if(q===me?shown.D<.75:Math.hypot(tmp.x-q.p.x,tmp.z-q.p.z)<1.1&&tmp.y<q.p.y+3) {for(const m of [q.a,q.horse,q.walk]) if(m) m.visible=false; if(q===me) bikes.hide()}   // 鏡頭貼到誰身上就先不畫，才不會塞滿畫面
   }
   const turnaway=()=>{from=shown; past=0; me.gaze=null};
   // 面具裡的視角：眼睛高度、走路的起伏；低頭抬頭由滑鼠決定
   function look(dt,sp,m){
-    step0+=sp*dt*(m?1.2:mix(4,2.5,clamp((sp-1.2)/2,0,1))); me.eyeY=mix(me.eyeY??0,m?2.42:1.5,1-Math.exp(-dt*6)); me.sink=mix(me.sink??0,!me.air&&was2?-.16:0,1-Math.exp(-dt*(me.air?20:9))); was2=me.air; const on=calm.matches?0:Math.min(1,sp/2), bob=Math.abs(Math.sin(step0))*.045*on, sway=Math.sin(step0)*.022*on;
-    eye.position.set(me.p.x-Math.sin(me.yaw)*-sway+Math.cos(me.yaw)*(m?-.28:.12),me.p.y+me.eyeY+bob+me.sink,me.p.z+Math.cos(me.yaw)*sway-Math.sin(me.yaw)*(m?-.28:.12)); eye.rotation.set(tilt-.03+Math.cos(step0*2)*.004*on,me.yaw-PI/2,-sway*.35-clamp(me.w*sp*.006,-.05,.05),'YXZ');
-    lens(wide,.06,1600); const dir=eye.getWorldDirection(new V()).multiplyScalar(-1); shown={at:eye.position.clone().addScaledVector(dir,-8),dir,D:8,fov:wide}; roam.bob={x:sway,y:bob+me.sink,w:me.w,m,sp};
+    const ride=cyc(); step0+=sp*dt*(ride?1.25:m?1.2:mix(4,2.5,clamp((sp-1.2)/2,0,1))); me.eyeY=mix(me.eyeY??0,m?2.42:ride?1.62:1.5,1-Math.exp(-dt*6)); me.sink=mix(me.sink??0,!me.air&&was2?-.16:0,1-Math.exp(-dt*(me.air?20:9))); was2=me.air; const on=calm.matches?0:Math.min(1,sp/2)*(ride?.3:1), fwd=m?-.28:ride?-.1:.12, bob=Math.abs(Math.sin(step0))*.045*on, sway=Math.sin(step0)*.022*on;
+    eye.position.set(me.p.x-Math.sin(me.yaw)*-sway+Math.cos(me.yaw)*fwd,me.p.y+me.eyeY+bob+me.sink,me.p.z+Math.cos(me.yaw)*sway-Math.sin(me.yaw)*fwd); eye.rotation.set(tilt-.03+Math.cos(step0*2)*.004*on,me.look-PI/2,-sway*.35-clamp(me.w*sp*.006,-.05,.05),'YXZ');
+    lens(wide,.06,1600); const dir=eye.getWorldDirection(new V()).multiplyScalar(-1); shown={at:eye.position.clone().addScaledVector(dir,-8),dir,D:8,fov:wide}; roam.bob={x:sway,y:bob+me.sink,w:me.w,m,sp,ride};
   }
   let was2=false, wide=66;
 
@@ -190,22 +216,22 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     for(let t=t0+(view.isPerspectiveCamera?.6:0), end=t0+(view.isPerspectiveCamera?70+(shown?.D??0):60);t<end;t+=.08){if(t>D) return dock; p.copy(o).addScaledVector(d,t); if(p.y<LOW) break; for(const q of decks){const h=inside(q,p.x,p.z); if(h!==null&&p.y<=h) return [q.x,q.z,h,q.ref]} const n=cell(p.x,p.z); if(n>=0&&has(n,Math.round((p.y-LOW)*10))) return [p.x-d.x*.1,p.z-d.z*.1,p.y]}
     if(dock) return dock; const t=(me.p.y-o.y)/d.y; return t>0&&t<4000?[o.x+d.x*t,o.z+d.z*t,me.p.y]:null}
 
-  let held=null; const roam={pets,eye,pad,swap:false,bob:null,get on(){return !!me}, get at(){return here}, get first(){return masked()}, get px(){return px()}, get view(){return view},
+  let held=null; const roam={pets,bikes,eye,pad,swap:false,bob:null,get on(){return !!me}, get at(){return here}, get first(){return masked()}, get px(){return px()}, get view(){return view},
     start(q,x,z,y=HOME.y,yaw,nod=0){bits??=new Uint32Array(NX*NZ*WORDS); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); pad.x=pad.y=0; leap=0; tilt=masked(q)?nod:-.22; from=null;
       if(x!==undefined){q.p.set(x,y,z); if(yaw!==undefined) q.yaw=yaw} else{home(q,2.4); tmp.subVectors(ctl.target,cam.position); q.yaw=Math.atan2(-tmp.z,tmp.x)}   // 背對鏡頭站好，按上就是往畫面上方走
-      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y,look:q.yaw,y:q.p.y,far:1,up:undefined,D:undefined,near:undefined,hid:0,gaze:null,turned:-9}); me=q; here=held=null; was=mounted(); decks=life.decks(q.p.x,q.p.z); sail=null; quay=ask=hail=false; for(const l of LINES) l.moor(q.p.x,q.p.z); masked()?look(0,0,was):chase(0,was); ctl.enabled=false; draw()},
-    stop(){if(!me) return; me=null; path=null; here=null; keys.clear(); pad.x=pad.y=0; Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.listenToKeyEvents(window)},
+      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y,look:q.yaw,y:q.p.y,far:1,up:undefined,D:undefined,near:undefined,hid:0,gaze:null,turned:-9}); me=q; here=held=null; was=mounted(); decks=life.decks(q.p.x,q.p.z); sail=null; quay=ask=false; hail=null; q.bike=null; q.halt=q.push=false; giveback(); for(const l of LINES) l.moor(q.p.x,q.p.z); masked()?look(0,0,was):chase(0,was); ctl.enabled=false; draw()},
+    stop(){if(!me) return; me.bike=null; giveback(); me=null; path=null; here=null; keys.clear(); pad.x=pad.y=0; Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.listenToKeyEvents(window)},
     step, ride, where(){if(held&&Math.hypot(me.p.x-held.x,me.p.z-held.z)>2) held=null; const w=held?.w??(me?place():null); if(w===here) return false; here=w; return true},
     hold(w){held={w,x:me.p.x,z:me.p.z}; here=w},     // 從小地圖抵達：走開之前都算在看這件作品
     gaze(at,dir,D,fov){me.gaze={at,dir,D,fov,x:me.p.x,z:me.p.z}; from={...me.gaze,D:D*1.3}; past=0; shown=from; draw()},     // 鏡頭先看著整件作品
     film(all,e){view=e<=0||!shown?null:e>=1?shown:blend(all,shown,e); if(view&&!(e>=1&&masked())) shoot(view)},     // all 是全景的畫面，e 從 0 飛到 1
-    go(x,z,y=null,car){path=Object.assign([],{goal:[x,z,y,car]}); me.stuck=0; draw()}, tap(cx,cy){const p=hit(cx,cy,eye); if(p){roam.go(...p); hail=!!p.boat}},
-    get ferry(){return !me?null:sail?.wait?F.trips:quay?[]:null}, hop(){ask=true; draw()}, sail(to){if(sail?.wait) F.go(to); draw()},     // ferry：null 沒有船、[] 可以上船、上船後是能去的碼頭；hop 上下船
-    turn(dx,dy){const k=66/Math.min(innerWidth,innerHeight)*PI/180*1.5, first=masked(); me.look-=dx*k; tilt=clamp(tilt-dy*k,-1.2,first?1.2:.5); me.turned=clock; if(first){path=null; me.yaw=me.look} else if(me.gaze) turnaway(); draw()},     // 滑鼠往哪邊就往哪邊看
+    go(x,z,y=null,car){path=Object.assign([],{goal:[x,z,y,car]}); me.stuck=0; draw()}, tap(cx,cy){const p=hit(cx,cy,eye); if(!p) return; const s=!p.boat&&me.k==='lion'&&!me.bike&&stall(p[0],p[1],p[2],1), q=s&&at(s,0,1.7); roam.go(...q?[q.x,q.z,q.y]:p); hail=p.boat?'boat':s?'bike':null},
+    get ferry(){return !me?null:sail?.wait?F.trips:quay?[]:null}, get cycle(){return !me||sail?null:rent&&!swing?'上車':cyc()&&!swing&&!me.halt&&(Math.abs(me.v)<.3||clock-me.rode<4)?'下車':null}, hop(){ask=true; draw()}, sail(to){if(sail?.wait) F.go(to); draw()},     // ferry：null 沒有船、[] 可以上船、上船後是能去的碼頭；hop 上下船、上下車；cycle 是腳踏車的提示，騎起來就收掉
+    turn(dx,dy){const k=66/Math.min(innerWidth,innerHeight)*PI/180*1.5, first=masked(); me.look-=dx*k; tilt=clamp(tilt-dy*k,-1.2,first?1.2:.5); me.turned=clock; if(first){path=null; if(!cyc()) me.yaw=me.look} else if(me.gaze) turnaway(); draw()},     // 滑鼠往哪邊就往哪邊看
     zoom(f){if(masked()) wide=clamp(wide/f**.4,40,84); else if(me.gaze) f>1&&turnaway(); else me.far=clamp(me.far/f,.5,4); draw()},
-    flip(){if(me?.k!=='lion') return false; third=!third; from=me.gaze=null; tilt=clamp(tilt+(third?-.22:.22),-1.2,third?.5:1.2); if(third) Object.assign(me,{y:me.p.y,up:me.eyeY,D:undefined,near:0,hid:0}); else me.yaw=me.look; draw(); return true},     // 面具裡和背後兩種視角互換，鏡頭從頭的位置往後退
+    flip(){if(me?.k!=='lion') return false; third=!third; from=me.gaze=null; tilt=clamp(tilt+(third?-.22:.22),-1.2,third?.5:1.2); if(third) Object.assign(me,{y:me.p.y,up:me.eyeY,D:undefined,near:0,hid:0}); else if(!cyc()) me.yaw=me.look; draw(); return true},     // 面具裡和背後兩種視角互換，鏡頭從頭的位置往後退
     pick(cx,cy,r){let best=null; for(const q of pets){if(q===me||!(q.a.visible||q.horse.visible)) continue; const h=TALL[q.k]*size(q), z=me?innerHeight/2/Math.tan(eye.fov*RAD)/eye.position.distanceTo(q.p):cam.zoom; tmp.copy(q.p).setY(q.p.y+h*.5).project(me?eye:cam); if(tmp.z>1) continue; const d=Math.hypot((tmp.x+1)/2*innerWidth-cx,(1-tmp.y)/2*innerHeight-cy); if(d<Math.max(r,h*.8*z)&&d<(best?.d??1e9)) best={q,d}} return best?.q??null},
-    get pos(){return {k:me.k,third,x:me.p.x,z:me.p.z,y:me.p.y,yaw:me.yaw,look:me.look}}, survey:()=>survey(me.p.x,me.p.z,1e4), stand:(x,z,y,up,down)=>stand(x<gate(z)?BODY.horse:BODY[me.k],x,z,y,up,down), route:(x,z,y)=>route(now(),me.p,x,z,y), hit, jump(){leap=.15; draw()}, get me(){return me}, get path(){return path}};
+    get pos(){return {k:me.k,third,x:me.p.x,z:me.p.z,y:me.p.y,yaw:me.yaw,look:me.look}}, survey:()=>survey(me.p.x,me.p.z,1e4), stand:(x,z,y,up,down)=>stand(x<gate({x,z})?BODY.horse:me.bike?BODY.bike:BODY[me.k],x,z,y,up,down), route:(x,z,y)=>route(now(),me.p,x,z,y), hit, jump(){leap=.15; draw()}, get me(){return me}, get path(){return path}};
   const KEY=/^(Arrow(Up|Down|Left|Right)|Key[WASD]|Shift(Left|Right)|Space)$/;
   addEventListener('keydown',e=>{if(!me||!KEY.test(e.code)||e.metaKey||e.altKey||e.target.matches?.('input')||e.code==='Space'&&e.target.closest?.('button,a')||document.querySelector('dialog[open]')) return; if(!/Shift/.test(e.code)) e.preventDefault(); if(e.code==='Space'){if(!e.repeat) roam.jump(); return} keys.add(e.code); draw()});
   addEventListener('keyup',e=>keys.delete(e.code)); addEventListener('blur',()=>keys.clear());

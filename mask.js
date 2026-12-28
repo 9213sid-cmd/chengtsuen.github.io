@@ -42,6 +42,6 @@ window.MASK=THREE=>{
   return {scene,cam,blink(){open=.15}, shut(){open=0}, step(dt,bob,k,night,calm){
     if(Math.abs(k-shape)>.01){build(k); cam.aspect=k; cam.updateProjectionMatrix()} open+=(1-open)*(1-Math.exp(-dt*(calm?60:5.5))); const e=1-Math.exp(-dt*11), b=Math.tan(25*PI/180);
     lag.x+=(-bob.x*.9+bob.w*.018-lag.x)*e; lag.y+=(-bob.y*.62-lag.y)*e; lag.r+=(bob.x*.7+bob.w*.012-lag.r)*e; lag.tv+=(-lag.t*46-lag.tv*3.2-(bob.x*2.2+bob.w*.05)*60*Math.min(1,bob.sp))*dt; lag.t+=lag.tv*dt;
-    lion.visible=sword.visible=!bob.m; hood.visible=bob.m; rig.position.set(lag.x,lag.y,0); rig.rotation.z=lag.r; up.position.y=-b*(1-open); low.position.y=b*(1-open); sword.position.x=(1-open)*1.4; tassel.rotation.z=lag.t*.5; hood.scale.setScalar(1.25-.25*open); if(bob.m) flap(dt,bob.sp,calm);
+    lion.visible=sword.visible=!bob.m; hood.visible=bob.m; rig.position.set(lag.x,lag.y,0); rig.rotation.z=lag.r; up.position.y=-b*(1-open); low.position.y=b*(1-open); if(bob.ride) sword.visible=false; sword.position.x=(1-open)*1.4; tassel.rotation.z=lag.t*.5; hood.scale.setScalar(1.25-.25*open); if(bob.m) flap(dt,bob.sp,calm);
     hemi.intensity=1.7-1.4*night; sun.intensity=1.5-1.3*night}};
 };

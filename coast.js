@@ -1,19 +1,21 @@
 // 街區外圍的海和台南海岸。從大街往海一層一層退：湯德章圓環、河樂廣場、魚塭、防風林、四草大橋、鹽田、沙灘和港口；街區本身不動。每條路的盡頭都有收尾：東端圓環、北端迴車廣場、港口迴轉道
 // 座標用「平面圖」：X 向右、Z 朝鏡頭，孤城的左後角是 (0,-34)，一格 34 公尺；街道外緣在 X=136 和 Z=68
 window.COAST=(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN})=>{
-  const {G,C,LEAF,tree,bush,rock,blob,person,lamp,bench,stall,crate,barrel,tri,R,pick,make}=env.kit, PI=Math.PI, SEA=-2.6, V=THREE.Vector3;
+  const {G,C,LEAF,tree,bush,rock,blob,person,lamp,bench,stall,crate,barrel,tri,R,pick,dock:bay,make}=env.kit, PI=Math.PI, SEA=-2.6, V=THREE.Vector3;
   const L0=layout(0), ox=L0[0].x-W/2, oz=L0[0].z+W/2, SAND='#e7dabf', BODY='#c9c6c1', SEAM='#98938b', PAVE='#d3cabb', EARTH='#b9ad8f', TIN=['#8fa79b','#9db0b8','#b08772','#a9a59b'];
   const ease=(x,a=0,b=1)=>THREE.MathUtils.smoothstep(x,a,b);
 
   // ---- 地塊 ----
   const BACK=-60; let dx=0;                                              // 大街外側留 60 公尺給巷弄：圓環到港口整排往海退。dx 是正在畫的這一段退多少，段落裡的座標仍寫退之前的
+  // 腳踏車租借點 [x,z,地面高度,車尾朝哪邊（度）]，一排五格，最後一格是能騎的（bikes.js）。大街上另外兩處在 street.js。避開了行人、車子和節日的攤位，搬了要跑 tools/bikes.js
+  const RENT=[[10.4,99.6,.04,225],[64.4,191.6,.05,90],[120,105.3,.07,0],[130,339.4,.07,0],[-102.2,199.8,.04,45],[-111.2,228.6,.04,270],[373.5,236.2,.04,180],[30,44.4,.07,90]], built=RENT.map(()=>0);
   const parts=[], land=[], water=[];                                      // land：海面要繞開的矩形 [x0,x1,z0,z1]
   const slab=(k,x0,x1,z0,z1,c)=>{k.box((x0+x1)/2,-T,(z0+z1)/2,x1-x0,T-.02,z1-z0,BODY); if(c) k.area([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],-.01,c); land.push([x0,x1,z0,z1]);
     for(let x=x0+W;x<x1-1;x+=W) k.box(x,-T,z1+.01,.3,T-.1,.06,SEAM); for(let z=z0+W;z<z1-1;z+=W) k.box(x0-.01,-T,z,.06,T-.1,.3,SEAM)};
   const way=(k,x0,x1,z0,z1,c=C.walk)=>k.box((x0+x1)/2,.01,(z0+z1)/2,x1-x0,.06,z1-z0,c);
   const relief=(k,x0,x1,z0,z1,n,h,c)=>{const dx=(x1-x0)/Math.round((x1-x0)/n), dz=(z1-z0)/Math.round((z1-z0)/n), P=(x,z)=>[x,h(x,z),z]; for(let x=x0;x<x1-.01;x+=dx) for(let z=z0;z<z1-.01;z+=dz){const k1=c(x+dx/2,z+dz/2), a=P(x,z), b=P(x+dx,z), d=P(x+dx,z+dz), e=P(x,z+dz); k.face([a,e,d],k1); k.face([a,d,b],k1)}};
   const part=(x0,x1,z0,z1,seed,fn,top=30)=>{                     // 一區一個群組，選作品或拆開方塊時整區收起來
-    const cx=(x0+x1)/2, cz=(z0+z1)/2, g=new THREE.Group(), T1=g.userData.T=life.tile(g,new THREE.Box3(new V(x0-cx,-T,z0-cz),new V(x1-cx,top,z1-cz))), o=make(k=>k.at(-cx,0,-cz,0,1,()=>fn(k)),seed);
+    const cx=(x0+x1)/2, cz=(z0+z1)/2, g=new THREE.Group(), T1=g.userData.T=life.tile(g,new THREE.Box3(new V(x0-cx,-T,z0-cz),new V(x1-cx,top,z1-cz))), o=make(k=>k.at(-cx,0,-cz,0,1,()=>{fn(k); RENT.forEach(([x,z,y,q],n)=>{if(!built[n]&&x-dx>x0&&x-dx<x1&&z>z0&&z<z1){built[n]++; k.at(x-dx,y-.035,z,q*PI/180,1,()=>{for(let i=0;i<5;i++) k.at(i-2,0,0,0,1,()=>bay(k,i===4))})}})}),seed);
     g.position.set(ox+dx+cx,0,oz+cz); o.material=life.dress(o.material,T1); g.add(o); life.light(T1,o.userData.lights,o.userData.halos); scene.add(g); parts.push(g); return g};
 
   const curve=(P,closed,n)=>new THREE.CatmullRomCurve3(P.map(([x,z])=>new V(x,0,z)),closed,'centripetal').getSpacedPoints(n).map(v=>[v.x,v.z]), ring=(P,n=56)=>curve(P,true,n).slice(0,-1);
@@ -313,7 +315,8 @@ window.COAST=(THREE,{W,T,KERB,scene,env,life,layout,GAP_OPEN})=>{
     return {g:yu.g,room,view:[-1,.8,.6],box:room,az:167,hit,sight:boxOf(yu.acts[2]),door:[...wx(sx,sz),yu.on(sx,sz)],look:[...wx(...yu.seat),yu.on(...yu.seat)],stops:yu.acts.map((a,i)=>({box:boxOf(a),face:yu.face[i],from:yu.face[i]+.42}))}})();   // room 整座島、sight 第一人稱看的地方、stops 三個點位（face 正面朝哪、from 鏡頭在哪一側）
   const clamp=v=>Math.min(N-1,Math.max(0,Math.floor((v/2/S+.5)*N)));   // sand：海面上畫成沙灘的地方，走得上去
   let clock=0; const [near,away]=[land,[...reef,...dunes,...bar.flats,...green].map(([a,b,c,d])=>[a-6,b+6,c-6,d+6])].map(L=>L.flatMap(([a,b,c,d])=>[a,b].flatMap(x=>[c,d].map(z=>[ox+x,oz+z])))), shores=yu.poly.filter((_,i)=>i%5===0).map(p=>wx(...p)), corners=[...near,...away,...shores,...bar.tops]; life.shore(near,[...away,...shores]); isle.drift((x,z)=>rim[clamp(z)*N+clamp(x)]);   // 海平線貼著本島，離島轉到後面時才往後退
-  return {parts,ox,oz,works:[isle.work,yuWork,bar.work,...camp.works],ferries,rim:{N,S,d:rim},land,water,TOWER:[TOWER[0]+BACK,TOWER[1]],sea,corners,SEA,sand:(x,z)=>dune[clamp(z)*N+clamp(x)]<-1.4,wade:(x,z)=>pools.some(([L,a,b,c,d])=>x>a&&x<b&&z>c&&z<d&&inside(L,x,z)),
+  return {parts,ox,oz,works:[isle.work,yuWork,bar.work,...camp.works],ferries,built,rents:[...RENT.map(([x,z,y,q])=>{const r=q*PI/180; return {x:ox+x+Math.cos(r)*2,z:oz+z-Math.sin(r)*2,y,r,lo:-4}}),{x:ox+292.7,z:oz+330.9,y:.18,r:0,lo:-5.5},{x:ox+145,z:oz+262.5,y:.02,r:-PI/2,lo:-5.5,out:-1}],   // x,z 是能騎的那一格，r 是車尾的方向，lo 是整排往另一頭多長、out 是 -1 時倒車出來往那一頭騎
+    rim:{N,S,d:rim},land,water,TOWER:[TOWER[0]+BACK,TOWER[1]],sea,corners,SEA,sand:(x,z)=>dune[clamp(z)*N+clamp(x)]<-1.4,wade:(x,z)=>pools.some(([L,a,b,c,d])=>x>a&&x<b&&z>c&&z<d&&inside(L,x,z)),
     // k＝其他方塊縮到多少（選了作品時是 0），gap＝拆開的距離
     place(L,gap,k){const on=Math.max(0,1-gap/GAP_OPEN*1.6)*k; life.rise=on; life.sea=k; for(const g of parts){g.scale.setScalar(Math.max(on,.01)); g.visible=on>.02} U.uMix.value.set(on,gap/GAP_OPEN,ease(k,0,.9)); sea.visible=k>.02; U.uCube.value.set(L[0].x,L[0].z); falls.position.set(L[0].x,0,L[0].z); falls.visible=sea.visible; offing.visible=on>.9},
     step(dt,zoom,real){clock+=dt; isle.step(dt,zoom); for(const f of ferries) f.step(dt,real);   // 街區按了暫停，渡船還是要開，不然人會困在海上
