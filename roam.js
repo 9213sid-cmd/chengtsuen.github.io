@@ -204,7 +204,7 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     pick(cx,cy,r){let best=null; for(const q of pets){if(q===me||!(q.a.visible||q.horse.visible)) continue; const h=TALL[q.k]*size(q), z=me?innerHeight/2/Math.tan(eye.fov*RAD)/eye.position.distanceTo(q.p):cam.zoom; tmp.copy(q.p).setY(q.p.y+h*.5).project(me?eye:cam); if(tmp.z>1) continue; const d=Math.hypot((tmp.x+1)/2*innerWidth-cx,(1-tmp.y)/2*innerHeight-cy); if(d<Math.max(r,h*.8*z)&&d<(best?.d??1e9)) best={q,d}} return best?.q??null},
     get pos(){return {k:me.k,third,x:me.p.x,z:me.p.z,y:me.p.y,yaw:me.yaw,look:me.look}}, survey:()=>survey(me.p.x,me.p.z,1e4), stand:(x,z,y,up,down)=>stand(x<gate(z)?BODY.horse:BODY[me.k],x,z,y,up,down), route:(x,z,y)=>route(now(),me.p,x,z,y), hit, jump(){leap=.15; draw()}, get me(){return me}, get path(){return path}};
   const KEY=/^(Arrow(Up|Down|Left|Right)|Key[WASD]|Shift(Left|Right)|Space)$/;
-  addEventListener('keydown',e=>{if(!me||!KEY.test(e.code)||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input')||e.code==='Space'&&e.target.closest?.('button,a')||document.querySelector('dialog[open]')) return; if(!/Shift/.test(e.code)) e.preventDefault(); if(e.code==='Space'){if(!e.repeat) roam.jump(); return} keys.add(e.code); draw()});
+  addEventListener('keydown',e=>{if(!me||!KEY.test(e.code)||e.metaKey||e.altKey||e.target.matches?.('input')||e.code==='Space'&&e.target.closest?.('button,a')||document.querySelector('dialog[open]')) return; if(!/Shift/.test(e.code)) e.preventDefault(); if(e.code==='Space'){if(!e.repeat) roam.jump(); return} keys.add(e.code); draw()});
   addEventListener('keyup',e=>keys.delete(e.code)); addEventListener('blur',()=>keys.clear());
   return roam;
 };
