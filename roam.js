@@ -136,17 +136,17 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
     const [u,v,r]=me.on, c=Math.cos(d.h), s=Math.sin(d.h); me.p.x=d.x+u*c+v*s; me.p.z=d.z-u*s+v*c; me.look+=wrap(d.h+r-me.yaw); me.yaw=d.h+r; me.deck=d;
   }
 
-  // ---- 渡船（ferry.js，每條航線一艘）：走到碼頭盡頭就跳上船，靠岸再跳下來 ----
-  const LINES=coast.ferries, spot=new V(), toGate=F=>{const q=F.gates[F.side]; return Math.hypot(me.p.x-q.x,me.p.z-q.z)}; docked=F=>{const g=F.gates[F.side], [a,b]=g.land, l=Math.hypot(g.x-a,g.z-b), u=(g.x-a)/l, v=(g.z-b)/l, x=me.p.x-g.x, z=me.p.z-g.z, d=x*u+z*v; return d>-1&&d<2.5&&Math.abs(z*u-x*v)<2.4&&Math.abs(me.p.y-(g.y??.04))<=.6}; let F=LINES[0], sail=null;     // docked：碼頭盡頭那一公尺，整個寬度都能上船；下船站的地方（land）在這範圍外，所以轉身走回來就能再搭
+  // ---- 渡船（ferry.js）：在碼頭盡頭按 F（或點船）跳上船，選了要去哪座島才開，靠岸自己跳下來。quay：腳邊有船可以上；ask：按了 F；hail：點了船、正走過去；sail.wait：坐在船上還沒選 ----
+  const LINES=coast.ferries, spot=new V(), toGate=F=>{const q=F.dock; return Math.hypot(me.p.x-q.x,me.p.z-q.z)}, docked=F=>{const g=F.dock, [a,b]=g.land, l=Math.hypot(g.x-a,g.z-b), u=(g.x-a)/l, v=(g.z-b)/l, x=me.p.x-g.x, z=me.p.z-g.z, d=x*u+z*v; return d>-1&&d<2.5&&Math.abs(z*u-x*v)<2.4&&Math.abs(me.p.y-(g.y??.04))<=.6}; let F=LINES[0], sail=null, quay=false, ask=false, hail=false;     // docked：碼頭盡頭那一公尺，整個寬度都能上船；下船站的地方（land）在這範圍外，所以轉身走回來就能再搭
   const heed=(yaw,q)=>{me.yaw+=wrap(yaw-me.yaw)*q; me.look+=wrap(yaw-me.look)*q};   // 上船看船頭、下船看岸上，視角一起轉過去
   function aboard(dt){
-    if(!sail){F=LINES.reduce((a,b)=>toGate(b)<toGate(a)?b:a); if(!docked(F)||me.air||F.busy||mounted()) return false; sail={t:0,from:me.p.clone(),yaw:F.yaw}}
-    path=null; leap=0; me.v=me.s=me.w=0; me.air=false; me.deck=null; const T=.6, hop=(a,b,f)=>me.p.lerpVectors(a,b,f).setY(mix(a.y,b.y,f)+4*f*(1-f)*.7); sail.t+=dt; F.seat(spot);
+    if(!sail){F=LINES.reduce((a,b)=>toGate(b)<toGate(a)?b:a); quay=docked(F)&&!me.air&&!F.busy&&!mounted(); hail&&=!!path; const go=quay&&(ask||hail); ask=false; if(!go) return false; sail={t:0,from:me.p.clone(),yaw:F.yaw}}
+    path=null; quay=hail=false; leap=0; me.v=me.s=me.w=0; me.air=false; me.deck=null; const T=.6, hop=(a,b,f)=>me.p.lerpVectors(a,b,f).setY(mix(a.y,b.y,f)+4*f*(1-f)*.7); sail.t+=dt; F.seat(spot);
     if(sail.t<T){hop(sail.from,spot,sail.t/T); heed(F.yaw,1-Math.exp(-dt*6))}
-    else if(!sail.gone){sail.gone=true; F.go(); me.p.copy(spot)}
+    else if(!sail.gone){me.p.copy(spot); sail.wait=!F.busy; if(F.busy||ask) sail.gone=true, sail.wait=false}
     else if(F.busy){me.p.copy(spot); const d=wrap(F.yaw-sail.yaw); me.yaw+=d; me.look+=d}
-    else{const g=F.gates[F.side], q=g.land, h=g.y??.04, yaw=Math.atan2(g.z-q[1],q[0]-g.x); sail.off??=sail.t; const f=Math.min(1,(sail.t-sail.off)/T); hop(spot,tmp.set(q[0],h,q[1]).clone(),f); heed(yaw,1-Math.exp(-dt*6)); if(f===1){sail=null; me.h=me.p.y=h; me.from=h; return true}}
-    sail.yaw=F.yaw; return true;
+    else{const g=F.dock, q=g.land, h=g.y??.04, yaw=Math.atan2(g.z-q[1],q[0]-g.x); sail.off??=sail.t; const f=Math.min(1,(sail.t-sail.off)/T); hop(spot,tmp.set(q[0],h,q[1]).clone(),f); heed(yaw,1-Math.exp(-dt*6)); if(f===1){sail=null; me.h=me.p.y=h; me.from=h; return true}}
+    ask=false; sail.yaw=F.yaw; return true;
   }
 
   function step(dt,show,settled){
@@ -163,12 +163,14 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   }
   // 第三人稱：鏡頭跟在背後，轉視角不會帶著身體轉；被牆擋住就往前靠；細的東西（燈柱、樹幹）只是經過就不管，擋著不走才慢慢繞到前面。gaze 是剛抵達時看著整件作品的畫面，一走動或轉視角就回到背後
   const thick=(x,y,z)=>{if(y<coast.SEA+.15) return true; const n=cell(x,z), l=Math.round((y-LOW)*10); return n>=0&&(has(n,l)||has(n,l+1))};
+  const cast=new THREE.Raycaster();
   function chase(dt,m){
-    const [h,D]=(m?BODY.horse:BODY[me.k]).cam, q=1-Math.exp(-dt*6), c=Math.cos(tilt), fov=2*Math.atan(Math.tan(29*2*RAD)*Math.max(1,.65*innerHeight/innerWidth))/(2*RAD);
+    const [h0,D]=(m?BODY.horse:BODY[me.k]).cam, h=h0+(sail&&me.k==='lion'?.2:0), q=1-Math.exp(-dt*6), c=Math.cos(tilt), fov=2*Math.atan(Math.tan(29*2*RAD)*Math.max(1,.65*innerHeight/innerWidth))/(2*RAD);
     if(path?.length&&clock-me.turned>1.2) me.look+=wrap(me.yaw-me.look)*(1-Math.exp(-dt*1.6));   // 自己走路時，鏡頭慢慢轉到背後
     me.up=mix(me.up??h,h,q); me.D=mix(me.D??D,D*me.far,q); me.y=Math.abs(me.y-me.p.y)<3?mix(me.y,me.p.y,1-Math.exp(-dt*14)):me.p.y;
     const at=new V(me.p.x,me.y+me.up,me.p.z), dir=new V(-Math.cos(me.look)*c,-Math.sin(tilt),Math.sin(me.look)*c), sx=Math.sin(me.look)*.4, sz=Math.cos(me.look)*.4; let d=0, thin=1e9;
     for(;d<me.D;d+=.1){const x=at.x+dir.x*(d+.2), y=at.y+dir.y*(d+.2), z=at.z+dir.z*(d+.2); if(!thick(x,y,z)) continue; if(thick(x+sx,y,z+sz)||thick(x-sx,y,z-sz)) break; thin=Math.min(thin,d)}
+    if(sail){cast.far=me.D; const back=[0,.25,-.25].map(o=>{cast.set(tmp.set(at.x+sx*o*2.5,at.y,at.z+sz*o*2.5),dir); return cast.intersectObject(F.boat)[0]?.distance??1e9}), l=Math.max(...back)-.25; if(l<d) d=Math.max(.8,l)}   // 船上：駕駛艙擋在背後就靠近一點；三條線都碰到才算，纜繩不管
     me.hid=thin<d?me.hid+dt:0; const D1=me.hid>.35?thin:d; me.near=d<me.near?d:mix(me.near??d,D1,1-Math.exp(-dt*(D1<me.near?9:4))); if(me.gaze&&Math.hypot(me.p.x-me.gaze.x,me.p.z-me.gaze.z)>.3) turnaway();
     const goal=me.gaze??{at,dir,D:Math.max(.05,me.near),fov}; if(from){past+=dt/1.1; shown=past<1&&!calm.matches?blend(from,goal,ease(past,0,1)):goal; if(shown===goal) from=null} else shown=goal;
     tmp.copy(shown.at).addScaledVector(shown.dir,shown.D); for(const q of pets) if(q===me?shown.D<.75:Math.hypot(tmp.x-q.p.x,tmp.z-q.p.z)<1.1&&tmp.y<q.p.y+3) for(const m of [q.a,q.horse,q.walk]) if(m) m.visible=false;   // 鏡頭貼到誰身上就先不畫，才不會塞滿畫面
@@ -184,20 +186,21 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
 
   // 點到哪裡就去哪裡：沿著視線一路往前找第一個碰到的東西，所以點牆頭、車頂會跳上去
   function hit(cx,cy,view){
-    const r=new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),view); const {origin:o,direction:d}=r.ray, t0=o.y>HIGH?(HIGH-o.y)/d.y:0; if(d.y>=0&&o.y>HIGH) return null; const p=new V(); let dock=null, D=1e9; for(const f of LINES){const h=!f.busy&&r.intersectObject(f.boat)[0]; if(h&&h.distance<D){const g=f.gates[f.side]; D=h.distance; dock=[g.x,g.z,g.y??.04]}}   // 點到停著的船，就走去上船的地方
+    const r=new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),view); const {origin:o,direction:d}=r.ray, t0=o.y>HIGH?(HIGH-o.y)/d.y:0; if(d.y>=0&&o.y>HIGH) return null; const p=new V(); let dock=null, D=1e9; for(const f of LINES){const h=!f.busy&&r.intersectObject(f.boat)[0]; if(h&&h.distance<D){const g=f.dock; D=h.distance; dock=Object.assign([g.x,g.z,g.y??.04],{boat:true})}}   // 點到停著的船，就走去上船的地方
     for(let t=t0+(view.isPerspectiveCamera?.6:0), end=t0+(view.isPerspectiveCamera?70+(shown?.D??0):60);t<end;t+=.08){if(t>D) return dock; p.copy(o).addScaledVector(d,t); if(p.y<LOW) break; for(const q of decks){const h=inside(q,p.x,p.z); if(h!==null&&p.y<=h) return [q.x,q.z,h,q.ref]} const n=cell(p.x,p.z); if(n>=0&&has(n,Math.round((p.y-LOW)*10))) return [p.x-d.x*.1,p.z-d.z*.1,p.y]}
     if(dock) return dock; const t=(me.p.y-o.y)/d.y; return t>0&&t<4000?[o.x+d.x*t,o.z+d.z*t,me.p.y]:null}
 
   let held=null; const roam={pets,eye,pad,swap:false,bob:null,get on(){return !!me}, get at(){return here}, get first(){return masked()}, get px(){return px()}, get view(){return view},
     start(q,x,z,y=HOME.y,yaw,nod=0){bits??=new Uint32Array(NX*NZ*WORDS); if(typeof q==='string') q=pets.find(p=>p.k===q)??pets[0]; if(!me) ctl.stopListenToKeyEvents(); path=null; keys.clear(); pad.x=pad.y=0; leap=0; tilt=masked(q)?nod:-.22; from=null;
       if(x!==undefined){q.p.set(x,y,z); if(yaw!==undefined) q.yaw=yaw} else{home(q,2.4); tmp.subVectors(ctl.target,cam.position); q.yaw=Math.atan2(-tmp.z,tmp.x)}   // 背對鏡頭站好，按上就是往畫面上方走
-      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y,look:q.yaw,y:q.p.y,far:1,up:undefined,D:undefined,near:undefined,hid:0,gaze:null,turned:-9}); me=q; here=held=null; was=mounted(); decks=life.decks(q.p.x,q.p.z); sail=null; for(const l of LINES) l.moor(l.near(q.p.x,q.p.z)); masked()?look(0,0,was):chase(0,was); ctl.enabled=false; draw()},
+      Object.assign(q,{h:q.p.y,v:0,s:0,w:0,vy:0,air:false,stuck:0,deck:null,from:q.p.y,look:q.yaw,y:q.p.y,far:1,up:undefined,D:undefined,near:undefined,hid:0,gaze:null,turned:-9}); me=q; here=held=null; was=mounted(); decks=life.decks(q.p.x,q.p.z); sail=null; quay=ask=hail=false; for(const l of LINES) l.moor(q.p.x,q.p.z); masked()?look(0,0,was):chase(0,was); ctl.enabled=false; draw()},
     stop(){if(!me) return; me=null; path=null; here=null; keys.clear(); pad.x=pad.y=0; Object.assign(life.guest,{on:false,hail:null}); ctl.enabled=true; ctl.listenToKeyEvents(window)},
     step, ride, where(){if(held&&Math.hypot(me.p.x-held.x,me.p.z-held.z)>2) held=null; const w=held?.w??(me?place():null); if(w===here) return false; here=w; return true},
     hold(w){held={w,x:me.p.x,z:me.p.z}; here=w},     // 從小地圖抵達：走開之前都算在看這件作品
     gaze(at,dir,D,fov){me.gaze={at,dir,D,fov,x:me.p.x,z:me.p.z}; from={...me.gaze,D:D*1.3}; past=0; shown=from; draw()},     // 鏡頭先看著整件作品
     film(all,e){view=e<=0||!shown?null:e>=1?shown:blend(all,shown,e); if(view&&!(e>=1&&masked())) shoot(view)},     // all 是全景的畫面，e 從 0 飛到 1
-    go(x,z,y=null,car){path=Object.assign([],{goal:[x,z,y,car]}); me.stuck=0; draw()}, tap(cx,cy){const p=hit(cx,cy,eye); if(p) roam.go(...p)},
+    go(x,z,y=null,car){path=Object.assign([],{goal:[x,z,y,car]}); me.stuck=0; draw()}, tap(cx,cy){const p=hit(cx,cy,eye); if(p){roam.go(...p); hail=!!p.boat}},
+    get ferry(){return !me?null:sail?.wait?F.trips:quay?[]:null}, hop(){ask=true; draw()}, sail(to){if(sail?.wait) F.go(to); draw()},     // ferry：null 沒有船、[] 可以上船、上船後是能去的碼頭；hop 上下船
     turn(dx,dy){const k=66/Math.min(innerWidth,innerHeight)*PI/180*1.5, first=masked(); me.look-=dx*k; tilt=clamp(tilt-dy*k,-1.2,first?1.2:.5); me.turned=clock; if(first){path=null; me.yaw=me.look} else if(me.gaze) turnaway(); draw()},     // 滑鼠往哪邊就往哪邊看
     zoom(f){if(masked()) wide=clamp(wide/f**.4,40,84); else if(me.gaze) f>1&&turnaway(); else me.far=clamp(me.far/f,.5,4); draw()},
     flip(){if(me?.k!=='lion') return false; third=!third; from=me.gaze=null; tilt=clamp(tilt+(third?-.22:.22),-1.2,third?.5:1.2); if(third) Object.assign(me,{y:me.p.y,up:me.eyeY,D:undefined,near:0,hid:0}); else me.yaw=me.look; draw(); return true},     // 面具裡和背後兩種視角互換，鏡頭從頭的位置往後退
