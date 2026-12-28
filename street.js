@@ -20,8 +20,8 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
   const PANE='#64767c';                                               // 不會亮的玻璃：車窗、停工的廠房
 
   const NIL=[0,0,0,0], v=new V(), tS=new V(), tQ=new THREE.Quaternion(), tE=new THREE.Euler(), tM=new THREE.Matrix4();   // put 要叫好幾萬次，共用同一組
-  class Kit{
-    constructor(){this.i=[]; this.s=[]; this.dry=FEST!=='xmas'; this.spots=[]; this.p=[]; this.c=[]; this.g=[]; this.n=[]; this.lights=[]; this.halos=[]; this.off=false; this.m=new THREE.Matrix4()}
+  class Kit{                                                   // soft：這幾段三角形（在 i 裡的起迄）是草，角色走得過去，roam.js 不當成障礙
+    constructor(){this.i=[]; this.soft=[]; this.s=[]; this.dry=FEST!=='xmas'; this.spots=[]; this.p=[]; this.c=[]; this.g=[]; this.n=[]; this.lights=[]; this.halos=[]; this.off=false; this.m=new THREE.Matrix4()}
     at(x,y,z,r,s,fn){const old=this.m; this.m=old.clone().multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromAxisAngle(UP,r),new V(s,s,s))); fn(); this.m=old}
     put(a,x,y,z,sx,sy,sz,c,{rx=0,ry=0,rz=0,rough=0,grad=0,glow=0}={}){
       const k=col(c), t=R(.95,1.05), n=R(0,9); if(this.off) return; const m=tM.compose(v.set(x,y,z),tQ.setFromEuler(tE.set(rx,ry,rz)),tS.set(sx,sy,sz)).premultiply(this.m);
@@ -56,7 +56,7 @@ window.STREET=(THREE,{W,KERB,FEST,YUAN})=>{
       const two=P=>P.map(([x,z])=>new THREE.Vector2(x,z)), all=[...top,...hole]; for(const f of THREE.ShapeUtils.triangulateShape(two(top),hole.length?[two(hole)]:[])) this.face(f.map(i=>[all[i][0],y+h,all[i][1]]),c);
       if(h) top.forEach(([x,z],i)=>{const j=(i+1)%top.length, a=[x,y+h,z], b=[top[j][0],y+h,top[j][1]], e=[bot[i][0],y,bot[i][1]], f=[bot[j][0],y,bot[j][1]], s=side; this.face([a,e,f],s); this.face([a,f,b],s)});
     }
-    mesh(mat){const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3)); g.setAttribute('glow',new THREE.Uint8BufferAttribute(this.g,4,true)); if(FEST==='xmas') g.setAttribute('snow',new THREE.Uint8BufferAttribute(this.s,1,true)); g.setIndex(this.i); if(this.n.length){const n=new Float32Array(this.p.length); n.set(this.n); g.setAttribute('normal',new THREE.BufferAttribute(n,3))} const o=new THREE.Mesh(g,mat); o.castShadow=o.receiveShadow=true; Object.assign(o.userData,{lights:this.lights,halos:this.halos}); return o}
+    mesh(mat){const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3)); g.setAttribute('glow',new THREE.Uint8BufferAttribute(this.g,4,true)); if(FEST==='xmas') g.setAttribute('snow',new THREE.Uint8BufferAttribute(this.s,1,true)); g.setIndex(this.i); if(this.n.length){const n=new Float32Array(this.p.length); n.set(this.n); g.setAttribute('normal',new THREE.BufferAttribute(n,3))} const o=new THREE.Mesh(g,mat); o.castShadow=o.receiveShadow=true; Object.assign(o.userData,{lights:this.lights,halos:this.halos,soft:this.soft}); return o}
   }
   const clamp=v=>Math.max(-H,Math.min(H,v)), mix=(a,b,t)=>a+(b-a)*t;
   const smooth=P=>new THREE.CatmullRomCurve3(P.map(([x,z])=>new V(x,0,z)),true,'centripetal').getPoints(P.length*7).slice(0,-1).map(v=>[clamp(v.x),clamp(v.z)]);

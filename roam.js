@@ -7,8 +7,8 @@ window.ROAM=(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,groups,shop,
   const mark=(x,y,z)=>{const i=(x-X0)/CELL|0, j=(z-Z0)/CELL|0, l=Math.round((y-LOW)*10); if(l>=0&&l<WORDS*32&&i>=0&&j>=0&&i<NX&&j<NZ) bits[(j*NX+i)*WORDS+(l>>5)]|=1<<(l&31)};
   function* scan(g){                                           // 三角形順著最長邊一排排取點；一次只做一點，畫面才不會卡
     const p=[0,1,2].map(()=>new V()), list=[]; g.updateMatrixWorld(true); g.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.userData.wade&&!o.material.isShaderMaterial) list.push(o)});
-    for(const o of list){const a=o.geometry.attributes.position, ix=o.geometry.index, n=ix?ix.count:a.count, m=o.matrixWorld;
-      for(let t=0;t<n;t+=3){if(t%600===0) yield; for(let k=0;k<3;k++) p[k].fromBufferAttribute(a,ix?ix.getX(t+k):t+k).applyMatrix4(m); let [A,B,C]=p; if(Math.min(A.y,B.y,C.y)>roofY(A.x)||Math.max(A.y,B.y,C.y)<LOW) continue;
+    for(const o of list){const a=o.geometry.attributes.position, ix=o.geometry.index, n=ix?ix.count:a.count, m=o.matrixWorld, soft=o.userData.soft??[]; let s=0;
+      for(let t=0;t<n;t+=3){if(t%600===0) yield; if(t===soft[s]?.[0]){t=soft[s++][1]-3; continue} for(let k=0;k<3;k++) p[k].fromBufferAttribute(a,ix?ix.getX(t+k):t+k).applyMatrix4(m); let [A,B,C]=p; if(Math.min(A.y,B.y,C.y)>roofY(A.x)||Math.max(A.y,B.y,C.y)<LOW) continue;
         const e=(B.z-A.z)*(C.x-A.x)-(B.x-A.x)*(C.z-A.z), f=(B.y-A.y)*(C.z-A.z)-(B.z-A.z)*(C.y-A.y), h0=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x); if(e*e>.25*(e*e+f*f+h0*h0)){if(tris*9+9>tri.length){const q=new Float32Array(tri.length*2); q.set(tri); tri=q} tri.set([A.x,A.y,A.z,B.x,B.y,B.z,C.x,C.y,C.z],tris*9);
           for(let i=Math.floor((Math.min(A.x,B.x,C.x)-X0)/TILE);i<=Math.floor((Math.max(A.x,B.x,C.x)-X0)/TILE);i++) for(let j=Math.floor((Math.min(A.z,B.z,C.z)-Z0)/TILE);j<=Math.floor((Math.max(A.z,B.z,C.z)-Z0)/TILE);j++){const k=i*1000+j; (floors.get(k)??floors.set(k,[]).get(k)).push(tris)} tris++}
         let ab=A.distanceToSquared(B), bc=B.distanceToSquared(C), ca=C.distanceToSquared(A); if(bc>ab&&bc>=ca){[A,B,C]=[B,C,A]; ab=bc} else if(ca>ab){[A,B,C]=[C,A,B]; ab=ca}
