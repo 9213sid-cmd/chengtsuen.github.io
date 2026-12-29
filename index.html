@@ -57,6 +57,8 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{d
 #sheet :is(.prev,.next,p){display:none}#sheet.paged:not(.big) :is(.prev,.next){display:grid;top:56px;bottom:56px;right:0;width:56px;height:auto}#sheet.paged:not(.big) .prev{right:auto;left:0}#sheet.paged .i:first-child{top:6px;right:6px}#sheet.paged:not(.big) p{display:block;position:fixed;z-index:1;left:0;top:18px;width:56px;margin:0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}#sheet.paged:not(.big) img{width:calc(100vw - 112px);margin:0 56px}
 @media(orientation:portrait){#sheet.paged:not(.big) :is(.prev,.next){top:auto;bottom:0;height:56px}#sheet.paged:not(.big) img{width:100vw;margin:0}}
 #me{width:min(900px,100vw - 32px);max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;overflow:hidden;background:#f7f5f1;color:#1d1c1b;color-scheme:light;box-shadow:0 18px 50px #0004}
+#tv{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;overflow:hidden;background:none;color:#fff}#tv::backdrop{background:none}#tv .i{position:absolute;z-index:1;top:var(--gut);right:calc(var(--gut) - 10px)}#tv iframe{position:absolute;inset:0;margin:auto;width:min(92vw,80vh*16/9);aspect-ratio:16/9;border:0;outline:0;background:#000;opacity:0;transition:opacity .4s}#tv iframe.on{opacity:1}:root:has(#tv[open]) :is(header,#sky,#list,#ship,#card,#scale,#hint,#tools,#map,#stick){visibility:hidden}   /* 視聽教室的電視：iframe 剛好疊在螢幕上，大小同 av.js 的 view；手機太小就改成滿版 */
+@media(max-width:700px){#tv{background:#000}#tv iframe{inset:52px 0 0;width:100%;height:calc(100% - 52px);aspect-ratio:auto}#tv .i{top:4px;right:4px}}@media(max-height:480px){#tv{background:#000}#tv iframe{inset:0 auto auto 0;width:calc((100% - 52px)*1.5);height:150%;scale:.6667;transform-origin:0 0;aspect-ratio:auto}#tv .i{top:4px;right:4px}}   /* 遊戲不到 900 像素寬就會換成直式的排法，橫放時標題和按鈕會疊在一起，所以給它寬一點再縮小 */
 #me[open]{display:flex;animation:deal .35s cubic-bezier(.2,.8,.3,1)}#me::backdrop{background:#0004}
 @keyframes deal{from{opacity:0;translate:-24px -24px;rotate:-2deg}}@media(prefers-reduced-motion:reduce){#me[open]{animation:none}}
 #me>div{flex:1;display:grid;grid-template-columns:36% 1fr;overflow:auto}#me>div>img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;contain:size}@media(min-width:721px){#me>div>img{position:sticky;top:0;height:min(100%,100dvh - 32px)}}#me section{padding:34px 38px 32px}
@@ -110,6 +112,7 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{d
  </dl>
  <p lang="en">Music: Water Lily by Kevin MacLeod (<a href="https://incompetech.com/">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </section></div></dialog>
+<dialog id="tv" aria-label="White Model"><button class="i" data-i="close" aria-label="關閉"></button></dialog>
 <div id="msg" role="status" aria-label="載入中…"><div class="spark"><svg viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/></svg><svg viewBox="-205 0 410 264" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="15.7" stroke-linecap="round" d="M-112 255L-9.2 14A10 10 0 0 1 9.2 14L112 255"/></svg><i class="halo"></i><i class="ray"></i><i class="ray up"></i><i class="core"></i></div></div>
 <div id="hello" aria-hidden="true" hidden>鄭祖恩<small lang="en">CHENG, TSU-EN<br>Architecture Portfolio</small></div>
 <main id="wall" aria-label="Works" lang="en"></main>
@@ -123,8 +126,8 @@ h1{margin:0;display:flex}.logo{width:auto;height:13.5px;overflow:visible}#home{d
 <nav id="map" aria-label="小地圖" hidden></nav>
 <div id="tools"><button id="fit" class="i" data-i="fit" aria-label="看全部" hidden></button><button id="in" class="i" data-i="plus" aria-label="放大"></button><button id="out" class="i" data-i="minus" aria-label="縮小"></button><button id="join" class="i" data-i="split" aria-label="拆開方塊"></button></div>
 
-<script src="lang.js?v=19ee9a5c"></script><script src="song.js?v=068e239d"></script><script src="stat.js?v=c78b1e09"></script>
-<template id="town"><script src="three.js?v=56886163"></script><script src="models.js?v=52df43b2"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=9a670658"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=2675172b"></script><script src="lanes.js?v=ee7a5a9d"></script><script src="shore.js?v=8fa71605"></script><script src="jelly.js?v=400e981d"></script><script src="isle.js?v=2dba7db8"></script><script src="yu-land.js?v=78638e56"></script><script src="yu.js?v=573f1e9e"></script><script src="solids.js?v=0004e8ec"></script><script src="bar.js?v=02ea8155"></script><script src="camp.js?v=d7d4f8f6"></script><script src="ferry.js?v=da9edae1"></script><script src="coast.js?v=1a2a34dc"></script><script src="bikes.js?v=b22df82c"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=3c2bd599"></script><script src="roam.js?v=a4501a90"></script><script src="map.js?v=b4e77b5b"></script></template>
+<script src="lang.js?v=4d4efb3d"></script><script src="song.js?v=068e239d"></script><script src="stat.js?v=c78b1e09"></script>
+<template id="town"><script src="three.js?v=56886163"></script><script src="models.js?v=52df43b2"></script><script src="lights.js?v=7f61a21a"></script><script src="street.js?v=9a670658"></script><script src="scouts.js?v=9ef7bd49"></script><script src="life.js?v=64afe9e0"></script><script src="lanes.js?v=ee7a5a9d"></script><script src="shore.js?v=8fa71605"></script><script src="jelly.js?v=400e981d"></script><script src="av.js?v=9dbf7748"></script><script src="isle.js?v=aa173e7a"></script><script src="yu-land.js?v=78638e56"></script><script src="yu.js?v=573f1e9e"></script><script src="solids.js?v=0004e8ec"></script><script src="bar.js?v=02ea8155"></script><script src="camp.js?v=d7d4f8f6"></script><script src="ferry.js?v=da9edae1"></script><script src="coast.js?v=6975a5f5"></script><script src="bikes.js?v=b22df82c"></script><script src="pets.js?v=a6fab317"></script><script src="mask.js?v=3c2bd599"></script><script src="roam.js?v=c3083ad4"></script><script src="map.js?v=ac855c96"></script></template>
 <script>(async()=>{'use strict';
 // 方塊規格：全部作品同一比例，1 單位＝1 公尺，一塊方塊 34 公尺見方。街道固定在前緣，建築靠後，模型不裁切
 const W=34, T=6, ROAD=6, WALK=2, KERB=.25, GAP=0, GAP_OPEN=14;
@@ -152,6 +155,7 @@ $('#works').append(...ALL.map(w=>{
 const open=(b,on)=>{$('#'+b.getAttribute('aria-controls')).hidden=!on; b.setAttribute('aria-expanded',on)}, isOpen=b=>b.getAttribute('aria-expanded')==='true', menu=$('#menu'), sky2=$('#now');
 const me=$('#me'), deal=()=>{open(menu,false); open(sky2,false); me.showModal()}; $('#home').onclick=deal; me.onclick=e=>{if(e.target===me&&(e.offsetX<0||e.offsetY<0||e.offsetX>me.offsetWidth||e.offsetY>me.offsetHeight)||e.target.closest('.i')) me.close()};
 // 作品的設計圖或簡報：點一下在整張和放大之間切換，放大時拖曳看各處；有好幾頁的用左右箭頭或手指左右滑換頁
+const tvs=$('#tv'), snug=matchMedia('(max-width:700px),(max-height:480px)'), GAME='https://white-model.asstudiogame.workers.dev/', busy=()=>me.open||sheet.open||tvs.open;
 const sheet=$('#sheet'), show=(w,i=0)=>{const im=sheet.querySelector('img'), n=w.pages??1, url=i=>w.sheet.replace('1.webp',i+1+'.webp'); i=(i+n)%n; [im.width,im.height]=w.size??[4200,2966]; im.src=n>1?url(i):w.sheet; im.alt=w.alt.replace(/1(?= 頁)/,i+1); sheet.turn=d=>n>1&&show(w,i+d); if(n>1) for(const d of [1,n-1]) new Image().src=url((i+d)%n);
   sheet.setAttribute('aria-label',w.zh); sheet.querySelector('p').textContent=`${i+1} / ${n}`; const own=sheet.querySelector('small'); own.textContent=tr(w.role); own.lang=tr.lang||'zh-Hant'; if(w.team) own.innerHTML=`<span lang="zh-Hant">${w.team}</span>`+own.innerHTML; sheet.className=n>1?'paged':''; sheet.scrollTo(0,0); if(!sheet.open){window.seen?.(w.id,w.zh); sheet.showModal(); sheet.querySelector('.fit').focus()}};
 {let from=null, drag=0; const im=sheet.querySelector('img'); sheet.querySelector('.i').onclick=()=>sheet.close(); sheet.querySelector('.prev').onclick=()=>sheet.turn(-1); sheet.querySelector('.next').onclick=()=>sheet.turn(1); sheet.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key]; if(d&&!sheet.classList.contains('big')) sheet.turn(d)}; im.draggable=false;
@@ -333,6 +337,8 @@ try{
 
   ISLES.forEach((w,i)=>Object.assign(w,coast.works[i])); for(const w of ISLES){const s=w.room.getSize(new THREE.Vector3()), hit=new THREE.Mesh(w.hit??new THREE.BoxGeometry(...s)); if(!w.hit) w.room.getCenter(hit.position).sub(w.g.position); hit.visible=false; hit.userData.w=w; w.g.add(hit); hits.push(hit); w.tip=w.room.getCenter(new THREE.Vector3()).setY(w.room.max.y).sub(w.g.position)}
 
+  const club=Object.assign(coast.club,{zh:'White Model',en:'Game'});   // 視聽教室（av.js）：島上和小地圖有標記，不進選單和圖片牆
+
   const cam=new THREE.OrthographicCamera(-1,1,1,-1,-7000,7000), ctl=new OrbitControls(cam,canvas), DIR=(innerWidth<innerHeight?new THREE.Vector3(-1,1.1,.2):new THREE.Vector3(-1,.74,.7)).normalize()   /* 直式螢幕順著街道看；近平面放到鏡頭後面，鏡頭放很低時前方的海才不會被切掉 */;
   cam.position.copy(DIR).multiplyScalar(800);
   Object.assign(ctl,{enableDamping:false,minPolarAngle:.2,maxPolarAngle:1.45,zoomToCursor:true,zoomSpeed:2.5,keyPanSpeed:40,
@@ -398,7 +404,8 @@ try{
     if(level===1) renderer.setPixelRatio(Math.min(devicePixelRatio,1)); if(level===3){sun.shadow.mapSize.set(2048,2048); sun.shadow.map?.dispose(); sun.shadow.map=null}
   }
   function frame(ms){
-    raf=0; keepUp(ms-last); const dt=Math.min((ms-last)/1000,.05); last=ms; const baking=life.bake(), going=roam.step(dt,!sel&&now.gap<.3,ALL.every(w=>w.k===1&&!w.y)&&now.gap===GAP);
+    raf=0; if(tvs.open&&snug.matches){last=ms; return}   // 手機玩遊戲時是滿版，後面的島先不畫
+    keepUp(ms-last); const dt=Math.min((ms-last)/1000,.05); last=ms; const baking=life.bake(), going=roam.step(dt,!sel&&now.gap<.3,ALL.every(w=>w.k===1&&!w.y)&&now.gap===GAP);
     board(); if(roam.on){if(roam.where()) title(); const p=roam.pos; map.step(p.x,p.z,p.look)} const goal=+roam.on; if(fly!==goal) fly=still.matches||roam.first?goal:THREE.MathUtils.clamp(fly+(goal?dt:-dt)/1.2,0,1);   // 進出角色時鏡頭飛過去；劍獅是直接戴上面具
     if(moving){
       const k=still.matches?1:1-Math.exp(-dt*6); let far=0;
@@ -413,7 +420,7 @@ try{
     }
     roam.film({at:now.t,dir:cam.position.clone().sub(ctl.target).normalize(),D:innerHeight/now.zoom/2/Math.tan(Math.PI/180),fov:2},THREE.MathUtils.smoothstep(fly,0,1));   // 正投影就當成從很遠的地方用望遠鏡看
     const eye=fly?roam.eye:cam; ruler(); north(); WORKS[0].fuzz.visible=roam.px>7;   // 看整條街時絲比一個像素還細，不畫
-    life.step(dt); roam.ride(); ground.material.opacity=.17*Math.min(1,Math.max(.3,sun.intensity/1.6))*(1-coast.sea.visible); coast.step(life.live?dt:0,roam.px,dt); shade(); clock(); mark(); flags(); renderer.render(scene,eye); if(roam.first){mask.step(dt,roam.bob,innerWidth/innerHeight,life.dark(),still.matches); if(roam.swap){mask.blink(); roam.swap=false} renderer.autoClear=false; renderer.clearDepth(); renderer.render(mask.scene,mask.cam); renderer.autoClear=true} const more=going||moving||fly!==goal||now.t.distanceTo(to.t)>.01||Math.abs(now.zoom-to.zoom)>.01||life.live||baking||!life.settled(); if(!more||ms-inked>250){inked=ms; ink()} if(more) draw();
+    life.under=fly===1&&club.holds(roam.eye.position); life.step(dt); roam.ride(); ground.material.opacity=.17*Math.min(1,Math.max(.3,sun.intensity/1.6))*(1-coast.sea.visible); coast.step(life.live?dt:0,roam.px,dt); shade(); clock(); mark(); flags(); renderer.render(scene,eye); if(roam.first){mask.step(dt,roam.bob,innerWidth/innerHeight,life.dark(),still.matches); if(roam.swap){mask.blink(); roam.swap=false} renderer.autoClear=false; renderer.clearDepth(); renderer.render(mask.scene,mask.cam); renderer.autoClear=true} const more=going||moving||fly!==goal||now.t.distanceTo(to.t)>.01||Math.abs(now.zoom-to.zoom)>.01||life.live||baking||!life.settled(); if(!more||ms-inked>250){inked=ms; ink()} if(more) draw();
   }
   // 比例尺：正投影，畫面上水平方向 1 公尺就是 cam.zoom 個像素；挑 180 像素內最長的整數
   let ruled=0;
@@ -463,7 +470,7 @@ try{
   const LOOK={cube:[24,24,0],crowd:[42.4,27,.04],brush:[84.4,57,.04],anemoi:[129.4,15,.79],bench:[186,85,.05,.3],agkon:[264.4,324,.16]};   // 離島的在 isle.js
   const behind=(yaw,up)=>new THREE.Vector3(-Math.cos(yaw)*Math.cos(up),Math.sin(up),Math.sin(yaw)*Math.cos(up)), GAZE=50;   // 剛抵達：鏡頭在角色背後的高處，畫面放得下整件作品，開始走才拉近
   function visit(o){                                          // 點小地圖的標記：第三人稱站在作品門口的人行道上，第一人稱退到看得完整的地方；有東西擋著就往旁邊挪
-    const w=o.w, c=w.room?0:Math.cos(o.h), s=w.room?1:Math.sin(o.h), e=W/2-ROAD-WALK/2, l=LOOK[w.id]??[], first=roam.first, [x,z,y]=w.room?first?w.look:w.door:first?[coast.ox+l[0],coast.oz+l[1],l[2]]:[o.x-s*e,o.z+c*e,KERB]; roam.me.p.set(x,y,z); roam.survey();   // 先掃過那一帶，才知道哪裡站得住
+    if(o.w===club) return enter(); const w=o.w, c=w.room?0:Math.cos(o.h), s=w.room?1:Math.sin(o.h), e=W/2-ROAD-WALK/2, l=LOOK[w.id]??[], first=roam.first, [x,z,y]=w.room?first?w.look:w.door:first?[coast.ox+l[0],coast.oz+l[1],l[2]]:[o.x-s*e,o.z+c*e,KERB]; roam.me.p.set(x,y,z); roam.survey();   // 先掃過那一帶，才知道哪裡站得住
     let p=[x,z,y]; for(let i=0;i<60;i++){const a=(i%2?.3:-.3)*i, q=[x+c*a,z+s*a], h=roam.stand(...q,y); if(h!==null){p=[...q,h]; break}}
     const b=new THREE.Box3(), V=THREE.Vector3; if(w.room) b.copy(first&&w.sight||w.room); else for(const m of w.g.children) if(m.isMesh&&m.geometry.type==='BufferGeometry'&&!m.isInstancedMesh&&!m.geometry.attributes.glow) b.expandByObject(m);   // 只算作品，不算地塊和路人
     const at=new V(p[0],p[2],p[1]), pts=Array.from({length:8},(_,i)=>new V(b[i&1?'max':'min'].x,b[i&2?'max':'min'].y,b[i&4?'max':'min'].z)); spot=null;
@@ -476,6 +483,7 @@ try{
     }
     roam.hold(w); title();
   }
+  function enter(){const [x,z,y]=club.door; if(roam.on){roam.me.p.set(x,y,z); roam.survey()} spot=null; follow(roam.me??'lion',x,z,y,club.yaw)}   // 站在視聽教室門口
   function rent(s){const x=s.x+Math.sin(s.r)*1.7, z=s.z+Math.cos(s.r)*1.7; roam.me.p.set(x,s.y,z); roam.survey(); spot=null; follow(roam.me,x,z,roam.stand(x,z,s.y,.5,.5)??s.y,s.r+Math.PI/2)}   // 點小地圖的租借點：站在能騎的那台車後面
   function land(g){                                           // 點小地圖的碼頭：站在碼頭上面向海，往前走就上船
     const l=Math.hypot(g.land[0]-g.x,g.land[1]-g.z), u=(g.land[0]-g.x)/l, v=(g.land[1]-g.z)/l, x=g.x+u*8, z=g.z+v*8, y=g.y??0; roam.me.p.set(x,y,z); roam.survey(); spot=null; follow(roam.me,x,z,roam.stand(x,z,y)??y,Math.atan2(v,-u));
@@ -497,7 +505,7 @@ try{
   function mark(){const L=sel?.stops, at=[]; $('#stops').hidden=!L; $('#stops').classList.toggle('near',stop>=0); if(L) pins.forEach((b,i)=>{const e=L[i].box; b.hidden=i===stop; if(stop>=0) return; e.getCenter(pin).setY(e.max.y).project(fly?roam.eye:cam); const x=(pin.x+1)/2*innerWidth, y=(1-pin.y)/2*innerHeight-30; let X=THREE.MathUtils.clamp(x,46,innerWidth-46), Y=THREE.MathUtils.clamp(y,136,innerHeight-240); while(at.some(([u,v])=>Math.hypot(X-u,Y-v)<34)) Y-=36; at.push([X,Y]); b.classList.toggle('edge',X!==x||Y!==y); b.style.translate=`${X.toFixed(1)}px ${Y.toFixed(1)}px`})}
   // 作品的座標：全景時浮在每件作品上方，點了直接進內頁（沒有內頁的打開圖）。設計課六件的名字全在線的右邊（右邊的先放、越往左越高）或全在左邊（反過來），線才不會穿過別的名字；挑線比較短、不會超出畫面的那種。
   // 設計課以外的（sub）字小一點，等六件排好再一件一件找空位，左右各自挑
-  const tags=ALL.map(w=>{const a=document.createElement('a'), sub=ISLES.includes(w); if(sub) a.className='sub'; a.href=w.sheet??page(w); a.draggable=false; a.innerHTML=`<span lang="zh-Hant">${w.zh}</span><small lang="en" data-k="${w.zh}">${w.en}</small>`; if(w.sheet) a.onclick=e=>{e.preventDefault(); show(w)}; a.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=w; title(); wake()}}; a.onpointerleave=()=>{hover=null; title(); wake()}; a.onwheel=e=>{e.preventDefault(); canvas.dispatchEvent(new WheelEvent('wheel',e))}; $('#pins').append(a); return {w,a,sub,l:0,side:1}}); let side=1; speak();
+  const tags=[...ALL,club].map(w=>{const a=document.createElement('a'), sub=!WORKS.includes(w); if(sub) a.className='sub'; a.href=w===club?GAME:w.sheet??page(w); a.draggable=false; a.innerHTML=`<span lang="zh-Hant">${w.zh}</span><small lang="en" data-k="${w.zh}">${w.en}</small>`; if(w===club||w.sheet) a.onclick=e=>{e.preventDefault(); w===club?enter():show(w)}; a.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=w; title(); wake()}}; a.onpointerleave=()=>{hover=null; title(); wake()}; a.onwheel=e=>{e.preventDefault(); canvas.dispatchEvent(new WheelEvent('wheel',e))}; $('#pins').append(a); return {w,a,sub,l:0,side:1}}); let side=1; speak();
   function flags(){
     const off=!!sel||roam.on||fly>0||isOpen(menu); if($('#pins').hidden!==off) $('#pins').hidden=off; if(off) return;
     for(const t of tags){pin.copy(t.w.tip).applyMatrix4(t.w.g.matrixWorld).project(cam); t.x=(pin.x+1)/2*innerWidth; t.y=(1-pin.y)/2*innerHeight; t.W??=t.a.offsetWidth; t.H??=t.a.offsetHeight}
@@ -520,19 +528,26 @@ try{
   const ray=new THREE.Raycaster(), pick=e=>{
     ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam); const q=sel||now.gap>.3?null:roam.pick(e.clientX,e.clientY,e.pointerType==='mouse'?18:26); if(q||roam.on) return q;
     if(!sel&&ray.intersectObject(shop).length) return ME;
+    if(!sel&&ray.ray.intersectsBox(club.room)) return club;
     return ray.intersectObjects(hits)[0]?.object.userData.w??null;
   };
   // 進入角色後照槍戰遊戲：點一下畫面鎖住滑鼠，移動滑鼠就是轉視角。按住 Ctrl 游標出來（點小地圖用），放開又鎖回去；Esc 一次就回到全景。沒鎖住時按著拖曳也能轉
   const locked=()=>document.pointerLockElement===canvas, lock=()=>canvas.requestPointerLock?.()?.catch?.(()=>{}), turn=(x,y)=>roam.turn(...[x,y].map(v=>THREE.MathUtils.clamp(v,-300,300))); let down=null, held=false, ours=false, again=false;   // 有些瀏覽器偶爾會送出跳很大的一步
   // 渡船：碼頭邊出現「F 上船」，上船後列出能去的島，按數字鍵或點名字就出發
-  let ferry=''; function board(){const c=roam.cycle, L=c?[]:roam.ferry, key=L?tr.lang+roam.first+(L.map(g=>g.name).join()||c):''; if(key===ferry) return; ferry=key; $('#ship').hidden=!L; $('#ship').classList.toggle('first',roam.first); if(!L) return $('#ship').replaceChildren();
-    const row=(k,names,fn)=>{const b=document.createElement('button'), n=document.createElement('b'), t=document.createElement('span'); n.textContent=k; t.textContent=names.map(q=>tr(q)).join('・'); if(names.some(q=>tr(q)!==q)) t.lang=tr.lang; b.append(n,t); b.onclick=()=>{fn(); b.blur()}; return b}; $('#ship').replaceChildren(...L.map((g,i)=>row(i+1,g.to,()=>roam.sail(g))),row('F',[c??(L.length?'下船':'上船')],()=>roam.hop())); inked=0}
+  // 視聽教室：站在裡面時，按 1 在電視上玩遊戲，按 2 看電視正在播的那件
+  let ferry=''; function board(){const c=roam.cycle, L=c?[]:roam.ferry, tv=roam.on&&!L&&!tvs.open?club.at(roam.pos):null, on=ALL.find(w=>w.id===tv?.id), key=L?tr.lang+roam.first+(L.map(g=>g.name).join()||c):tv?tr.lang+roam.first+tv.i+tv.id:''; if(key===ferry) return; ferry=key; $('#ship').hidden=!key; $('#ship').classList.toggle('first',roam.first); if(!key) return $('#ship').replaceChildren();
+    const row=(k,names,fn)=>{const b=document.createElement('button'), n=document.createElement('b'), t=document.createElement('span'); n.textContent=k; t.textContent=names.map(q=>tr(q)).join('・'); if(names.some(q=>tr(q)!==q)) t.lang=tr.lang; b.append(n,t); b.onclick=()=>{fn(); b.blur()}; return b}; $('#ship').replaceChildren(...tv?[row(1,['玩遊戲'],()=>game(tv.i)),...on?[row(2,['看這件作品',on.zh],()=>read(on))]:[]]:[...L.map((g,i)=>row(i+1,g.to,()=>roam.sail(g))),row('F',[c??(L.length?'下船':'上船')],()=>roam.hop())]); inked=0}
+  const read=w=>{free(); if(w.sheet) return show(w); try{sessionStorage.roam=JSON.stringify(roam.pos)}catch{} location.href=page(w)};
+  // 遊戲直接接作者放在 GAME 的版本，那邊更新這裡就跟著更新。鏡頭先靠到電視前，載好才把畫面疊上去；按叉叉或 Esc 離開（焦點在遊戲裡時 Esc 是遊戲自己的）
+  function game(i){const f=Object.assign(document.createElement('iframe'),{src:GAME,title:club.zh,allow:'autoplay; fullscreen'}), was=locked(); let n=0; const ready=()=>{if(++n===2){f.className='on'; f.focus()}}; free(); f.onload=ready; setTimeout(ready,snug.matches||still.matches?0:1100); tvs.append(f); tvs.showModal(); club.play(i); roam.watch(()=>club.view(i));
+    tvs.onclose=()=>{f.remove(); club.play(null); roam.watch(null); if(roam.first) mask.shut(); if(was) lock(); draw()}}
+  tvs.querySelector('button').onclick=()=>tvs.close();
   function tip(){$('#hint').hidden=!roam.on; $('#hint').dataset.who=roam.me?.k??''; $('#hint').dataset.at=matchMedia('(pointer:coarse)').matches?'thumb':locked()||held?'keys':'free'}
   const free=()=>{if(locked()){ours=true; document.exitPointerLock()}}, stay=e=>e.preventDefault(), hold=on=>{held=on; (on?addEventListener:removeEventListener)('beforeunload',stay)};   // 按著 Ctrl 走路按到 W，瀏覽器會關分頁，網頁擋不掉，只能先問一聲
   // 鎖住時按 Esc，瀏覽器自己放開滑鼠，不一定會通知網頁有按鍵；所以不是我們放開的就當作按了 Esc。切到別的視窗也會放開，等一下看還在不在這個視窗
-  document.addEventListener('pointerlockchange',()=>{const by=ours; if(!locked()) ours=false; tip(); if(locked()||!roam.on) return; if(by){if(again){again=false; lock()} return} setTimeout(()=>{if(roam.on&&!locked()&&document.hasFocus()&&!me.open&&!sheet.open) leave()},80)}); document.addEventListener('pointerlockerror',tip);
+  document.addEventListener('pointerlockchange',()=>{const by=ours; if(!locked()) ours=false; tip(); if(locked()||!roam.on) return; if(by){if(again){again=false; lock()} return} setTimeout(()=>{if(roam.on&&!locked()&&document.hasFocus()&&!busy()) leave()},80)}); document.addEventListener('pointerlockerror',tip);
   addEventListener('keydown',e=>{if(e.key==='Control'&&roam?.on&&locked()){hold(true); free()}});
-  addEventListener('keyup',e=>{if(e.key!=='Control'||!held) return; hold(false); if(!roam.on||me.open||sheet.open||[menu,sky2,$('#lang')].some(isOpen)) return tip(); document.activeElement?.blur(); if(locked()) again=true; else lock()});
+  addEventListener('keyup',e=>{if(e.key!=='Control'||!held) return; hold(false); if(!roam.on||busy()||[menu,sky2,$('#lang')].some(isOpen)) return tip(); document.activeElement?.blur(); if(locked()) again=true; else lock()});
   addEventListener('blur',()=>{if(held){hold(false); tip()}}); addEventListener('contextmenu',e=>{if(held){e.preventDefault(); e.target.closest('a,button')?.click()}});   // Mac 的 Ctrl 加點一下是右鍵
   canvas.addEventListener('mousemove',e=>{if(roam.on&&locked()) turn(e.movementX,e.movementY)});
   canvas.addEventListener('contextmenu',e=>e.preventDefault()); canvas.addEventListener('wheel',e=>{if(roam.on){e.preventDefault(); zoom(Math.exp(-e.deltaY*.0015))}},{passive:false});
@@ -543,7 +558,7 @@ try{
   const letgo=e=>{const f=fingers.get(e.pointerId); fingers.delete(e.pointerId); if(f?.left) rest(); return f};
   canvas.addEventListener('pointercancel',letgo);
   canvas.addEventListener('pointerup',e=>{const f=letgo(e); if(f){if(!f.on&&roam.on){const w=pick(e); w?follow(w):roam.tap(e.clientX,e.clientY)} return}
-    if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const w=pick(e); if(w?.pet) follow(w); else if(!roam.on) w===ME?deal():select(w); if(roam.on&&e.pointerType==='mouse'&&!held) lock()} down=null});
+    if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const w=pick(e); if(w?.pet) follow(w); else if(!roam.on) w===ME?deal():w===club?enter():select(w); if(roam.on&&e.pointerType==='mouse'&&!held) lock()} down=null});
   canvas.addEventListener('pointermove',e=>{
     const f=fingers.get(e.pointerId); if(f){const x=e.clientX-f.x, y=e.clientY-f.y; if(!roam.on||!f.on&&Math.hypot(e.clientX-f.X,e.clientY-f.Y)<8) return; f.on=true; f.x=e.clientX; f.y=e.clientY; f.left?tilt(f):turn(x*1.6,y*1.6); return}
     if(down&&roam.on&&!locked()){const [x,y]=down.last??down; down.last=[e.clientX,e.clientY]; if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>=6) turn(e.clientX-x,e.clientY-y); return}
@@ -561,11 +576,11 @@ try{
   choose=w=>{select(w); $('#more').focus({preventScroll:true})};
   $('#back').onclick=()=>{if(stop>=0) return halt(-1); select(null); menu.focus({preventScroll:true})};
   $('#join').onclick=()=>{if(roam.on) leave(); const b=$('#join'), apart=to.gap===GAP; to.gap=apart?GAP_OPEN:GAP; icon(b,apart?'joined':'split',apart?'拼成一條街':'拆開方塊'); aim()};
-  addEventListener('keydown',e=>{if(me.open||sheet.open||walled()) return; if(e.key==='Escape'){const b=[menu,sky2].find(isOpen); if(b){open(b,false); b.focus()} else if(sel) $('#back').click(); else if(roam.on) leave()} if(roam.on&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches?.('input')){const k=/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1], b=[...$('#ship').children]; if(e.code==='KeyF') roam.hop(); else if(k<b.length) b[k-1].click()} if(e.key==='Enter'&&roam.at&&!e.target.closest('a,button,input')) $('#more').click(); if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&document.activeElement===document.body&&roam.flip()){e.preventDefault(); mask.shut()} if(!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='=') zoom(1.6); if(e.key==='-') zoom(1/1.6)}});
+  addEventListener('keydown',e=>{if(busy()||walled()) return; if(e.key==='Escape'){const b=[menu,sky2].find(isOpen); if(b){open(b,false); b.focus()} else if(sel) $('#back').click(); else if(roam.on) leave()} if(roam.on&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches?.('input')){const k=/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1], b=[...$('#ship').children].find(b=>b.firstChild.textContent===k); if(e.code==='KeyF') roam.hop(); else b?.click()} if(e.key==='Enter'&&roam.at&&!e.target.closest('a,button,input')) $('#more').click(); if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&document.activeElement===document.body&&roam.flip()){e.preventDefault(); mask.shut()} if(!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='=') zoom(1.6); if(e.key==='-') zoom(1/1.6)}});
   $('#lang').addEventListener('click',()=>{open(menu,false); open(sky2,false); draw()}); const retag=()=>{for(const t of tags) t.W=t.H=null; title(); draw()}; $('#langs').addEventListener('click',retag); document.fonts.addEventListener('loadingdone',retag); addEventListener('pageshow',e=>{if(e.persisted) title()});
   addEventListener('resize',resize); new ResizeObserver(()=>{if($('#fit').hidden) aim()}).observe($('#list'));
   const ask=new URLSearchParams(location.search), at=parseFloat(ask.get('t')); if(at>=0&&at<24) life.hour=at; else life.hour=OPEN[PICK]??life.hour;   // 網址可指定時間和天氣：?t=20&w=rain
-  place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...ISLES.map(w=>w.g),...coast.parts]}); map=window.MAP({W,isles:ISLES,coast,layout,dir:DIR,visit,land,rent,peek:w=>{spot=w; title(); draw()}}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
+  place(); life.start(); roam=window.ROAM(THREE,{W,KERB,WORKS,ISLES,env,life,scene,cam,ctl,coast,shop,layout,draw,groups:[...WORKS.flatMap(w=>w.corner?[w.g,w.corner]:[w.g]),...ISLES.map(w=>w.g),...coast.parts]}); map=window.MAP({W,isles:[...ISLES,club],coast,layout,dir:DIR,visit,land,rent,peek:w=>{spot=w; title(); draw()}}); weather(WX[ask.get('w')]?ask.get('w'):'clear'); life.set({snap:true}); run(!still.matches&&ask.get('p')!=='0');
   resize(); const from=ALL.find(w=>'#'+w.id===location.hash); let back=null; try{back=JSON.parse(sessionStorage.roam); sessionStorage.removeItem('roam')}catch{} if(from&&!back){select(from); for(const w of ALL) w.k=size(w)} else if(from){history.replaceState(null,'',location.pathname+location.search); follow(back.k,back.x,back.z,back.y,back.yaw); if(back.third) roam.flip(); fly=1}
   now.zoom=to.zoom; now.t.copy(to.t); await renderer.compileAsync(scene,cam); wake(); requestAnimationFrame(()=>requestAnimationFrame(()=>{msg.classList.add('done'); dispatchEvent(new Event('ready')); setTimeout(()=>msg.hidden=true,900)}));   // 第一張畫好才收
   town={in(){resize(); last=performance.now(); draw()},out(){if(roam.on) leave(); if(sel) select(null)}}; mine();

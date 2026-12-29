@@ -17,7 +17,7 @@ window.MAP=function({W,isles,coast,layout,dir,visit,land,rent,peek}){
   const marks=spread([...coast.rents.map(s=>[s,xy(s.x,s.z)]),...coast.ferries.flatMap(f=>f.gates).map(g=>[g,xy(g.x,g.z)]),...spots.map(([o,X,Z])=>[o,xy(X,Z)])]);
   for(const [s,p] of marks) if(s.lo){const b=dot('rent',p); say(b,'腳踏車租借點'); b.onclick=()=>rent(s)}
   for(const [g,p] of marks) if(!g.w&&!g.lo){const b=dot('pier',p); say(b,g.name); b.onclick=()=>land(g)}
-  for(const [o,p] of marks) if(o.w){const b=dot(o.w.id,p); b.setAttribute('aria-label',o.w.zh); b.onclick=()=>visit(o); b.onpointerenter=b.onfocus=()=>peek(o.w); b.onpointerleave=b.onblur=()=>peek(null)}
+  for(const [o,p] of marks) if(o.w){const b=dot(o.w.id??'club',p); b.setAttribute('aria-label',o.w.zh); b.onclick=()=>visit(o); b.onpointerenter=b.onfocus=()=>peek(o.w); b.onpointerleave=b.onblur=()=>peek(null)}
   box.insertAdjacentHTML('beforeend','<svg id="here" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0-6L4.5 5L0 2.5L-4.5 5Z"/></svg>'); const me=box.lastChild; let was='';
   return {step(x,z,yaw){const [u,v]=xy(x,z), [p,q]=turn(Math.cos(yaw),-Math.sin(yaw)), t=`translate(${u.toFixed(1)}px,${v.toFixed(1)}px) rotate(${Math.round(Math.atan2(p,-q)*180/Math.PI)}deg)`; if(t!==was) me.style.transform=was=t}};
 };
